@@ -963,7 +963,7 @@ function place() {
   const wide = innerWidth >= 700;
   k = wide && innerHeight > 600 ? 1.3 : 1;
   R0 = parseFloat(getComputedStyle(page).getPropertyValue('--r0'));
-  const s = wide ? .88 : .96, kx = innerWidth / 2, ky = max(108, min(Math.round(innerHeight * (innerWidth > innerHeight ? .46 : .39)), innerHeight - 264 * k));      // màn hình thấp thì nhích lên, chừa chỗ để kéo
+  const s = wide ? .88 : .96, kx = innerWidth / 2, ky = max(108, min(Math.round(innerHeight * (innerWidth > innerHeight ? .46 : .39)), innerHeight - 226 * k));      // màn hình thấp thì nhích lên, chừa chỗ để kéo
   home = { x: 0, y: 0, r: -9, s, yaw: .52, pitch: 0, spin: 2.35, kx, ky };
   const [, Y, Z] = axes(home);          // đặt sao cho giữa cuộn giấy nằm đúng (kx, ky)
   home.x = kx - world.offsetLeft - world.offsetWidth / 2 + (Y[0] * edge() - Z[0] * R0) * s;
@@ -973,17 +973,22 @@ function place() {
   pose(REST.x, REST.y);
 }
 
-async function beckon() {               // dập dềnh, trong lúc đó một bàn tay làm mẫu: chạm vào đuôi ruy băng, kéo xuống, thả ra
+async function beckon() {               // dập dềnh, trong lúc đó một bàn tay làm mẫu: chạm lên thân ruy băng, kéo xuống, thả ra
   const hand = $('hand');
+  let at;                               // chỗ ngón tay giữ, nằm ngay trên dải lụa
   for (;;) {
     let last = 0;
     await tween(4300, t => {
       drift += (t - last) * 6.5; last = t;
       const come = smooth(t / .2), press = smooth((t - .19) / .07) - smooth((t - .58) / .06), back = clamp((t - .6) / .3);
       const f = 74 * (t < .6 ? smooth((t - .27) / .29) : exp(-6 * back) * cos(15 * back) * (1 - back));
-      const x = REST.x + AIM.x * f + 3 * sin(drift * .8 + 1), y = REST.y + AIM.y * f, held = min(t, .6) === t ? f : 74, away = 1 - come + .5 * smooth((t - .6) / .1);
+      const x = REST.x + AIM.x * f + 3 * sin(drift * .8 + 1), y = REST.y + AIM.y * f, away = 1 - come + .5 * smooth((t - .6) / .1);
       pose(x, y, smooth((t - .05) / .12) * (1 - smooth((t - .6) / .1)));
-      hand.style.transform = `translate(${REST.x + AIM.x * (held - 12) + 30 * away}px,${REST.y + AIM.y * (held - 12) + 36 * away}px)`;
+      if (t < .6) {
+        const tail = bow.tails[0], q = TAIL * (1 - 56 / hypot(tip.x, tip.y)), i = Math.floor(q);
+        at = { x: mix(tail[i].x, tail[i + 1].x, q - i), y: mix(tail[i].y, tail[i + 1].y, q - i) };
+      }
+      hand.style.transform = `translate(${at.x + 30 * away}px,${at.y + 36 * away}px)`;
       hand.style.setProperty('--press', press);
       hand.style.setProperty('--tap', clamp((t - .21) / .13));
     });
