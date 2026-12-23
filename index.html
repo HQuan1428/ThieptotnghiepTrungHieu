@@ -142,11 +142,6 @@ h1 {
 .relief .sheet { display: block; }
 .view { display: none; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .intro:not(.flat) .view { display: block; }
-.again {
-  margin-top: 38px; min-height: 46px; padding: 0 24px; border: 1px solid rgba(190, 208, 245, .45); border-radius: 23px;
-  color: #dbe5fb; background: rgba(13, 23, 56, .8); font-weight: 500; cursor: pointer; transition: background-color .2s;
-}
-.again:hover { background: rgba(70, 98, 160, .5); }
 
 /* ---------- Ruy băng ---------- */
 .tie { display: none; position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; }
@@ -193,7 +188,7 @@ h1 {
   .study { gap: 4px; }
   .seal { width: 126px; height: 126px; margin: -14px -10px -14px 0; }
 }
-@media (prefers-reduced-motion: reduce) { .again { display: none; } body::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { body::before { transition: none; } }
 </style>
 </head>
 <body>
@@ -262,7 +257,6 @@ h1 {
       </a>
     </article>
   </div>
-  <button class="again step" id="again" hidden type="button">Xem lại</button>
 </main>
 
 <script src="invite.js"></script>
@@ -335,7 +329,7 @@ const wipe = (el, delay) => {
    Mặt phẳng z = 0 trùng khít với trang HTML, nên cuộn giấy 3D lăn đúng trên tờ giấy HTML. */
 const view = $('view');
 let gl, ready = false;                        // chưa dựng được 3D thì vào thẳng cảnh cuối
-view.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; $('again').hidden = true; finish(); });
+view.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; finish(); });
 view.addEventListener('webglcontextrestored', () => build().catch(console.warn));
 const EYE = 1500, CURL = .34;           // khoảng cách mắt nhìn; bán kính ống giấy còn lại dưới đáy so với lúc đầu
 
@@ -600,7 +594,6 @@ async function build() {
   gl.enable(gl.DEPTH_TEST);
   [paperProgram, sheetProgram, backProgram, silkProgram, waxProgram] = await Promise.all(programs.map(linked));
   ready = true;
-  $('again').hidden = false;
 }
 
 let cam, home, k, R0;
@@ -1042,7 +1035,6 @@ async function open(vx, vy) {
     { transform: 'translate(1px,2px) rotate(.1deg)' }, { transform: 'none' },
   ], { duration: 420, easing: 'ease-out' });
   await play(seal, [{ transform: 'scale(.93)' }, { transform: 'scale(1.09) rotate(-2deg)' }, { transform: 'scale(.98)' }, { transform: 'none' }], { duration: 460, easing: 'ease-out' });
-  await play($('again'), { opacity: [0, 1] }, { duration: 400 });
   finish();
   paper.focus({ preventScroll: true });
 }
@@ -1101,7 +1093,6 @@ pull.addEventListener('click', e => {   // Enter, Space, trình đọc màn hìn
   const from = { ...tip }, far = REST_LEN + NEED + 4;
   tween(1000, t => { const f = t * t * (3 - 2 * t); pose(mix(from.x, AIM.x * far, f), mix(from.y, AIM.y * far, f)); }).then(() => open(0, 0));
 });
-$('again').addEventListener('click', () => { start(); pull.focus({ preventScroll: true }); });
 
 let width = innerWidth;
 addEventListener('resize', () => {
