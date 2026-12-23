@@ -62,7 +62,7 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
   /* Ảnh lớn hơn màn hình: mở thiệp thì máy quay lia sang phải, tòa nhà dạt về bên trái tờ giấy */
   body::before {
     width: 140vw; height: 140vh; background-image: url("assets/hcmute-wide.webp"); background-position: 85% 30%;
-    transform: translate(-40vw, -12vh); transition: transform 2.2s cubic-bezier(.5, 0, .15, 1);
+    transform: translate(-40vw, -12vh); transition: transform 1.4s cubic-bezier(.5, 0, .15, 1);
   }
   .intro:not(.open) body::before { transform: scale(.7143); }
 }
@@ -89,7 +89,7 @@ h1 {
   font: 400 min(13.8vw, 102px)/1.22 var(--script); text-align: center; text-wrap: balance;
 }
 .ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ink text { fill: var(--ink); animation: dry 1.1s ease-out backwards; }
+.ink text { fill: var(--ink); animation: dry .5s ease-out backwards; }
 @keyframes dry { from { fill: #2f5cc4; } }
 .message { grid-area: message; text-align: center; font-size: 19px; text-wrap: balance; }
 
@@ -166,7 +166,7 @@ h1 {
 .intro:not(.flat) .paper { visibility: hidden; }
 .intro .step:not(.in) { visibility: hidden; }
 .wait .tie, .wait .view { visibility: hidden; }     /* máy còn đang chuẩn bị khung 3D */
-.intro:not(.wait) .view { animation: appear .6s; }
+.intro:not(.wait) .view { animation: appear .35s; }
 @keyframes appear { from { opacity: 0; } }
 .intro .world { will-change: transform; }
 .wipe { -webkit-mask: linear-gradient(100deg, #000 36%, transparent 60%) 0 0 / 250% 100%; mask: linear-gradient(100deg, #000 36%, transparent 60%) 0 0 / 250% 100%; }
@@ -321,7 +321,7 @@ function play(el, frames, options) {
 }
 const wipe = (el, delay) => {
   el.classList.add('wipe');
-  return play(el, { maskPosition: ['100% 0', '0 0'], webkitMaskPosition: ['100% 0', '0 0'] }, { duration: 620, delay, easing: 'cubic-bezier(.3,.1,.3,1)' });
+  return play(el, { maskPosition: ['100% 0', '0 0'], webkitMaskPosition: ['100% 0', '0 0'] }, { duration: 450, delay, easing: 'cubic-bezier(.3,.1,.3,1)' });
 };
 
 /* ---------- Dựng 3D bằng WebGL ----------
@@ -930,7 +930,7 @@ function prepareInk() {
   $('nameBox').append(svg);
   return async () => {
     let i = 0;
-    await tween(clamp(strokes.length / 30) * 1700 + 1000, t => {
+    await tween(clamp(strokes.length / 30) * 700 + 500, t => {
       for (; i < strokes.length; i++) {
         const s = strokes[i], f = (t * total - s.end + s.cost) / s.cost;
         if (f <= 0) return;
@@ -940,8 +940,7 @@ function prepareInk() {
         s.text.removeAttribute('mask');
       }
     });
-    h1.classList.add('in');
-    svg.remove();
+    tween(500, () => {}).then(() => { h1.classList.add('in'); svg.remove(); });      // đợi mực khô hẳn mới thay bằng chữ thật
   };
 }
 
@@ -965,8 +964,8 @@ async function beckon() {               // dập dềnh, trong lúc đó một b
   let at;                               // chỗ ngón tay giữ, nằm ngay trên dải lụa
   for (;;) {
     let last = 0;
-    await tween(4300, t => {
-      drift += (t - last) * 6.5; last = t;
+    await tween(2600, t => {
+      drift += (t - last) * 3.9; last = t;
       const come = smooth(t / .2), press = smooth((t - .19) / .07) - smooth((t - .58) / .06), back = clamp((t - .6) / .3);
       const f = 74 * (t < .6 ? smooth((t - .27) / .29) : exp(-6 * back) * cos(15 * back) * (1 - back));
       const x = REST.x + AIM.x * f + 3 * sin(drift * .8 + 1), y = REST.y + AIM.y * f, away = 1 - come + .5 * smooth((t - .6) / .1);
@@ -993,8 +992,9 @@ async function open(vx, vy) {
   const H = paper.offsetHeight, L = edge(), from = cam, end = far();
   // Quay chếch từ trên xuống trong lúc giấy lăn về phía người xem, gần xong mới vòng về nhìn thẳng
   const mid = { ...end, r: -5, yaw: innerWidth > innerHeight ? .58 : .4, pitch: .5, s: end.s * .8, y: end.y + innerHeight * (innerWidth > innerHeight ? .12 : .07) };
-  await tween(4100, t => {
-    const ms = t * 4100, u = clamp((ms - 760) / 2740) ** 1.12, rock = clamp((ms - 330) / 540), rest = clamp((ms - 3500) / 600);
+  await tween(2000, t => {
+    const ms = t * 4100,             // các mốc bên dưới tính theo nhịp gốc 4100, chạy nhanh gấp đôi
+          u = clamp((ms - 760) / 2740) ** 1.12, rock = clamp((ms - 330) / 540), rest = clamp((ms - 3500) / 600);
     look({ ...blend(blend(from, mid, smooth((ms - 120) / 1350)), end, smooth((ms - 2150) / 1850)), spin: from.spin * (1 - smooth((ms - 120) / 700)) });
     const free = clamp((ms - 1250) / 900);     // mép trên bung ra rồi tự cuốn lại, nảy nhẹ
     roll.curl = REST_CURL * (1 - exp(-5 * free) * cos(9 * free) * (1 - free));
@@ -1002,39 +1002,38 @@ async function open(vx, vy) {
     unroll(mix(-L, H, u * u * (3 - 2 * u)) - 9 * sin(PI * rock) - 14 * exp(-4 * rest) * sin(3 * PI * rest) ** 2 * (1 - rest), 1 + .07 * smooth(ms / 380) * (1 - u));
   });
   page.classList.add('flat');
-  tween(850, t => look(blend(end, FLAT, smooth(t)))).then(() => { world.style.transform = ''; page.classList.remove('lock'); });
+  tween(500, t => look(blend(end, FLAT, smooth(t)))).then(() => { world.style.transform = ''; page.classList.remove('lock'); });
   paper.inert = false;
-  await tween(350, () => {});
   wipe(document.querySelector('.title'), 0);
-  await write();
-
-  const written = Promise.all(['message', 'degree', 'year', 'school', 'time', 'date', 'place'].map((line, i) => wipe($(line), i * 130)));
-  await tween(900, () => {});
+  const named = write();                // tên, các dòng chữ và ảnh gối lên nhau để người xem không phải đợi
+  await tween(350, () => {});
+  const written = Promise.all(['message', 'degree', 'year', 'school', 'time', 'date', 'place'].map((line, i) => wipe($(line), i * 70)));
+  await tween(200, () => {});
 
   const photo = $('photo');
   if (photo) {
     await play(photo, [
-      { opacity: 0, transform: 'translate(30px,-70px) rotate(13deg) scale(1.35)', boxShadow: '0 1px 2px rgba(16,28,62,0), 30px 50px 50px rgba(16,28,62,.2)' },
+      { opacity: 0, transform: 'translate(-20px,70px) rotate(9deg) scale(1.2)', boxShadow: '0 1px 2px rgba(16,28,62,0), 30px 50px 50px rgba(16,28,62,.2)' },
       { opacity: 1, offset: .2 },
       { transform: 'none' },
-    ], { duration: 760, easing: 'cubic-bezier(.3,.7,.2,1)' });
-    for (const tape of photo.querySelectorAll('.tape')) await play(tape, [{ transform: 'translateY(-16px) scale(1.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'ease-in' });
+    ], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    for (const tape of photo.querySelectorAll('.tape')) await play(tape, [{ transform: 'translateY(-16px) scale(1.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 110, easing: 'ease-in' });
   }
 
-  await written;
+  await Promise.all([named, written]);
 
   // Màn hình thấp: kéo tới chỗ đóng dấu, trừ khi người xem đã tự cuộn
   const seal = $('seal');
   if (scrollY < 2 && seal.getBoundingClientRect().bottom > innerHeight) {
     seal.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    await tween(650, () => {});
+    await tween(450, () => {});
   }
-  await play(seal, [{ opacity: 0, transform: 'translateY(-90px) rotate(-24deg) scale(2.5)' }, { opacity: 1, offset: .15 }, { transform: 'scale(.93)' }], { duration: 400, easing: 'cubic-bezier(.6,0,.9,.5)' });
+  await play(seal, [{ opacity: 0, transform: 'translateY(-90px) rotate(-24deg) scale(2.5)' }, { opacity: 1, offset: .15 }, { transform: 'scale(.93)' }], { duration: 260, easing: 'cubic-bezier(.6,0,.9,.5)' });
   world.animate([
     { transform: 'none' }, { transform: 'translate(1px,5px) rotate(.35deg)' }, { transform: 'translate(-1px,-3px) rotate(-.22deg)' },
     { transform: 'translate(1px,2px) rotate(.1deg)' }, { transform: 'none' },
-  ], { duration: 420, easing: 'ease-out' });
-  await play(seal, [{ transform: 'scale(.93)' }, { transform: 'scale(1.09) rotate(-2deg)' }, { transform: 'scale(.98)' }, { transform: 'none' }], { duration: 460, easing: 'ease-out' });
+  ], { duration: 320, easing: 'ease-out' });
+  await play(seal, [{ transform: 'scale(.93)' }, { transform: 'scale(1.09) rotate(-2deg)' }, { transform: 'scale(.98)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
   finish();
   paper.focus({ preventScroll: true });
 }
@@ -1083,7 +1082,7 @@ function release() {
   if (!grab) return;
   grab = null;
   const dx = tip.x - REST.x, dy = tip.y - REST.y;
-  tween(900, t => { const f = exp(-6 * t) * cos(15 * t) * (1 - t); pose(REST.x + dx * f, REST.y + dy * f); }).then(beckon);
+  tween(650, t => { const f = exp(-6 * t) * cos(15 * t) * (1 - t); pose(REST.x + dx * f, REST.y + dy * f); }).then(beckon);
 }
 pull.addEventListener('pointerup', release);
 pull.addEventListener('pointercancel', release);
@@ -1091,7 +1090,7 @@ pull.addEventListener('click', e => {   // Enter, Space, trình đọc màn hìn
   if (dragged && e.detail) return;
   run++;
   const from = { ...tip }, far = REST_LEN + NEED + 4;
-  tween(1000, t => { const f = t * t * (3 - 2 * t); pose(mix(from.x, AIM.x * far, f), mix(from.y, AIM.y * far, f)); }).then(() => open(0, 0));
+  tween(450, t => { const f = t * t * (3 - 2 * t); pose(mix(from.x, AIM.x * far, f), mix(from.y, AIM.y * far, f)); }).then(() => open(0, 0));
 });
 
 let width = innerWidth;
