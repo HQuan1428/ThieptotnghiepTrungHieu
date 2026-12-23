@@ -17,14 +17,14 @@
 <link id="fonts" rel="stylesheet" media="print" onload="this.media='all'" onerror="this.remove()" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Carattere&display=swap">
 <script>
   // Mặc định của CSS là cảnh cuối. Lớp "intro" mới bật phần chuyển động.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'intro lock';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'intro lock wait';
 </script>
 <style>
 :root {
   --ink: #14244d;
   --ink-soft: #3f4f78;
   --red: #a81b2b;
-  --paper: #f2f5fb;
+  --paper: #f3f1ec;
   --r0: 40px;
   --pad: 24px;
   --text: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
@@ -75,10 +75,11 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
   position: relative; display: grid; gap: 22px 16px; padding: 40px var(--pad) 40px;
   grid-template: "title title" "name name" "message message" "photo study" "when seal" "place place" / 138px 1fr;
   background:
-    linear-gradient(rgba(38, 60, 112, .26), rgba(255, 255, 255, .7) 12px, transparent 40px),
-    linear-gradient(0deg, rgba(38, 60, 112, .3) 6px, rgba(38, 60, 112, .08) 26px, transparent 64px),
-    linear-gradient(100deg, rgba(255, 255, 255, .75), transparent 45%, rgba(58, 84, 144, .1)),
-    repeating-linear-gradient(transparent 0 70px, rgba(58, 84, 144, .05) 130px, transparent 190px),
+    linear-gradient(rgba(48, 48, 60, .22), rgba(255, 255, 255, .6) 11px, transparent 38px),
+    linear-gradient(0deg, rgba(40, 38, 48, .3), rgba(48, 48, 60, .08) 20px, transparent 60px),
+    linear-gradient(104deg, rgba(255, 255, 255, .7), transparent 46%, rgba(48, 52, 76, .11)),
+    repeating-linear-gradient(transparent 0 70px, rgba(48, 52, 76, .035) 130px, transparent 190px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .36 .22 0 0 0 -.07'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E"),
     var(--paper);
   box-shadow: 0 2px 5px rgba(5, 11, 32, .3), 0 26px 60px rgba(5, 11, 32, .6);
 }
@@ -127,20 +128,13 @@ h1 {
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
 .paper:focus { outline: 0; }
 
-/* ---------- Trục cuộn. Mở xong thì ở lại làm mép giấy cong ---------- */
+/* ---------- Mép cong dưới cùng: ảnh chụp từ khung 3D, dán vào tờ giấy khi đã mở xong ---------- */
 .roll { position: absolute; left: 0; right: 0; top: 100%; height: 0; pointer-events: none; }
-.roll .fold { position: absolute; left: 0; right: 0; top: -30px; height: 30px; background: linear-gradient(transparent, rgba(14, 26, 60, .4)); opacity: 0; }
-.cyl { position: absolute; left: 0; right: 0; top: calc(var(--r0) * -1); height: calc(var(--r0) * 2); transform: scaleY(.2); }
-.skin, .tip { background: linear-gradient(#8792ab, #b9c3d6 9%, #e6ebf5 25%, #f7f9fd 38%, #eaeef7 50%, #c5cddf 69%, #929db7 88%, #7c88a5 96%, #8a96b2); }
-.skin { position: absolute; inset: 0; overflow: hidden; }
-.skin i {
-  position: absolute; left: 0; right: 0; top: 50%; height: 14px; margin-top: -7px; opacity: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M14 2.500l3 4.500-3 4.500-3-4.500z' fill='%236f8bc4'/%3E%3Ccircle cx='0' cy='7' r='1' fill='%236f8bc4'/%3E%3Ccircle cx='28' cy='7' r='1' fill='%236f8bc4'/%3E%3C/svg%3E") 0 0 / 28px 14px;
-}
-.skin i:nth-child(even) { background-position-x: 14px; }
-.tip { position: absolute; top: 0; left: -12px; width: 24px; height: 100%; border-radius: 50%; }
-.spiral { position: absolute; top: 0; right: -12px; width: 24px; height: 100%; overflow: visible; }
-.done .tip, .done .spiral { display: none; }
+.roll .fold { position: absolute; left: 0; right: 0; top: -30px; height: 30px; background: linear-gradient(transparent, rgba(40, 38, 48, .42)); opacity: 0; }
+.lip { position: absolute; left: -16px; top: -20px; width: calc(100% + 32px); height: 40px; }
+.intro:not(.flat) .lip { visibility: hidden; }
+.view { display: none; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.intro:not(.flat) .view { display: block; }
 .cast { position: absolute; left: 1%; right: 1%; top: 0; height: 70px; margin-top: -35px; background: rgba(5, 11, 32, .62); filter: blur(22px); opacity: 0; }
 
 .again {
@@ -150,8 +144,7 @@ h1 {
 .again:hover { background: rgba(70, 98, 160, .5); }
 
 /* ---------- Ruy băng ---------- */
-.tie { display: none; position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; }
-.tie svg { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.tie { display: none; position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; }
 .pull {
   position: absolute; left: -96px; top: -54px; width: 192px; height: 200px; padding: 0; border: 0; border-radius: 24px;
   background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -164,9 +157,13 @@ h1 {
 .intro .tie { display: block; }
 .intro .roll { top: 0; }
 .intro .cast { opacity: 1; }
-.intro .paper { clip-path: inset(0 0 100% 0); }
+.intro .paper { clip-path: inset(0 0 100% 0); transition: box-shadow .5s; }
+.intro:not(.flat) .paper { box-shadow: 0 2px 5px rgba(5, 11, 32, .3); }
 .intro .step:not(.in) { visibility: hidden; }
-.intro .world, .intro .roll, .intro .cyl, .intro .cast { will-change: transform; }
+.wait .tie, .wait .view { visibility: hidden; }     /* máy còn đang chuẩn bị khung 3D */
+.intro:not(.wait) .view, .intro:not(.wait) .hint { animation: appear .6s; }
+@keyframes appear { from { opacity: 0; } }
+.intro .world, .intro .roll, .intro .cast { will-change: transform; }
 .wipe { -webkit-mask: linear-gradient(100deg, #000 36%, transparent 60%) 0 0 / 250% 100%; mask: linear-gradient(100deg, #000 36%, transparent 60%) 0 0 / 250% 100%; }
 
 @media (min-width: 700px) {
@@ -191,39 +188,8 @@ h1 {
 </head>
 <body>
 
+<canvas class="view" id="view" aria-hidden="true"></canvas>
 <div class="tie" id="tie">
-  <svg aria-hidden="true">
-    <defs>
-      <linearGradient id="gBand" x2="0" y2="1">
-        <stop stop-color="#5a0b15"/><stop offset=".26" stop-color="#dc4350"/><stop offset=".5" stop-color="#b8202f"/><stop offset=".82" stop-color="#780f1c"/><stop offset="1" stop-color="#4a0810"/>
-      </linearGradient>
-      <linearGradient id="gLoop">
-        <stop stop-color="#650c17"/><stop offset=".22" stop-color="#a81c2a"/><stop offset=".5" stop-color="#dd4753"/><stop offset=".72" stop-color="#b5202e"/><stop offset="1" stop-color="#8a1320"/>
-      </linearGradient>
-      <linearGradient id="gIn" x2="0" y2="1"><stop stop-color="#3d050c"/><stop offset="1" stop-color="#7d101d"/></linearGradient>
-      <radialGradient id="gKnot" cx=".38" cy=".28" r=".9"><stop stop-color="#e9606a"/><stop offset=".4" stop-color="#bb2231"/><stop offset="1" stop-color="#640b16"/></radialGradient>
-      <clipPath id="onRoll"><rect id="rollArea" x="-400" width="800"/></clipPath>
-      <g id="loop">
-        <path d="M2-6C15-27 46-41 72-33C92-26 97-4 84 7C67 19 27 15 3 7Z" fill="url(#gLoop)"/>
-        <path d="M75-31C92-24 95-4 83 5C70 4 62-22 75-31Z" fill="url(#gIn)"/>
-        <path d="M5-3C22-16 42-22 61-21M5 2C22-3 40-3 60-1" fill="none" stroke="#6a0c18" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
-        <path d="M10-10C26-25 48-34 68-31M9 5C28 11 52 13 70 8" fill="none" stroke="#f39aa0" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
-      </g>
-    </defs>
-    <g id="tied">
-      <g id="bandG"><path id="bandS" fill="#0a1430" opacity=".28"/><path id="band" fill="url(#gBand)"/><path id="bandL" fill="none" stroke="#f3a0a6" stroke-width="1" opacity=".4"/></g>
-    </g>
-    <g clip-path="url(#onRoll)"><path id="shade" fill="none" stroke="#0a1430" stroke-width="22" stroke-linejoin="round" opacity=".34"/></g>
-    <g id="silk"></g>
-    <g id="bow">
-      <g id="bowShade" clip-path="url(#onRoll)" opacity=".3" fill="#0a1430"><path id="shR" d="M2-6C15-27 46-41 72-33C92-26 97-4 84 7C67 19 27 15 3 7Z"/><path id="shL" d="M2-6C15-27 46-41 72-33C92-26 97-4 84 7C67 19 27 15 3 7Z"/></g>
-      <use id="loopL" href="#loop"/><use id="loopR" href="#loop"/>
-      <g id="knot">
-        <path d="M-14-10C-9-16 9-16 15-10C18-3 17 7 13 12C6 16-7 16-13 11C-17 5-17-4-14-10Z" fill="url(#gKnot)"/>
-        <path d="M-5-13C-1-5-1 5-5 13M6-13C3-4 4 5 7 13" fill="none" stroke="#5c0a14" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
-      </g>
-    </g>
-  </svg>
   <button class="pull" id="pull" type="button" aria-label="Kéo ruy băng để mở thiệp"></button>
   <p class="hint" id="hint" aria-hidden="true">Kéo ruy băng để mở</p>
 </div>
@@ -278,16 +244,10 @@ h1 {
     </article>
     <div class="roll" id="roll" aria-hidden="true">
       <div class="fold" id="fold"></div>
-      <div class="cyl" id="cyl"><div class="tip" id="tipL"></div><div class="skin" id="skin"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <svg class="spiral" id="tipR" viewBox="-12 -50 24 100" preserveAspectRatio="none">
-          <ellipse rx="12" ry="50" fill="#c3ccde"/>
-          <path d="M11.500 0A11.500 48 0 1 1 0-46A10.200 43 0 1 1-10 0A9.500 40 0 1 1 0 37A8.300 35 0 1 1 8 0A7.500 32 0 1 1 0-30A6.400 27 0 1 1-6.200 0A5.600 23 0 1 1 0 21" fill="none" stroke="#5d6b8d" stroke-width="1" vector-effect="non-scaling-stroke"/>
-          <ellipse rx="4.600" ry="19" fill="#1b2744"/><path d="M-3.600-11A4.600 19 0 0 0 0 19A4.600 19 0 0 0 4.400 6A5 20 0 0 1-3.600-11Z" fill="#7e8cab"/>
-        </svg>
-      </div>
+      <canvas class="lip" id="lip"></canvas>
     </div>
   </div>
-  <button class="again step" id="again" type="button">Xem lại</button>
+  <button class="again step" id="again" hidden type="button">Xem lại</button>
 </main>
 
 <script src="invite.js"></script>
@@ -322,18 +282,28 @@ const fontsReady = new Promise(ok => {
 });
 
 /* ---------- Nhịp thời gian. Đổi `run` là mọi chuyển động đang chạy dừng hẳn ---------- */
-let run = 0;
+let run = 0, ticking = false, stale = false;
+const jobs = new Set();
+// Một nhịp chung: mọi chuyển động tính xong rồi mới vẽ 3D, để cuộn giấy không lệch khung hình với tờ giấy HTML
+function tick(now) {
+  for (const job of [...jobs]) job(now);
+  if (stale) { stale = false; paint(); }
+  ticking = jobs.size > 0;
+  if (ticking) requestAnimationFrame(tick);
+}
+function wake() { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }
 function tween(ms, step) {
   const id = run;
   return new Promise(done => {
     let t0;
-    requestAnimationFrame(function frame(now) {
-      if (id !== run) return;
+    jobs.add(function job(now) {
+      if (id !== run) return jobs.delete(job);
       t0 ??= now;
       const t = min(1, (now - t0) / ms);
       step(t);
-      t < 1 ? requestAnimationFrame(frame) : done();
+      if (t === 1) { jobs.delete(job); done(); }
     });
+    wake();
   });
 }
 function play(el, frames, options) {
@@ -345,33 +315,367 @@ const wipe = (el, delay) => {
   return play(el, { maskPosition: ['100% 0', '0 0'], webkitMaskPosition: ['100% 0', '0 0'] }, { duration: 620, delay, easing: 'cubic-bezier(.3,.1,.3,1)' });
 };
 
-/* ---------- Máy quay và trục cuộn ---------- */
-let cam, home, k, R0, theta, lastY;
+/* ---------- Dựng 3D bằng WebGL ----------
+   Hệ trục tính bằng px màn hình, gốc ở giữa khung nhìn: x sang phải, y xuống dưới, z về phía người xem.
+   Mặt phẳng z = 0 trùng khít với trang HTML, nên cuộn giấy 3D lăn đúng trên tờ giấy HTML. */
+const view = $('view');
+let gl, ready = false;                        // chưa dựng được 3D thì vào thẳng cảnh cuối
+view.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; $('again').hidden = true; finish(); });
+view.addEventListener('webglcontextrestored', () => build().catch(console.warn));
+const EYE = 1500, CURL = .2;            // khoảng cách mắt nhìn; bán kính cuối cùng của mép cong so với lúc đầu
+
+const COMMON = `#version 300 es
+precision highp float; precision highp sampler2DShadow;
+uniform mat4 light; uniform vec2 half_; uniform float depthPass;
+const float EYE = ${EYE}.;
+const vec3 KEY = vec3(-.4402, -.7403, .5082);`;
+const PROJECT = `
+vec4 project(vec3 p) {
+  if (depthPass > .5) return light * vec4(p, 1.);
+  float w = EYE - p.z, n = EYE - 900., f = EYE + 900.;
+  return vec4(p.x * EYE / half_.x, -p.y * EYE / half_.y, w * (f + n) / (f - n) - 2. * f * n / (f - n), w);
+}`;
+// Tấm giấy dày cuộn theo đường xoắn ốc. p = (vị trí từ lõi ra 0..1, dọc trục -.5..5, mặt ngoài/trong ±1, loại mặt)
+const PAPER_VS = COMMON + PROJECT + `
+layout(location = 0) in vec4 p;
+uniform mat4 model; uniform float R, core, turn, spin, len, pinch;
+out vec3 pos, nor; out vec2 uv; out float ao, seam;
+void main() {
+  float a = p.x * turn, psi = turn - a, g = psi + spin, x = p.y * len;
+  float r = mix(core, R, p.x) + p.z * .75, big = R / 40.;
+  float calm = 1. - pinch * exp(-x * x / 1500.);
+  r += calm * big * (.36 * sin(a * 2.3 + x * .019) + .3 * sin(x * .043 - a * 1.1) + .25 * sin(a * 5.1 + x * .011));
+  r *= 1. - pinch * .07 * exp(-x * x / 420.);
+  float end = pow(abs(p.y) * 2., 24.);
+  x += sign(p.y) * end * big * (1.7 * sin(a * 1.9) + 1.1 * sin(a * .63 + 2.));
+  vec3 q = vec3(x, r * sin(g), -r * cos(g));
+  vec3 n = p.w < .5 ? vec3(0., sin(g), -cos(g)) * p.z : p.w < 1.5 ? vec3(sign(p.y), 0., 0.) : vec3(0., -cos(g), -sin(g));
+  float inside = (.5 - abs(p.y)) * len;
+  ao = p.w > .5 ? mix(.5, 1., p.x) : p.z > 0. && psi < 6.2832 ? 1. : .72 * exp(-inside / (p.x < .2 ? 16. : 6.)) + .03;
+  seam = p.w < .5 && p.z > 0. ? 6.2832 - psi : 9.;
+  pos = (model * vec4(q, 1.)).xyz; nor = mat3(model) * n; uv = vec2(x, a * 34.);
+  gl_Position = project(pos);
+}`;
+const SILK_VS = COMMON + PROJECT + `
+layout(location = 0) in vec3 p; layout(location = 1) in vec3 n; layout(location = 2) in vec3 t; layout(location = 3) in vec3 k;
+out vec3 pos, nor, tan_; out vec2 uv; out float ao;
+void main() { pos = p; nor = n; tan_ = t; uv = k.xy; ao = k.z; gl_Position = project(p); }`;
+const SHADE = `
+uniform sampler2DShadow map;
+out vec4 color;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+}
+float shadow(vec3 p, vec3 n) {
+  vec3 c = (light * vec4(p + n * 1.6, 1.)).xyz * .5 + .5;
+  float s = 0., a = hash(gl_FragCoord.xy) * 6.2832;
+  for (int i = 0; i < 14; i++) {        // vòng xoắn Vogel: viền bóng mềm
+    float r = sqrt((float(i) + .5) / 14.), b = float(i) * 2.39996 + a;
+    s += texture(map, vec3(c.xy + vec2(cos(b), sin(b)) * r * .011, c.z - .0015));
+  }
+  return s / 14.;
+}
+// Trời chập tối phía trên, nền xanh sẫm phía dưới, một khung cửa sáng dịu phía trước bên trái
+vec3 sky(vec3 d) {
+  vec3 c = mix(vec3(.05, .07, .15), vec3(.34, .43, .66), smoothstep(-.7, .9, -d.y));
+  return c + vec3(1.5, 1.42, 1.28) * smoothstep(.55, .95, dot(d, normalize(vec3(-.35, -.5, .8))));
+}
+vec3 ambient(vec3 n) { return mix(vec3(.09, .115, .21), vec3(.36, .42, .58), .5 - .5 * n.y) + vec3(.13, .125, .125) * max(n.z, 0.); }
+vec3 film(vec3 c) { c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }`;
+const PAPER_FS = COMMON + SHADE + `
+in vec3 pos, nor; in vec2 uv; in float ao, seam;
+uniform float tied; uniform vec3 axis;
+float fibre(vec2 p) { return noise(p * vec2(.55, .7)) * .5 + noise(p * vec2(.09, 1.2) + 7.) * .35 + noise(p * vec2(1.3, .12) + 3.) * .35; }
+void main() {
+  if (depthPass > .5) return;
+  vec3 n = normalize(nor), v = normalize(vec3(0., 0., EYE) - pos);
+  // Sợi giấy: gồ rất nhẹ theo hai hướng, tính bằng hiệu số để không bị rỗ ô vuông
+  vec3 along = axis - n * dot(axis, n); along /= max(length(along), .01);
+  vec3 around = cross(n, along);
+  float h0 = fibre(uv), mottle = noise(uv * .035) * .6 + noise(uv * .11 + 5.) * .4;
+  n = normalize(n - (along * (fibre(uv + vec2(.6, 0)) - h0) + around * (fibre(uv + vec2(0, .6)) - h0)) * .16);
+  vec3 base = vec3(.80, .782, .735) * (.92 + .08 * mottle + .05 * (h0 - .5));
+  float l = dot(n, KEY), lit = clamp((l + .12) / 1.12, 0., 1.) * mix(1., shadow(pos, normalize(nor)), step(.5, ao) * .5 + .5) * smoothstep(0., .6, ao);
+  float edge = 1. - .55 * exp(-max(seam, 0.) * 14.);                       // khe tối dưới mép giấy ngoài cùng
+  float hug = 1. - tied * .5 * exp(-max(abs(uv.x) - 13., 0.) / 4.);        // giấy tối lại sát băng lụa
+  vec3 c = base * (vec3(1.86, 1.72, 1.5) * lit + ambient(n) * ao * edge * hug);
+  c += base * base * vec3(.10, .07, .04) * smoothstep(.4, -.4, l) * ao;    // ánh sáng xuyên giấy
+  vec3 h = normalize(KEY + v);
+  c += vec3(.10) * pow(max(dot(n, h), 0.), 14.) * lit + sky(reflect(-v, n)) * .025 * ao;
+  color = vec4(film(c * .72), 1.);
+}`;
+const SILK_FS = COMMON + SHADE + `
+in vec3 pos, nor, tan_; in vec2 uv; in float ao;
+void main() {
+  if (depthPass > .5) return;
+  vec3 n = normalize(nor), t = normalize(tan_), v = normalize(vec3(0., 0., EYE) - pos);
+  float back = step(dot(n, v), 0.); if (back > .5) n = -n;
+  float across = uv.y, thread = noise(vec2(across * 60., uv.x * .03)) - .5, weave = noise(vec2(across * 90., uv.x * 2.2)) - .5;
+  vec3 b = normalize(cross(n, t));
+  n = normalize(n + b * (thread * .05 + weave * .03)); t = normalize(t - n * dot(n, t) + n * weave * .05);
+  float hem = smoothstep(.86, .93, abs(across)), sh = shadow(pos, normalize(nor) * (1. - 2. * back));
+  float l = max(dot(n, KEY), 0.);
+  vec3 base = mix(vec3(.27, .003, .012), vec3(.17, .003, .011), back) * (1. - .16 * hem);
+  vec3 c = base * (vec3(1.9, 1.75, 1.6) * (l * .9 + .1 * smoothstep(-.4, .4, dot(n, KEY))) * sh + (ambient(n) + vec3(.36, .32, .30) * (max(n.z, 0.) * .7 + .3)) * ao);   // giấy trắng hắt sáng lên lụa
+  // Satin: sợi chạy dọc nên vệt sáng nằm ngang dải lụa
+  vec3 h = normalize(KEY + v), h2 = normalize(normalize(vec3(.25, -.55, .8)) + v);
+  float s1 = sqrt(max(0., 1. - pow(dot(t, h), 2.))), s2 = sqrt(max(0., 1. - pow(dot(t, h2), 2.))), gloss = mix(1., .55, back) * (1. + thread * .25) * (1. - .35 * hem);
+  float facing = max(dot(n, h), 0.), facing2 = max(dot(n, h2), 0.);
+  c += (vec3(1., .05, .07) * pow(s1, 26.) * .7 * facing * facing + vec3(1., .5, .46) * pow(s1, 70.) * .34 * pow(facing, 7.)) * gloss * sh;
+  c += (vec3(.8, .05, .08) * pow(s2, 26.) * .5 * facing2 * facing2 + vec3(.7, .5, .6) * pow(s2, 60.) * .26 * pow(facing2, 7.)) * gloss * ao;
+  float f = .035 + .5 * pow(1. - max(dot(n, v), 0.), 5.);
+  c += sky(reflect(-v, n)) * f * gloss * ao * vec3(1., .75, .75);
+  color = vec4(film(c * .82), 1.);
+}`;
+
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(p, shader);
+  }
+  gl.linkProgram(p);
+  return p;
+}
+async function linked(p) {              // chờ máy biên dịch ở luồng riêng, không khựng trang
+  const async = gl.getExtension('KHR_parallel_shader_compile');
+  while (async && !gl.getProgramParameter(p, async.COMPLETION_STATUS_KHR) && !gl.isContextLost()) await new Promise(ok => setTimeout(ok, 16));
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error('WebGL: ' + gl.getProgramInfoLog(p));
+  const at = {};
+  for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const { name } = gl.getActiveUniform(p, i); at[name] = gl.getUniformLocation(p, name); }
+  return { p, at };
+}
+function mesh(data, index, layout, usage) {
+  const vao = gl.createVertexArray(), buffer = gl.createBuffer(), stride = layout.reduce((a, b) => a + b) * 4;
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
+  layout.reduce((offset, size, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, stride, offset); return offset + size * 4; }, 0);
+  return { vao, buffer, count: index.length };
+}
+// Lưới chữ nhật rows x cols, bắt đầu từ đỉnh thứ `first`
+const grid = (first, rows, cols, index) => {
+  for (let i = 0; i < rows - 1; i++) for (let j = 0; j < cols - 1; j++) { const a = first + i * cols + j; index.push(a, a + 1, a + cols, a + 1, a + cols + 1, a + cols); }
+};
+
+const COLS = 13;                        // số đỉnh theo bề ngang dải lụa
+const ROWS = { band: 40, tailB: 34, tailA: 42, loopL: 44, loopR: 44, knot: 26, rope: 96 }, STRIPS = {};
+let paperProgram, silkProgram, paperMesh, silkMesh, silkData, shadowMap, shadowBuffer;
+async function build() {
+  const programs = [program(PAPER_VS, PAPER_FS), program(SILK_VS, SILK_FS)];
+  const verts = [], index = [], N = 330, along = [0, .02, .04, .06, .09, .13, .18, .23, .28, .33, .38, .42, .45, .47, .485, .495, .5].flatMap(x => x ? [-x, x] : [0]).sort((a, b) => a - b);
+  for (const side of [1, -1]) {
+    grid(verts.length / 4, N, along.length, index);
+    for (let i = 0; i < N; i++) for (const x of along) verts.push(i / (N - 1), x, side, 0);
+  }
+  for (const x of [-.5, .5]) {          // bề dày giấy ở hai đầu cuộn
+    grid(verts.length / 4, N, 2, index);
+    for (let i = 0; i < N; i++) for (const side of [1, -1]) verts.push(i / (N - 1), x, side, 1);
+  }
+  grid(verts.length / 4, 2, along.length, index);
+  for (const side of [1, -1]) for (const x of along) verts.push(1, x, side, 2);
+  paperMesh = mesh(new Float32Array(verts), index, [4], gl.STATIC_DRAW);
+
+  let first = 0;
+  const all = [];
+  for (const [name, rows] of Object.entries(ROWS)) {
+    const start = all.length;
+    grid(first, rows, COLS, all);
+    STRIPS[name] = { rows, first, start: start * 2, count: all.length - start };
+    first += rows * COLS;
+  }
+  silkData = new Float32Array(first * 12);
+  silkMesh = mesh(silkData, all, [3, 3, 3, 3], gl.DYNAMIC_DRAW);
+
+  shadowMap = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, shadowMap);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 1024, 1024, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['COMPARE_MODE', 'COMPARE_REF_TO_TEXTURE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]);
+  shadowBuffer = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowBuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.enable(gl.DEPTH_TEST);
+  [paperProgram, silkProgram] = await Promise.all(programs.map(linked));
+  ready = true;
+  $('again').hidden = false;
+}
+
+let cam, home, k, R0, lastY;
+const roll = { y: 0, R: 0, a: 0 };      // chỗ đang lăn, bán kính, số vòng giấy còn cuộn (radian)
+const core = () => min(.3 * R0, .45 * roll.R);   // bán kính ruột cuộn
+const bow = { on: false, p: 0, grip: 0, knot: 1, tails: null, rope: null, at: null };   // knot: cỡ của nút, 0 là đã bung hết; at: chỗ thắt nút trên màn hình
 function look(c) {
   cam = c;
   world.style.transform = `translate(${c.x}px,${c.y}px) rotate(${c.r}deg) scale(${c.s})`;
-  for (const el of [$('tipL'), $('tipR')]) el.style.transform = `scaleX(${.25 + .75 * clamp(-c.r / 7)})`;
+  stale = true; wake();
 }
-const pan = (a, b, t) => look({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), r: mix(a.r, b.r, t), s: mix(a.s, b.s, t) });
+const pan = (a, b, t, turn = t) => look({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), s: mix(a.s, b.s, t), r: mix(a.r, b.r, turn), yaw: mix(a.yaw, b.yaw, turn), spin: mix(a.spin, b.spin, turn) });
 
-const lines = [...$('skin').children];
 function unroll(y, puff = 1, spill = 0) {   // spill: phần bóng đổ lộ ra dưới mép giấy
   const H = paper.offsetHeight;
   // Giấy còn lại càng ít thì trục càng nhỏ: diện tích mặt cắt tỉ lệ với chiều dài giấy
-  const R = puff * R0 * sqrt(max(0, .04 + .96 * (1 - y / H)));
-  const q = R / R0;
-  theta += (y - lastY) / R; lastY = y;
-  paper.style.clipPath = `inset(-60px -90px ${H - y - spill}px -90px)`;
+  const R = puff * R0 * sqrt(max(0, CURL * CURL + (1 - CURL * CURL) * (1 - y / H)));
+  roll.a -= (y - lastY) / R; lastY = y;
+  roll.y = y; roll.R = R;
+  paper.style.clipPath = `inset(-60px -90px ${y > 1 ? H - y - spill : H + 60}px -90px)`;   // chưa mở thì cắt hết, kẻo mép giấy ló ra thành sợi chỉ
   $('roll').style.transform = `translateY(${y}px)`;
-  $('cyl').style.transform = `scaleY(${q})`;
   $('fold').style.transform = `translateY(${-R * .9}px)`;
   $('fold').style.opacity = clamp(y / 40);
-  $('cast').style.transform = `translateY(${y + R * .6 + 40}px) scaleY(${.4 + .6 * q})`;
-  lines.forEach((line, i) => {
-    const a = theta + i * 2 * PI / lines.length, c = cos(a);
-    line.style.transform = `translateY(${R0 * sin(a)}px) scaleY(${max(.2, c)})`;
-    line.style.opacity = c > 0 ? c * min(1, q * 1.4) : 0;
+  $('cast').style.transform = `translateY(${y + R * .6 + 40}px) scaleY(${.4 + .6 * R / R0})`;
+  stale = true; wake();
+}
+
+function resize() {                     // giới hạn số điểm ảnh để máy yếu vẫn mượt
+  const w = innerWidth, h = innerHeight, d = min(devicePixelRatio || 1, 2, sqrt(4e6 / (w * h))), W = Math.round(w * d), H = Math.round(h * d);
+  if (view.width === W && view.height === H) return;
+  view.width = W; view.height = H;
+  view.style.width = w + 'px'; view.style.height = h + 'px';      // không dùng 100vh: trên điện thoại nó tính cả phần thanh địa chỉ che
+}
+
+const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = a => { const d = hypot(...a) || 1; return [a[0] / d, a[1] / d, a[2] / d]; };
+
+// Ghi một dải lụa vào bộ đệm. rows[i] = { p: tâm, b: nửa bề ngang, pleat: độ gấp nếp, ao }
+function weave(name, rows, notch = 0) {
+  const { first } = STRIPS[name], n = rows.length, at = [];
+  let length = 0;
+  rows.forEach((row, i) => {
+    const t = unit(add(rows[min(n - 1, i + 1)].p, rows[max(0, i - 1)].p, -1)), up = unit(cross(row.b, t)), w = hypot(...row.b);
+    if (i) length += hypot(...add(row.p, rows[i - 1].p, -1));
+    row.t = t; row.u = length;
+    for (let j = 0; j < COLS; j++) {
+      const v = j / (COLS - 1) * 2 - 1, fold = row.pleat ? row.pleat * cos(v * 7.6 + .7) : 0;
+      let p = add(add(row.p, row.b, v), up, fold + (row.camber ?? .1) * w * (1 - v * v));
+      const cut = max(notch ? 1 - (n - 1 - i) * .3 : 0, notch > 1 ? 1 - i * .3 : 0);
+      if (cut > 0) p = add(p, t, (abs(v) - 1) * w * .95 * cut * (i < n / 2 ? -1 : 1));
+      at.push(p);
+    }
   });
+  for (let i = 0; i < n; i++) for (let j = 0; j < COLS; j++) {
+    const e = (first + i * COLS + j) * 12, p = at[i * COLS + j];
+    const along = add(at[min(n - 1, i + 1) * COLS + j], at[max(0, i - 1) * COLS + j], -1), across = add(at[i * COLS + min(COLS - 1, j + 1)], at[i * COLS + max(0, j - 1)], -1);
+    silkData.set(p, e); silkData.set(unit(cross(across, along)), e + 3); silkData.set(rows[i].t, e + 6);
+    silkData[e + 9] = rows[i].u; silkData[e + 10] = j / (COLS - 1) * 2 - 1; silkData[e + 11] = rows[i].ao ?? 1;
+  }
+}
+const abs = Math.abs;
+// Lấy lại n điểm cách đều chỉ số trên một đường gấp khúc
+const sample = (pts, n) => Array.from({ length: n }, (_, i) => {
+  const f = i / (n - 1) * (pts.length - 1), a = pts[Math.floor(f)], b = pts[min(pts.length - 1, Math.floor(f) + 1)], t = f - Math.floor(f);
+  return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z ?? 0, b.z ?? 0, t), tau: mix(a.tau ?? 0, b.tau ?? 0, t) };
+});
+
+function paint() {
+  if (!ready) return;
+  resize();
+  const w = innerWidth, h = innerHeight, r = cam.r * PI / 180, cr = cos(r), sr = sin(r), cy = cos(cam.yaw), sy = sin(cam.yaw), s = cam.s;
+  const X = [cr * cy, sr * cy, sy], Y = [-sr, cr, 0], Z = [-cr * sy, -sr * sy, cy];
+  const C = [world.offsetLeft + world.offsetWidth / 2 + cam.x - sr * s * roll.y - w / 2, world.offsetTop + cam.y + cr * s * roll.y - h / 2, s * roll.R];
+  const local = (x, y, z) => add(add(add(C, X, x), Y, y), Z, z);
+  const drawn = [];
+  if (bow.on) {
+    const { p } = bow, R = s * roll.R, K = local(0, 0, R + 3 * k), eye = EYE / (EYE - K[2]);
+    if (!bow.rope) bow.at = [K[0] * eye, K[1] * eye];
+    const [kx, ky] = bow.at;
+    if (bow.rope) {
+      const pts = sample(bow.rope, STRIPS.rope.rows);
+      weave('rope', silkRows(pts.map(q => ({ ...q, x: kx + q.x * k, y: ky + q.y * k })), false), 2);
+      drawn.push('rope');
+    } else {
+      const half = 13 * k;
+      weave('band', Array.from({ length: STRIPS.band.rows }, (_, i) => { const a = i / (STRIPS.band.rows - 1) * 2 * PI, psi = (a - cam.spin + 4 * PI) % (2 * PI);     // băng ôm đúng bán kính lớp giấy bên dưới
+        const under = (psi > 5.8 ? 0 : psi) / roll.a, q = s * mix(roll.R, core(), under) * .945 + 2.4 * k;
+        return { p: local(0, q * sin(a), -q * cos(a)), b: X.map(v => v * half), camber: .06, ao: .9 }; }));
+      for (const [name, tail, phase] of [['tailB', bow.tails[1], 3.4], ['tailA', bow.tails[0], .4]]) {
+        const pts = sample(tail, STRIPS[name].rows), taut = name === 'tailA' ? 1 - .7 * p : 1;
+        const lay = pts.map((q, i) => {
+          const t = i / (pts.length - 1), y = q.y * k, over = smooth((y - R * .55) / (R * 1.1));
+          return { x: kx + q.x * k, y: ky + y, z: K[2] - 1 - over * R * .8 + 7 * k * taut * t * sin(t * 7.5 + phase + drift * .5), tau: taut * .42 * sin(t * 4.4 + phase + .25 * sin(drift * .7)) };
+        });
+        weave(name, silkRows(lay, true), 1);
+      }
+      drawn.push('band', 'tailB', 'tailA');
+    }
+    if (bow.knot > 0) {
+      for (const side of [1, -1]) {
+        const name = side > 0 ? 'loopR' : 'loopL', size = bow.knot * (side > 0 ? 1 - p : 1 - .3 * p), n = STRIPS[name].rows;
+        if (size < .03) continue;
+        const L = 84 * k * size, H = 21 * k * size ** .6, lean = (side > 0 ? .24 + .5 * p : .04 + .3 * p), tilt = side > 0 ? .46 : .4, cl = cos(lean), sl = sin(lean), ct = cos(tilt), st = sin(tilt);
+        const put = (x, y, z) => { const y1 = y * ct + z * st, z1 = z * ct - y * st; return [side * (x * cl - y1 * sl), x * sl + y1 * cl, z1]; };
+        weave(name, Array.from({ length: n }, (_, i) => {
+          const u = i / (n - 1), q = sin(PI * u) ** 2, d = min(u, 1 - u) * 2 * L * 1.15 / k, open = smooth(d / 34);
+          const at = put(3 * k + L * q, 5 * k * q * q, H * (sin(2 * PI * u) * sqrt(.12 + .88 * q) + .85 * q) + 2 * k), b = put(2.5 * k * sin(2 * PI * u) * open, 13.5 * k * size ** .35 * (.38 + .62 * open), 3 * k * q);
+          return { p: local(at[0], at[1], R + 3 * k + at[2]), b: add(add([0, 0, 0], X, b[0]).map((v, c) => v + Y[c] * b[1]), Z, b[2]), pleat: 2.6 * k * exp(-d / 20), camber: .12 * open, ao: u > .5 ? .55 : .95 };
+        }));
+        drawn.push(name);
+      }
+      const fat = bow.knot * (1 + .35 * p), ka = -.42 * p, kc = cos(ka), ks = sin(ka);
+      weave('knot', Array.from({ length: STRIPS.knot.rows }, (_, i) => {
+        const a = i / (STRIPS.knot.rows - 1) * 2 * PI, y = 12.5 * k * fat * sin(a), z = (9 - 9.5 * cos(a)) * k * fat;
+        return { p: local(-y * ks, y * kc, R + z), b: add(X.map(v => v * 10.5 * k * bow.knot * kc), Y, 10.5 * k * bow.knot * ks), pleat: .7 * k, camber: .3, ao: .95 };
+      }));
+      drawn.push('knot');
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, silkMesh.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, silkData);
+  }
+  render(C, [X, Y, Z], s, w, h, drawn);
+}
+// Từ đường tâm (x, y đo trên màn hình) ra dải lụa trong không gian, xoắn thêm một góc tau quanh đường đi
+function silkRows(pts, tied) {
+  const at = pts.map(q => [q.x * (EYE - q.z) / EYE, q.y * (EYE - q.z) / EYE, q.z]);
+  let d = 0, side;
+  return at.map((p, i) => {
+    const t = unit(add(at[min(at.length - 1, i + 1)], at[max(0, i - 1)], -1));
+    side ??= [t[1], -t[0], 0];
+    side = unit(add(side, t, -(side[0] * t[0] + side[1] * t[1] + side[2] * t[2])));      // chuyển song song: lụa không tự lật ở chỗ quặt
+    if (i) d += hypot(...add(p, at[i - 1], -1)) / k;
+    const open = tied ? smooth(d / 40) : 1, half = 13 * k * (.45 + .55 * open), up = cross(side, t);
+    return { p, b: side.map((v, c) => (v * cos(pts[i].tau) + up[c] * sin(pts[i].tau)) * half), pleat: 2 * k * (1 - open), camber: .14, ao: .95 };
+  });
+}
+
+function render(C, [X, Y, Z], s, w, h, drawn) {
+  const model = [...X.map(v => v * s), 0, ...Y.map(v => v * s), 0, ...Z.map(v => v * s), 0, ...C, 1];
+  const key = [-.4402, -.7403, .5082], right = unit(cross(key, [0, 0, 1])), up = cross(right, key), reach = max(world.offsetWidth * s * .56, 150 * (k || 1)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const light = [0, 1, 2].flatMap(i => [right[i] / reach, up[i] / reach, -key[i] / 900, 0]).concat(-dot(right, C) / reach, -dot(up, C) / reach, dot(key, C) / 900, 1);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  for (const pass of [1, 0]) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, pass ? shadowBuffer : null);
+    pass ? gl.viewport(0, 0, 1024, 1024) : gl.viewport(0, 0, view.width, view.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (!pass) gl.bindTexture(gl.TEXTURE_2D, shadowMap);
+    for (const { p, at } of drawn.length ? [paperProgram, silkProgram] : [paperProgram]) {
+      gl.useProgram(p);
+      gl.uniformMatrix4fv(at.light, false, light); gl.uniform2f(at.half_, w / 2, h / 2); gl.uniform1f(at.depthPass, pass);
+      if (p === paperProgram.p) {
+        gl.uniformMatrix4fv(at.model, false, model);
+        gl.uniform1f(at.R, roll.R); gl.uniform1f(at.turn, roll.a); gl.uniform1f(at.spin, cam.spin); gl.uniform1f(at.len, world.offsetWidth); gl.uniform1f(at.core, core()); gl.uniform3f(at.axis, ...X);
+        const tied = bow.on && !bow.rope ? 1 : 0;
+        gl.uniform1f(at.pinch, bow.grip); gl.uniform1f(at.tied, tied);
+        gl.bindVertexArray(paperMesh.vao); gl.drawElements(gl.TRIANGLES, paperMesh.count, gl.UNSIGNED_SHORT, 0);
+      } else {
+        gl.bindVertexArray(silkMesh.vao);
+        for (const name of drawn) gl.drawElements(gl.TRIANGLES, STRIPS[name].count, gl.UNSIGNED_SHORT, STRIPS[name].start);
+      }
+    }
+  }
+}
+
+function drawLip() {                    // chụp mép cong cuối cùng để dán vào trang
+  if (!ready) return;
+  R0 = parseFloat(getComputedStyle(page).getPropertyValue('--r0'));
+  resize();
+  const lip = $('lip'), w = innerWidth, h = innerHeight, d = view.width / w, wide = world.offsetWidth + 32, keep = { ...roll }, c = cam, on = bow.on;
+  Object.assign(roll, { y: 0, R: R0 * CURL, a: 2.8 * PI }); bow.on = false; bow.grip = 0;
+  cam = { r: 0, yaw: 0, spin: 0, s: 1 };
+  render([0, 0, roll.R], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 1, w, h, []);
+  lip.width = wide * d; lip.height = 40 * d;
+  lip.getContext('2d').drawImage(view, (view.width - lip.width) / 2, (view.height - lip.height) / 2, lip.width, lip.height, 0, 0, lip.width, lip.height);
+  Object.assign(roll, keep); cam = c; bow.on = on;
 }
 
 /* ---------- Ruy băng ---------- */
@@ -379,38 +683,18 @@ const NEED = 118;                       // quãng kéo để tuột nút
 const REST = { x: 46, y: 116 };         // chỗ nằm của đuôi ruy băng
 const REST_LEN = hypot(REST.x, REST.y);
 const AIM = { x: .4, y: .92 };          // hướng kéo ra
-const TAIL = 26, SILK = 70;
-const quads = Array.from({ length: SILK }, () => $('silk').appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')));
-
-// Dải lụa ghép từ các mảnh tứ giác, sáng tối theo độ xoắn
-function silk(slots, pts, twist, phase, waves) {
-  const last = pts.length - 1, turn = i => phase + i / last * waves, edge = pts.map((p, i) => {
-    const a = pts[max(0, i - 1)], b = pts[min(last, i + 1)], d = hypot(b.x - a.x, b.y - a.y) || 1, tx = (b.x - a.x) / d, ty = (b.y - a.y) / d;
-    const w = 11 * (1 - twist * .5 * sin(turn(i)) ** 2 * sin(PI * i / last));
-    return { x: -ty * w, y: tx * w, tx, ty };
-  });
-  slots.forEach((quad, i) => {
-    if (i >= last) return quad.setAttribute('d', '');
-    const p = pts[i], n = pts[i + 1], e = edge[i], f = edge[i + 1];
-    const cut = i === last - 1 ? 9 : 0, back = i ? 0 : 9, light = 35 + 13 * twist * cos(turn(i) + .9) + 4 * f.ty;
-    // Đầu ruy băng cắt chữ V: hai mép dài hơn phần giữa
-    quad.setAttribute('d', `M${p.x} ${p.y}L${p.x + e.x - e.tx * back} ${p.y + e.y - e.ty * back}L${n.x + f.x + f.tx * cut} ${n.y + f.y + f.ty * cut}L${n.x} ${n.y}L${n.x - f.x + f.tx * cut} ${n.y - f.y + f.ty * cut}L${p.x - e.x - e.tx * back} ${p.y - e.y - e.ty * back}Z`);
-    const color = `hsl(354 72% ${light}%)`;
-    quad.setAttribute('fill', color); quad.setAttribute('stroke', color); quad.setAttribute('stroke-width', .6);
-  });
-}
-const trail = (...strands) => $('shade').setAttribute('d', strands.map(pts => 'M' + pts.map(p => `${p.x + 5} ${p.y + 8}`).join('L')).join(''));
+const TAIL = 26;
 
 function strand(x, y, length, side) {
-  const x0 = 0, y0 = 8, d = hypot(x - x0, y - y0) || 1, slack = sqrt(max(0, length * length - d * d)) * side;
+  const x0 = 0, y0 = 6, d = hypot(x - x0, y - y0) || 1, slack = sqrt(max(0, length * length - d * d)) * side;
   return Array.from({ length: TAIL + 1 }, (_, i) => {
     const t = i / TAIL, off = slack * (.34 * sin(PI * t) + .2 * sin(2 * PI * t));
     return { x: mix(x0, x, t) - (y - y0) / d * off, y: mix(y0, y, t) + (x - x0) / d * off };
   });
 }
 
-let tip = { ...REST }, tails, drift = 0;   // drift: pha dập dềnh khi cuộn giấy lơ lửng
-// Vẽ ruy băng khi đầu dây ở (x, y); trả về mức đã tháo, 0 đến 1
+let tip = { ...REST }, drift = 0;       // drift: pha dập dềnh khi cuộn giấy lơ lửng
+// Đặt ruy băng khi đầu dây ở (x, y); trả về mức đã tháo, 0 đến 1
 function pose(x, y) {
   let d = hypot(x, y) || 1;
   const ux = x / d, uy = y / d;
@@ -418,51 +702,41 @@ function pose(x, y) {
   const reach = REST_LEN * (1.05 - .046 * p) + NEED * p;
   if (d > reach) d = reach + (d - reach) * .1;      // dây chỉ dài đến thế, kéo sai hướng thì ghì lại
   tip = { x: ux * d, y: uy * d };
-  tails = [strand(tip.x, tip.y, reach, -1), strand(-50 + 14 * p + 3 * sin(drift * .8), 108 - 40 * p, 126 - 34 * p, 1)];
-  silk(quads.slice(0, TAIL), tails[0], 1 - p * .75, .6, 5);
-  silk(quads.slice(TAIL, SILK), tails[1], 1, 3.6, 4.6);
-  trail(...tails);
-
-  const r = home.r + p * p * 5 + .5 * sin(drift * .6), right = `rotate(${14 + 26 * p}) scale(${max(.001, 1 - p)} ${max(.001, (1 - p) ** .6)})`, left = `scale(-1 1) rotate(${8 + 16 * p}) scale(${1 - .3 * p} ${1 - .22 * p})`;
-  $('loopR').setAttribute('transform', right); $('shR').setAttribute('transform', 'translate(4 7)' + right);
-  $('loopL').setAttribute('transform', left); $('shL').setAttribute('transform', 'translate(4 7)' + left);
-  $('knot').setAttribute('transform', `rotate(${-24 * p}) scale(${1 + .3 * p} ${1 - .14 * p})`);
-  $('tied').setAttribute('transform', `rotate(${r})`); $('rollArea').setAttribute('transform', `rotate(${r})`);
+  Object.assign(bow, { on: true, p, rope: null, grip: 1, knot: 1, tails: [strand(tip.x, tip.y, reach, -1), strand(-50 + 14 * p + 3 * sin(drift * .8), 108 - 40 * p, 126 - 34 * p, 1)] });
   $('hint').style.opacity = 1 - clamp((p - .17) * 6);
   // Kéo căng thì cả cuộn giấy bị giật theo
   const tug = p * p * 9, lift = 5 * sin(drift);
-  look({ x: home.x + ux * tug, y: home.y + uy * tug + lift, r, s: home.s });
+  look({ ...home, x: home.x + ux * tug, y: home.y + uy * tug + lift, r: home.r + p * p * 5 + .5 * sin(drift * .6), yaw: home.yaw + .03 * sin(drift * .43) - .06 * p * p });
   $('tie').style.transform = `translate(${home.kx + ux * tug}px,${home.ky + uy * tug + lift}px) scale(${k})`;
   return p;
 }
 
-// Nút đã tuột: cả dải lụa thành một sợi dây mềm, bị giật đi rồi rơi
+// Nút đã tuột: cả dải lụa thành một sợi dây mềm, vòng quấn quanh trục trượt xuống rồi rơi
 function letGo(vx, vy) {
-  const loop = Array.from({ length: 15 }, (_, i) => { const a = PI * (i + 1) / 8; return { x: -30 + 30 * cos(a), y: 4 - 17 * sin(a) }; });
-  const rope = [...tails[1].slice().reverse(), ...loop, ...tails[0]].map(p => ({ ...p }));
-  const gap = rope.map((p, i) => i ? hypot(p.x - rope[i - 1].x, p.y - rope[i - 1].y) : 0);
+  const girth = cam.s * roll.R / k, front = 2 * girth + 4;
+  const loop = Array.from({ length: 19 }, (_, i) => { const a = 2 * PI * (i + 1) / 20; return { x: -5 * cos(a / 2), y: 4 - girth * sin(a), z: front - girth * (1 - cos(a)) }; });
+  const rope = [...bow.tails[1].slice().reverse(), ...loop, ...bow.tails[0]].map(p => ({ z: front, ...p, tau: 0 }));
+  const gap = rope.map((p, i) => i ? hypot(p.x - rope[i - 1].x, p.y - rope[i - 1].y, p.z - rope[i - 1].z) : 0);
   const speed = max(hypot(vx, vy), 900), d = hypot(tip.x, tip.y), ux = tip.x / d, uy = tip.y / d;
-  rope.forEach((p, i) => { const f = max(0, 1 - (rope.length - 1 - i) / 28) * speed / 60; p.px = p.x - ux * f; p.py = p.y - uy * f; });
-  $('bow').style.display = 'none';
-  $('shade').setAttribute('d', '');
+  rope.forEach((p, i) => { const f = max(0, 1 - (rope.length - 1 - i) / 28) * speed / 60; p.px = p.x - ux * f; p.py = p.y - uy * f; p.pz = p.z; });
   let last = 0;
   return tween(1700, t => {
     const now = Math.floor(t * 1700 / 16.7), from = max(last, now - 4); last = now;
     for (let n = from; n < now; n++) {
-      for (const p of rope) {
-        const x = p.x, y = p.y;
-        p.x += (p.x - p.px) * .985; p.y += (p.y - p.py) * .985 + .62;
-        p.px = x; p.py = y;
-      }
+      rope.forEach((p, i) => {
+        const { x, y, z } = p;
+        p.x += (x - p.px) * .985; p.y += (y - p.py) * .985 + .62; p.z += (z - p.pz) * .96 + .35 * sin(i * .3 + n * .09) + (front + 12 - z) * .004;
+        p.px = x; p.py = y; p.pz = z;
+      });
       for (let j = 0; j < 10; j++) for (let i = 1; i < rope.length; i++) {
-        const a = rope[i - 1], b = rope[i], dx = b.x - a.x, dy = b.y - a.y, l = hypot(dx, dy) || 1, f = (l - gap[i]) / l / 2;
-        a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f;
+        const a = rope[i - 1], b = rope[i], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, l = hypot(dx, dy, dz) || 1, f = (l - gap[i]) / l / 2;
+        a.x += dx * f; a.y += dy * f; a.z += dz * f; b.x -= dx * f; b.y -= dy * f; b.z -= dz * f;
       }
     }
-    silk(quads, rope, 1, t * 9, 16);
-    $('bandG').setAttribute('transform', `translate(0 ${t * 260}) scale(1 ${1 - t * 9})`);
-    if (t > .1) $('bandG').style.display = 'none';
-    if (t === 1) for (const path of quads) path.setAttribute('d', '');   // máy chậm: dây chưa kịp rơi hết cũng phải dọn
+    bow.rope = rope.map((p, i) => ({ ...p, z: p.z * k, tau: .8 * sin(i * .21 + t * 8) * min(1, t * 4) }));
+    bow.grip = max(0, 1 - t * 6); bow.knot = max(0, 1 - t * 11);
+    if (t === 1) bow.on = false;        // máy chậm: dây chưa kịp rơi hết cũng phải dọn
+    stale = true;
   });
 }
 
@@ -532,15 +806,10 @@ function place() {
   const wide = innerWidth >= 700;
   k = wide && innerHeight > 600 ? 1.3 : 1;
   R0 = parseFloat(getComputedStyle(page).getPropertyValue('--r0'));
-  const s = wide ? .84 : .88, kx = innerWidth / 2, ky = Math.round(innerHeight * (innerWidth > innerHeight ? .46 : .39));
-  home = { x: kx - world.offsetLeft - world.offsetWidth / 2, y: ky - world.offsetTop, r: -7, s, kx, ky };
-  const half = R0 * s / k + .6;
-  const side = (x, up) => `${x} ${up ? half : -half}Q${x - 14} 0 ${x} ${up ? -half : half}`;
-  $('band').setAttribute('d', `M${side(-13)}L${side(13, true)}Z`);
-  $('bandS').setAttribute('d', `M${side(-10)}L${side(19, true)}Z`);
-  $('bandL').setAttribute('d', `M${side(-10.5)}M${side(10.5)}`);
-  $('rollArea').setAttribute('y', -half); $('rollArea').setAttribute('height', half * 2);
-  theta = .35; lastY = 0;
+  const s = wide ? .88 : .96, kx = innerWidth / 2, ky = Math.round(innerHeight * (innerWidth > innerHeight ? .46 : .39));
+  home = { x: kx - world.offsetLeft - world.offsetWidth / 2, y: ky - world.offsetTop, r: -9, s, yaw: .52, spin: 2.35, kx, ky };
+  const H = paper.offsetHeight;
+  roll.a = 2 * H / (R0 * (1 + CURL)) + 2.8 * PI; lastY = 0;
   unroll(0);
   pose(REST.x, REST.y);
 }
@@ -565,18 +834,22 @@ async function open(vx, vy) {
   if (id !== run) return;
   page.classList.add('open');
   const write = prepareInk();
-  const H = paper.offsetHeight, from = cam, flat = { x: 0, y: 0, r: 0, s: 1 };
+  const H = paper.offsetHeight, from = cam, flat = { x: 0, y: 0, r: 0, s: 1, yaw: 0, spin: 0 };
   const fit = min(.92, (innerHeight - 40) / (H + R0));
-  const far = { x: 0, y: (innerHeight - H * fit) / 2 + R0 * fit * .3 - world.offsetTop, r: 0, s: fit };
+  const far = { x: 0, y: (innerHeight - H * fit) / 2 + R0 * fit * .3 - world.offsetTop, r: 0, s: fit, yaw: 0, spin: 0 };
 
   await tween(3500, t => {
     const ms = t * 3500;
-    pan(from, far, smooth((ms - 120) / 1250));
+    pan(from, far, smooth((ms - 120) / 1250), smooth((ms - 120) / 760));
     const u = clamp((ms - 800) / 2700) ** 1.12, rock = clamp((ms - 350) / 560);
     unroll(H * u * u * (3 - 2 * u) - 9 * sin(PI * rock), 1 + .07 * smooth(ms / 380) * (1 - u));
   });
-  tween(700, t => { unroll(H - 16 * exp(-4 * t) * sin(3 * PI * t) ** 2 * (1 - t), 1, 120 * t); $('cast').style.opacity = 1 - t; });
-  tween(1100, t => pan(far, flat, smooth(t))).then(() => { world.style.transform = ''; page.classList.remove('lock'); });
+  tween(1100, t => {
+    const u = min(1, t * 1.57);
+    unroll(H - 16 * exp(-4 * u) * sin(3 * PI * u) ** 2 * (1 - u), 1, 120 * u);
+    $('cast').style.opacity = 1 - u;
+    pan(far, flat, smooth(t));
+  }).then(() => { world.style.transform = ''; page.classList.remove('lock'); page.classList.add('flat'); });
   paper.inert = false;
   await tween(350, () => {});
   wipe(document.querySelector('.title'), 0);
@@ -619,19 +892,17 @@ function finish() {                     // cảnh cuối, cũng là trang khi gi
   document.getAnimations().forEach(a => a.cancel());
   document.querySelector('.ink')?.remove();
   document.querySelectorAll('.step').forEach(el => el.classList.remove('in', 'wipe'));
-  for (const el of [world, paper, $('roll'), $('cyl'), $('fold'), $('cast'), $('tipL'), $('tipR'), ...lines]) el.removeAttribute('style');
+  for (const el of [world, paper, $('roll'), $('fold'), $('cast')]) el.removeAttribute('style');
   page.className = 'done';
   paper.inert = false;
 }
 
 function start() {
   finish();
+  if (!ready) return;
   page.className = 'intro lock';
   paper.inert = true;
   scrollTo(0, 0);
-  $('bow').style.display = '';
-  $('bandG').style.display = '';
-  $('bandG').removeAttribute('transform');
   pull.hidden = false;
   place();
   beckon();
@@ -674,13 +945,23 @@ $('again').addEventListener('click', () => { start(); pull.focus({ preventScroll
 let width = innerWidth;
 addEventListener('resize', () => {
   if (!page.classList.contains('intro')) return;
+  drawLip();
   if (!pull.hidden) { run++; grab = null; place(); beckon(); }
   else if (innerWidth !== width) finish();   // xoay máy giữa chừng: vào thẳng cảnh cuối
   width = innerWidth;
 });
 calm.addEventListener('change', () => { if (calm.matches) finish(); });
 
-calm.matches ? finish() : start();
+if (calm.matches) finish();
+// Đợi trang hiện ra đã rồi mới dựng 3D, vì khởi động WebGL làm khựng vài trăm mili giây
+requestAnimationFrame(() => setTimeout(async () => {
+  try {
+    gl = view.getContext('webgl2', { antialias: true });
+    if (gl) await build();
+    drawLip();
+  } catch (e) { console.warn(e); }
+  if (!calm.matches) start();
+}));
 </script>
 </body>
 </html>
