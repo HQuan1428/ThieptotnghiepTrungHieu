@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" role="img" aria-label="Ảnh giữ chỗ của Ngô Trung Hiếu">
+  <rect width="900" height="1200" fill="#c9d3df"/>
+  <path d="M90 1200c0-230 150-340 360-340s360 110 360 340z" fill="#1d2a44"/>
+  <path d="M365 860l85 130 85-130z" fill="#f3f5f8"/>
+  <path d="M340 872l110 190-46 138h-64zM560 872L450 1062l46 138h64z" fill="#b3262e"/>
+  <rect x="390" y="720" width="120" height="170" rx="55" fill="#8d9db3"/>
+  <ellipse cx="450" cy="600" rx="150" ry="185" fill="#9fafc4"/>
+  <path d="M290 500q160-70 320 0v-90H290z" fill="#16213a"/>
+  <path d="M450 270l290 115-290 115-290-115z" fill="#1d2a44"/>
+  <path d="M450 385l225 40v150" fill="none" stroke="#e0b04a" stroke-width="10"/>
+  <path d="M655 570h40l10 95h-60z" fill="#e0b04a"/>
+  <text x="450" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="48" font-weight="600" fill="#1d2a44">Ảnh Ngô Trung Hiếu</text>
+  <text x="450" y="180" text-anchor="middle" font-family="system-ui, sans-serif" font-size="34" fill="#1d2a44">thay bằng ảnh thật, dọc 3:4</text>
+</svg>
