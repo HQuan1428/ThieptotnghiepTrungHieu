@@ -156,19 +156,27 @@ h1 {
 /* ---------- Ruy băng ---------- */
 .tie { display: none; position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; }
 .pull {
-  position: absolute; left: -96px; top: -54px; width: 192px; height: 200px; padding: 0; border: 0; border-radius: 24px;
+  position: absolute; left: -110px; top: -54px; width: 230px; height: 280px; padding: 0; border: 0; border-radius: 24px;
   background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .pull:active { cursor: grabbing; }
 .pull[hidden] { display: none; }
-.hint { position: absolute; left: -140px; top: 168px; width: 280px; text-align: center; font-size: 20px; font-weight: 500; color: #fff; text-shadow: 0 1px 10px rgba(5, 11, 32, .8); pointer-events: none; }
+.hand { --press: 0; --tap: 0; position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; }
+.hand svg {
+  position: absolute; left: -24.5px; top: -9px; width: 66px; height: 82px; overflow: visible; filter: drop-shadow(0 1px 3px rgba(4, 9, 28, .75));
+  fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  transform-origin: 24.5px 9px; transform: rotate(-21deg) scale(calc(1.1 - .16 * var(--press)));
+}
+.near, .wide { transform-origin: 24.5px 10.5px; }      /* hai cặp nét ngoặc bật ra quanh đầu ngón khi chạm */
+.near { opacity: var(--press); transform: scale(calc(.6 + .4 * var(--press))); }
+.wide { opacity: calc(4 * var(--tap) * (1 - var(--tap))); transform: scale(calc(.6 + .5 * var(--tap))); }
 
 /* ---------- Trong lúc diễn ---------- */
 .intro .tie { display: block; }
 .intro:not(.flat) .paper { visibility: hidden; }
 .intro .step:not(.in) { visibility: hidden; }
 .wait .tie, .wait .view { visibility: hidden; }     /* máy còn đang chuẩn bị khung 3D */
-.intro:not(.wait) .view, .intro:not(.wait) .hint { animation: appear .6s; }
+.intro:not(.wait) .view { animation: appear .6s; }
 @keyframes appear { from { opacity: 0; } }
 .intro .world { will-change: transform; }
 .wipe { -webkit-mask: linear-gradient(100deg, #000 36%, transparent 60%) 0 0 / 250% 100%; mask: linear-gradient(100deg, #000 36%, transparent 60%) 0 0 / 250% 100%; }
@@ -198,7 +206,14 @@ h1 {
 <canvas class="view" id="view" aria-hidden="true"></canvas>
 <div class="tie" id="tie">
   <button class="pull" id="pull" type="button" aria-label="Kéo ruy băng để mở thiệp"></button>
-  <p class="hint" id="hint" aria-hidden="true">Kéo ruy băng để mở</p>
+  <!-- Bàn tay làm mẫu cử chỉ kéo; người dùng trình đọc màn hình đã có nhãn của nút -->
+  <div class="hand" id="hand" aria-hidden="true">
+    <svg viewBox="0 0 66 82">
+      <path d="M18 12C18 7.500 21 4.500 24.500 4.500S31 7.500 31 12V34C31 31 33.500 29.500 36.200 29.500S41.500 31.500 41.500 35V38C41.500 35.200 44 33.800 46.400 33.800S51.300 35.600 51.300 39V42C51.300 39.400 53.500 38.200 55.700 38.200S60 40 60 43.200V56C60 68 52 77 40 77H37C29 77 23.500 73 19.500 66.500L7.500 48.500C5.600 45.600 6.200 42.200 8.800 40.500S14.600 39.400 16.600 42L18 44ZM18 43V49M31 33V46M41.500 37V47M51.300 41V48"/>
+      <path class="near" d="M12.500 1A15 15 0 0 0 12.500 20M36.500 1A15 15 0 0 1 36.500 20"/>
+      <path class="wide" d="M4.500 -4.500A25 25 0 0 0 4.500 25.500M44.500 -4.500A25 25 0 0 1 44.500 25.500"/>
+    </svg>
+  </div>
 </div>
 
 <main>
@@ -677,7 +692,10 @@ function draw(port, back) {
   const drawn = [];
   if (bow.on) {
     const { p } = bow, R = s * roll.R, K = local(0, 0, R + 3 * k), eye = EYE / (EYE - K[2]);
-    if (!bow.rope) bow.at = [K[0] * eye, K[1] * eye];
+    if (!bow.rope) {
+      bow.at = [K[0] * eye, K[1] * eye];
+      $('tie').style.transform = `translate(${bow.at[0] + w / 2}px,${bow.at[1] + h / 2}px) scale(${k})`;      // vùng bấm và bàn tay đi theo nút thắt
+    }
     const [kx, ky] = bow.at;
     if (bow.rope) {
       const pts = sample(bow.rope, STRIPS.rope.rows);
@@ -835,7 +853,7 @@ function strand(x, y, length, side) {
 
 let tip = { ...REST }, drift = 0;       // drift: pha dập dềnh khi cuộn giấy lơ lửng
 // Đặt ruy băng khi đầu dây ở (x, y); trả về mức đã tháo, 0 đến 1
-function pose(x, y) {
+function pose(x, y, hand = 0) {         // hand: độ hiện của bàn tay làm mẫu
   let d = hypot(x, y) || 1;
   const ux = x / d, uy = y / d;
   const p = clamp((d - REST_LEN) / NEED) * smooth((ux * AIM.x + uy * AIM.y) / .4);
@@ -843,11 +861,10 @@ function pose(x, y) {
   if (d > reach) d = reach + (d - reach) * .1;      // dây chỉ dài đến thế, kéo sai hướng thì ghì lại
   tip = { x: ux * d, y: uy * d };
   Object.assign(bow, { on: true, p, rope: null, grip: 1, knot: 1, tails: [strand(tip.x, tip.y, reach, -1), strand(-50 + 14 * p + 3 * sin(drift * .8), 108 - 40 * p, 126 - 34 * p, 1)] });
-  $('hint').style.opacity = 1 - clamp((p - .17) * 6);
+  $('hand').style.opacity = hand;
   // Kéo căng thì cả cuộn giấy bị giật theo
   const tug = p * p * 9, lift = 5 * sin(drift);
   look({ ...home, x: home.x + ux * tug, y: home.y + uy * tug + lift, r: home.r + p * p * 5 + .5 * sin(drift * .6), yaw: home.yaw + .03 * sin(drift * .43) - .06 * p * p });
-  $('tie').style.transform = `translate(${home.kx + ux * tug}px,${home.ky + uy * tug + lift}px) scale(${k})`;
   return p;
 }
 
@@ -946,7 +963,7 @@ function place() {
   const wide = innerWidth >= 700;
   k = wide && innerHeight > 600 ? 1.3 : 1;
   R0 = parseFloat(getComputedStyle(page).getPropertyValue('--r0'));
-  const s = wide ? .88 : .96, kx = innerWidth / 2, ky = Math.round(innerHeight * (innerWidth > innerHeight ? .46 : .39));
+  const s = wide ? .88 : .96, kx = innerWidth / 2, ky = max(108, min(Math.round(innerHeight * (innerWidth > innerHeight ? .46 : .39)), innerHeight - 264 * k));      // màn hình thấp thì nhích lên, chừa chỗ để kéo
   home = { x: 0, y: 0, r: -9, s, yaw: .52, pitch: 0, spin: 2.35, kx, ky };
   const [, Y, Z] = axes(home);          // đặt sao cho giữa cuộn giấy nằm đúng (kx, ky)
   home.x = kx - world.offsetLeft - world.offsetWidth / 2 + (Y[0] * edge() - Z[0] * R0) * s;
@@ -956,13 +973,19 @@ function place() {
   pose(REST.x, REST.y);
 }
 
-async function beckon() {               // dập dềnh, cuối mỗi nhịp ruy băng tự nhích để gợi ý
+async function beckon() {               // dập dềnh, trong lúc đó một bàn tay làm mẫu: chạm vào đuôi ruy băng, kéo xuống, thả ra
+  const hand = $('hand');
   for (;;) {
     let last = 0;
-    await tween(3300, t => {
-      drift += (t - last) * 5; last = t;
-      const u = clamp(t * 3 - 2), f = 15 * sin(PI * u) ** 2 * (1 + .3 * sin(4 * PI * u));
-      pose(REST.x + AIM.x * f + 3 * sin(drift * .8 + 1), REST.y + AIM.y * f);
+    await tween(4300, t => {
+      drift += (t - last) * 6.5; last = t;
+      const come = smooth(t / .2), press = smooth((t - .19) / .07) - smooth((t - .58) / .06), back = clamp((t - .6) / .3);
+      const f = 74 * (t < .6 ? smooth((t - .27) / .29) : exp(-6 * back) * cos(15 * back) * (1 - back));
+      const x = REST.x + AIM.x * f + 3 * sin(drift * .8 + 1), y = REST.y + AIM.y * f, held = min(t, .6) === t ? f : 74, away = 1 - come + .5 * smooth((t - .6) / .1);
+      pose(x, y, smooth((t - .05) / .12) * (1 - smooth((t - .6) / .1)));
+      hand.style.transform = `translate(${REST.x + AIM.x * (held - 12) + 30 * away}px,${REST.y + AIM.y * (held - 12) + 36 * away}px)`;
+      hand.style.setProperty('--press', press);
+      hand.style.setProperty('--tap', clamp((t - .21) / .13));
     });
   }
 }
@@ -970,7 +993,6 @@ async function beckon() {               // dập dềnh, cuối mỗi nhịp ruy
 async function open(vx, vy) {
   const id = ++run;
   pull.hidden = true;
-  $('hint').style.opacity = 0;
   letGo(vx, vy);
   await Promise.race([fontsReady, new Promise(ok => setTimeout(ok, 2500))]);
   if (id !== run) return;
@@ -1052,6 +1074,7 @@ let grab, dragged;
 pull.addEventListener('pointerdown', e => {
   if (e.button) return;
   run++;
+  pose(tip.x, tip.y);                   // cất bàn tay làm mẫu đi
   pull.setPointerCapture(e.pointerId);
   grab = { x: e.clientX, y: e.clientY, tx: tip.x, ty: tip.y, vx: 0, vy: 0, at: e.timeStamp };
   dragged = false;
