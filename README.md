@@ -10,7 +10,9 @@ Mỗi nhánh là một phương án và chỉ thêm `index.html`. Nội dung dù
 |---|---|
 | `tung-mu` | Tung mũ lên trời đêm, sao tụ thành tên |
 | `cuon-bang` | Kéo ruy băng, cuộn giấy mở ra |
-| `ve-may-bay` | Xé vé máy bay, bảng lật chữ hiện thông tin |
+| `thiep-noi` | Lật nắp thiệp, tòa M1 dựng lên kiểu pop-up |
+
+Tên nhánh thật có dạng `claude/<tên>-<mã>`, xem bằng `git branch`.
 
 ## Sửa nội dung
 
@@ -25,3 +27,7 @@ python -m http.server 8000
 ```
 
 Mở http://localhost:8000.
+
+## Nguồn ảnh
+
+`assets/hcmute-*.webp` cắt từ banner trên https://hcmute.edu.vn (10/2026), đã bỏ chữ kỷ niệm và logo, nối thêm bầu trời. Bản quyền thuộc Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh. Xin phép trường hoặc thay ảnh khác trước khi đưa thiệp lên mạng.
