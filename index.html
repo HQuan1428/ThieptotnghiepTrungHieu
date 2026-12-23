@@ -129,15 +129,10 @@ h1 {
 .waxed svg { display: none; }
 .waxed canvas { display: block; }
 
-.place {
-  grid-area: place; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 6px;
-  color: inherit; text-decoration: none; background: rgba(20, 36, 77, .07); transition: background-color .2s;
-  box-shadow: inset 0 2px 4px rgba(20, 28, 60, .22), 0 1px 0 rgba(255, 255, 255, .75);      /* dập chìm vào giấy */
-}
-.place svg { flex: none; width: 26px; height: 26px; fill: var(--red); }
-.place b { display: block; font-weight: 700; line-height: 1.3; text-wrap: balance; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.place small { font-size: 16px; color: var(--ink-soft); }
-.place:hover { background: rgba(20, 36, 77, .15); }
+.place { grid-area: place; margin-top: -12px; color: inherit; text-decoration: none; }      /* sát ngày giờ, đọc liền một mạch */
+.place b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.place small { font-size: 17px; color: var(--ink-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.place:hover small { color: var(--ink); }
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
 .paper:focus { outline: 0; }
 
@@ -198,7 +193,7 @@ h1 {
   .study { gap: 4px; }
   .seal { width: 126px; height: 126px; margin: -14px -10px -14px 0; }
 }
-@media (prefers-reduced-motion: reduce) { .again { display: none; } .place, body::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .again { display: none; } body::before { transition: none; } }
 </style>
 </head>
 <body>
@@ -263,8 +258,7 @@ h1 {
         <canvas id="waxed" aria-hidden="true"></canvas>
       </div>
       <a class="place step" id="place" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.500a8 8 0 0 0-8 8c0 5.600 8 13 8 13s8-7.400 8-13a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>
-        <span><b id="address"></b><small>Mở chỉ đường trên Google Maps</small></span>
+        <b id="address"></b><small>Mở chỉ đường trên Google Maps</small>
       </a>
     </article>
   </div>
