@@ -72,7 +72,7 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
 
 /* ---------- Tờ giấy ---------- */
 .paper {
-  position: relative; display: grid; gap: 22px 16px; padding: 40px var(--pad) 40px;
+  position: relative; z-index: 0; display: grid; gap: 22px 16px; padding: 40px var(--pad) 40px;
   grid-template: "title title" "name name" "message message" "photo study" "when seal" "place place" / 138px 1fr;
   background:
     linear-gradient(rgba(48, 48, 60, .22), rgba(255, 255, 255, .6) 11px, transparent 38px),
@@ -94,13 +94,21 @@ h1 {
 .message { grid-area: message; text-align: center; font-size: 19px; text-wrap: balance; }
 
 .photo {
-  grid-area: photo; position: relative; align-self: start; padding: 7px 7px 20px; background: #fff; rotate: -3deg;
-  box-shadow: 0 1px 2px rgba(16, 28, 62, .35), 4px 8px 16px rgba(16, 28, 62, .28);
+  grid-area: photo; position: relative; align-self: start; padding: 7px 7px 20px; background: linear-gradient(158deg, #fff 30%, #efeeec 75%, #dcdbdd); rotate: -3deg;
+  /* mép dưới tấm ảnh hơi vênh khỏi mặt giấy */
+  box-shadow: 0 1px 1px rgba(16, 20, 40, .4), 2px 3px 5px rgba(16, 20, 40, .2), 9px 20px 16px -11px rgba(16, 20, 40, .62), -4px 18px 16px -12px rgba(16, 20, 40, .5);
 }
 .photo img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #c9d3df; }
+.photo::after {                         /* ánh cửa sổ trên giấy ảnh bóng */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 30%, transparent 46%, rgba(255, 255, 255, .13) 62%, transparent 74%, rgba(10, 14, 34, .13));
+}
 .tape {
-  position: absolute; top: -9px; width: 58px; height: 20px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, .25), transparent 12% 88%, rgba(255, 255, 255, .25)), rgba(118, 148, 208, .62);
+  position: absolute; z-index: 1; top: -9px; width: 58px; height: 20px;
+  background:
+    linear-gradient(rgba(255, 255, 255, .42), transparent 22% 70%, rgba(20, 36, 77, .2)),
+    linear-gradient(90deg, rgba(255, 255, 255, .3), transparent 14% 38%, rgba(255, 255, 255, .22) 44%, transparent 52% 84%, rgba(255, 255, 255, .3)),
+    rgba(118, 148, 208, .62);
   clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 100% 100%, 97% 80%, 100% 60%, 97% 40%, 100% 20%, 97% 0);
 }
 .tape:nth-of-type(1) { left: -20px; rotate: -38deg; }
@@ -115,11 +123,16 @@ h1 {
 .when { grid-area: when; align-self: center; white-space: nowrap; }
 .time { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
 .date { font-size: 22px; font-weight: 500; line-height: 1.3; }
-.seal { grid-area: seal; justify-self: end; align-self: center; width: 112px; height: 112px; margin: -8px -6px -8px 0; rotate: 9deg; overflow: visible; }
+.seal { grid-area: seal; position: relative; justify-self: end; align-self: center; width: 112px; height: 112px; margin: -8px -6px -8px 0; rotate: 9deg; }
+.seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.seal canvas { display: none; position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; }
+.waxed svg { display: none; }
+.waxed canvas { display: block; }
 
 .place {
   grid-area: place; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 6px;
-  color: inherit; text-decoration: none; background: rgba(20, 36, 77, .08); transition: background-color .2s;
+  color: inherit; text-decoration: none; background: rgba(20, 36, 77, .07); transition: background-color .2s;
+  box-shadow: inset 0 2px 4px rgba(20, 28, 60, .22), 0 1px 0 rgba(255, 255, 255, .75);      /* dập chìm vào giấy */
 }
 .place svg { flex: none; width: 26px; height: 26px; fill: var(--red); }
 .place b { display: block; font-weight: 700; line-height: 1.3; text-wrap: balance; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -128,17 +141,14 @@ h1 {
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
 .paper:focus { outline: 0; }
 
-/* ---------- Mép cong dưới cùng: ảnh chụp từ khung 3D, dán vào tờ giấy khi đã mở xong ---------- */
-.roll { position: absolute; left: 0; right: 0; top: 100%; height: 0; pointer-events: none; }
-.roll .fold { position: absolute; left: 0; right: 0; top: -30px; height: 30px; background: linear-gradient(transparent, rgba(40, 38, 48, .42)); opacity: 0; }
-.lip { position: absolute; left: -16px; top: -20px; width: calc(100% + 32px); height: 40px; }
-.intro:not(.flat) .lip { visibility: hidden; }
+/* ---------- Khung 3D. Mở xong thì tờ giấy 3D được chụp lại thành ảnh .sheet nằm dưới phần chữ ---------- */
+.sheet { display: none; position: absolute; z-index: -1; left: -32px; top: -32px; width: calc(100% + 64px); height: calc(100% + 64px); pointer-events: none; }
+.paper.relief { background: none; }
+.relief .sheet { display: block; }
 .view { display: none; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .intro:not(.flat) .view { display: block; }
-.cast { position: absolute; left: 1%; right: 1%; top: 0; height: 70px; margin-top: -35px; background: rgba(5, 11, 32, .62); filter: blur(22px); opacity: 0; }
-
 .again {
-  margin-top: 26px; min-height: 46px; padding: 0 24px; border: 1px solid rgba(190, 208, 245, .45); border-radius: 23px;
+  margin-top: 38px; min-height: 46px; padding: 0 24px; border: 1px solid rgba(190, 208, 245, .45); border-radius: 23px;
   color: #dbe5fb; background: rgba(13, 23, 56, .8); font-weight: 500; cursor: pointer; transition: background-color .2s;
 }
 .again:hover { background: rgba(70, 98, 160, .5); }
@@ -155,15 +165,12 @@ h1 {
 
 /* ---------- Trong lúc diễn ---------- */
 .intro .tie { display: block; }
-.intro .roll { top: 0; }
-.intro .cast { opacity: 1; }
-.intro .paper { clip-path: inset(0 0 100% 0); transition: box-shadow .5s; }
-.intro:not(.flat) .paper { box-shadow: 0 2px 5px rgba(5, 11, 32, .3); }
+.intro:not(.flat) .paper { visibility: hidden; }
 .intro .step:not(.in) { visibility: hidden; }
 .wait .tie, .wait .view { visibility: hidden; }     /* máy còn đang chuẩn bị khung 3D */
 .intro:not(.wait) .view, .intro:not(.wait) .hint { animation: appear .6s; }
 @keyframes appear { from { opacity: 0; } }
-.intro .world, .intro .roll, .intro .cast { will-change: transform; }
+.intro .world { will-change: transform; }
 .wipe { -webkit-mask: linear-gradient(100deg, #000 36%, transparent 60%) 0 0 / 250% 100%; mask: linear-gradient(100deg, #000 36%, transparent 60%) 0 0 / 250% 100%; }
 
 @media (min-width: 700px) {
@@ -196,8 +203,8 @@ h1 {
 
 <main>
   <div class="world" id="world">
-    <div class="cast" id="cast"></div>
     <article class="paper" id="paper" tabindex="-1" aria-labelledby="name">
+      <canvas class="sheet" id="sheet" aria-hidden="true"></canvas>
       <p class="title step">Thiệp mời tốt nghiệp</p>
       <div class="name" id="nameBox"><h1 class="step" id="name"></h1></div>
       <p class="message step" id="message"></p>
@@ -211,41 +218,40 @@ h1 {
         <p class="time step" id="time"></p>
         <p class="date step" id="date"></p>
       </div>
-      <svg class="seal step" id="seal" viewBox="-60 -60 120 120" aria-hidden="true">
-        <defs>
-          <radialGradient id="wax" cx=".36" cy=".3" r=".85"><stop stop-color="#c62a39"/><stop offset=".55" stop-color="#a01826"/><stop offset="1" stop-color="#6d0c17"/></radialGradient>
-          <linearGradient id="dish" x1=".15" y1=".1" x2=".85" y2=".9"><stop stop-color="#7c0f1b"/><stop offset=".5" stop-color="#9c1725"/><stop offset="1" stop-color="#b32030"/></linearGradient>
-          <filter id="gloss" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-            <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/>
-            <feSpecularLighting in="b" surfaceScale="5" specularConstant=".95" specularExponent="20" lighting-color="#ffc9c4" result="s"><feDistantLight azimuth="232" elevation="38"/></feSpecularLighting>
-            <feComposite in="s" in2="SourceAlpha" operator="in" result="s"/>
-            <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/></feMerge>
-          </filter>
-          <g id="cap">
-            <path d="M0-26L30-13L0 0L-30-13Z"/>
-            <path d="M-17-4.500V6C-17 13 17 13 17 6V-4.500L0 3Z"/>
-            <path d="M0-13L23-9.500V5" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M20.500 4H25.500L26.500 12H19.500Z"/>
-            <text id="sealYear" y="29" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1.500"></text>
-          </g>
-        </defs>
-        <path d="M49.7-8.2Q54.4 0 51 8.7Q47.6 17.3 43.1 24.8Q38.5 32.3 31.8 37.8Q25 43.4 16.7 45.1Q8.3 46.9 0 47.2Q-8.4 47.4-16.7 45.3Q-25 43.3-33.9 39.6Q-42.8 35.9-44.5 26.4Q-46.2 16.8-47.2 8.4Q-48.2 0-46.4-8.1Q-44.7-16.3-41.7-24.4Q-38.8-32.5-31.9-37.9Q-25-43.4-17-46.9Q-8.9-50.5.2-51.8Q9.4-53.1 16.5-47Q23.7-41 29.9-35.6Q36.1-30.3 40.5-23.3Q45-16.4 49.7-8.2Z" fill="#101c3e" opacity=".34" transform="translate(4 6) scale(1.02)"/>
-        <path d="M49.7-8.2Q54.4 0 51 8.7Q47.6 17.3 43.1 24.8Q38.5 32.3 31.8 37.8Q25 43.4 16.7 45.1Q8.3 46.9 0 47.2Q-8.4 47.4-16.7 45.3Q-25 43.3-33.9 39.6Q-42.8 35.9-44.5 26.4Q-46.2 16.8-47.2 8.4Q-48.2 0-46.4-8.1Q-44.7-16.3-41.7-24.4Q-38.8-32.5-31.9-37.9Q-25-43.4-17-46.9Q-8.9-50.5.2-51.8Q9.4-53.1 16.5-47Q23.7-41 29.9-35.6Q36.1-30.3 40.5-23.3Q45-16.4 49.7-8.2Z" fill="url(#wax)" filter="url(#gloss)"/>
-        <circle r="38.500" fill="url(#dish)"/>
-        <path d="M-27.200-27.200A38.500 38.500 0 0 1 27.200-27.200" fill="none" stroke="#4f0710" stroke-width="2.500" opacity=".55" transform="rotate(-45)"/>
-        <path d="M-27.200 27.200A38.500 38.500 0 0 0 27.200 27.200" fill="none" stroke="#f08d90" stroke-width="1.600" opacity=".7" transform="rotate(-45)"/>
-        <use href="#cap" fill="#4f0710" color="#4f0710" transform="translate(1.300 1.500)" opacity=".8"/>
-        <use href="#cap" fill="#f29a9c" color="#f29a9c" transform="translate(-.8 -.9)" opacity=".85"/>
-        <use href="#cap" fill="#c03040" color="#c03040"/>
-      </svg>
+      <div class="seal step" id="seal">
+        <svg viewBox="-60 -60 120 120" aria-hidden="true">
+          <defs>
+            <radialGradient id="wax" cx=".36" cy=".3" r=".85"><stop stop-color="#c62a39"/><stop offset=".55" stop-color="#a01826"/><stop offset="1" stop-color="#6d0c17"/></radialGradient>
+            <linearGradient id="dish" x1=".15" y1=".1" x2=".85" y2=".9"><stop stop-color="#7c0f1b"/><stop offset=".5" stop-color="#9c1725"/><stop offset="1" stop-color="#b32030"/></linearGradient>
+            <filter id="gloss" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/>
+              <feSpecularLighting in="b" surfaceScale="5" specularConstant=".95" specularExponent="20" lighting-color="#ffc9c4" result="s"><feDistantLight azimuth="232" elevation="38"/></feSpecularLighting>
+              <feComposite in="s" in2="SourceAlpha" operator="in" result="s"/>
+              <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/></feMerge>
+            </filter>
+            <g id="cap">
+              <path d="M0-26L30-13L0 0L-30-13Z"/>
+              <path d="M-17-4.500V6C-17 13 17 13 17 6V-4.500L0 3Z"/>
+              <path d="M0-13L23-9.500V5" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M20.500 4H25.500L26.500 12H19.500Z"/>
+              <text id="sealYear" y="29" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1.500"></text>
+            </g>
+          </defs>
+          <path d="M49.7-8.2Q54.4 0 51 8.7Q47.6 17.3 43.1 24.8Q38.5 32.3 31.8 37.8Q25 43.4 16.7 45.1Q8.3 46.9 0 47.2Q-8.4 47.4-16.7 45.3Q-25 43.3-33.9 39.6Q-42.8 35.9-44.5 26.4Q-46.2 16.8-47.2 8.4Q-48.2 0-46.4-8.1Q-44.7-16.3-41.7-24.4Q-38.8-32.5-31.9-37.9Q-25-43.4-17-46.9Q-8.9-50.5.2-51.8Q9.4-53.1 16.5-47Q23.7-41 29.9-35.6Q36.1-30.3 40.5-23.3Q45-16.4 49.7-8.2Z" fill="#101c3e" opacity=".34" transform="translate(4 6) scale(1.02)"/>
+          <path d="M49.7-8.2Q54.4 0 51 8.7Q47.6 17.3 43.1 24.8Q38.5 32.3 31.8 37.8Q25 43.4 16.7 45.1Q8.3 46.9 0 47.2Q-8.4 47.4-16.7 45.3Q-25 43.3-33.9 39.6Q-42.8 35.9-44.5 26.4Q-46.2 16.8-47.2 8.4Q-48.2 0-46.4-8.1Q-44.7-16.3-41.7-24.4Q-38.8-32.5-31.9-37.9Q-25-43.4-17-46.9Q-8.9-50.5.2-51.8Q9.4-53.1 16.5-47Q23.7-41 29.9-35.6Q36.1-30.3 40.5-23.3Q45-16.4 49.7-8.2Z" fill="url(#wax)" filter="url(#gloss)"/>
+          <circle r="38.500" fill="url(#dish)"/>
+          <path d="M-27.200-27.200A38.500 38.500 0 0 1 27.200-27.200" fill="none" stroke="#4f0710" stroke-width="2.500" opacity=".55" transform="rotate(-45)"/>
+          <path d="M-27.200 27.200A38.500 38.500 0 0 0 27.200 27.200" fill="none" stroke="#f08d90" stroke-width="1.600" opacity=".7" transform="rotate(-45)"/>
+          <use href="#cap" fill="#4f0710" color="#4f0710" transform="translate(1.300 1.500)" opacity=".8"/>
+          <use href="#cap" fill="#f29a9c" color="#f29a9c" transform="translate(-.8 -.9)" opacity=".85"/>
+          <use href="#cap" fill="#c03040" color="#c03040"/>
+        </svg>
+        <canvas id="waxed" aria-hidden="true"></canvas>
+      </div>
       <a class="place step" id="place" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.500a8 8 0 0 0-8 8c0 5.600 8 13 8 13s8-7.400 8-13a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>
         <span><b id="address"></b><small>Mở chỉ đường trên Google Maps</small></span>
       </a>
     </article>
-    <div class="roll" id="roll" aria-hidden="true">
-      <div class="fold" id="fold"></div>
-      <canvas class="lip" id="lip"></canvas>
-    </div>
   </div>
   <button class="again step" id="again" hidden type="button">Xem lại</button>
 </main>
@@ -322,11 +328,11 @@ const view = $('view');
 let gl, ready = false;                        // chưa dựng được 3D thì vào thẳng cảnh cuối
 view.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; $('again').hidden = true; finish(); });
 view.addEventListener('webglcontextrestored', () => build().catch(console.warn));
-const EYE = 1500, CURL = .2;            // khoảng cách mắt nhìn; bán kính cuối cùng của mép cong so với lúc đầu
+const EYE = 1500, CURL = .34;           // khoảng cách mắt nhìn; bán kính ống giấy còn lại dưới đáy so với lúc đầu
 
 const COMMON = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
-uniform mat4 light; uniform vec2 half_; uniform float depthPass;
+uniform mat4 light; uniform vec2 half_; uniform float depthPass, soft;
 const float EYE = ${EYE}.;
 const vec3 KEY = vec3(-.4402, -.7403, .5082);`;
 const PROJECT = `
@@ -356,6 +362,43 @@ void main() {
   pos = (model * vec4(q, 1.)).xyz; nor = mat3(model) * n; uv = vec2(x, a * 34.);
   gl_Position = project(pos);
 }`;
+// Phần giấy đã mở. p = (-1..0: mép trên tự cuốn lại, 0..1: mặt giấy; dọc trục; mặt trước/sau; mặt hay bề dày)
+const SHEET_VS = COMMON + PROJECT + `
+layout(location = 0) in vec4 p;
+uniform mat4 model; uniform float R, len, down, edge, curl, gust, phase;
+out vec3 pos, nor; out vec2 uv; out float ao, seam;
+float bend(float x, float s) {          // giấy từng bị cuộn nên không bao giờ phẳng hẳn
+  float side = len * .5 - abs(x);
+  return (11. * sin(s * .0115 + .4 + x * .0032) + 2.6 * sin(s * .027 - x * .008 + 2.) + 5. * sin(x * .0125 + s * .004 + .8)
+    + gust * 11. * sin(s * .016 - phase + x * .003)) * smoothstep(0., 90., s) * smoothstep(0., R * 4., down - s) + 6. * exp(-side / 15.) * smoothstep(0., 60., s) * smoothstep(0., R * 3., down - s);
+}
+void main() {
+  float x = p.y * len, s = p.x < 0. ? mix(-edge, min(down, 0.), p.x + 1.) : mix(min(down, 0.), down, p.x), turn = max(curl, .01);
+  vec3 q, n;
+  if (p.x < 0.) {
+    float a = -s / edge * turn, r = edge / turn * (1. - .12 * a / 4.);
+    q = vec3(x + sign(p.y) * pow(abs(p.y) * 2., 24.) * 1.6 * sin(a * 1.7), -r * sin(a), edge / turn - r * cos(a)); n = vec3(0., sin(a), cos(a));
+    ao = p.z > 0. ? mix(1., .25, clamp(a / 2.5, 0., 1.)) : 1.;
+  } else {
+    float z = bend(x, s);
+    q = vec3(x, s, z); n = normalize(vec3(z - bend(x + 1., s), z - bend(x, s + 1.), 1.));
+    ao = (1. - .55 * exp(-(down - s) / (R * .8))) * (1. - .4 * min(curl, 1.) * exp(-s / 12.));
+  }
+  q += n * p.z * .75; seam = 9.;
+  n = p.w < .5 ? n * p.z : vec3(sign(p.y), 0., 0.);
+  pos = (model * vec4(q, 1.)).xyz; nor = mat3(model) * n; uv = vec2(x, s);
+  gl_Position = project(pos);
+}`;
+// Bóng của cả khối đổ xuống phía sau, khớp với box-shadow của .paper để lúc thay ảnh không ai thấy
+const BACK_VS = COMMON + PROJECT + `
+layout(location = 0) in vec2 p; uniform mat4 model; uniform vec4 box; out vec2 at;
+void main() { at = mix(box.xy - 110., box.zw + 110., p); gl_Position = project((model * vec4(at, -3., 1.)).xyz); }`;
+const BACK_FS = COMMON + `
+in vec2 at; uniform vec4 box; out vec4 color;
+void main() {
+  vec4 d = .5 + .5 * tanh(1.2 * vec4(at - box.xy, box.zw - at) / 42.);
+  float a = .6 * d.x * d.y * d.z * d.w; color = vec4(vec3(.02, .043, .125) * a, a);
+}`;
 const SILK_VS = COMMON + PROJECT + `
 layout(location = 0) in vec3 p; layout(location = 1) in vec3 n; layout(location = 2) in vec3 t; layout(location = 3) in vec3 k;
 out vec3 pos, nor, tan_; out vec2 uv; out float ao;
@@ -373,7 +416,7 @@ float shadow(vec3 p, vec3 n) {
   float s = 0., a = hash(gl_FragCoord.xy) * 6.2832;
   for (int i = 0; i < 14; i++) {        // vòng xoắn Vogel: viền bóng mềm
     float r = sqrt((float(i) + .5) / 14.), b = float(i) * 2.39996 + a;
-    s += texture(map, vec3(c.xy + vec2(cos(b), sin(b)) * r * .011, c.z - .0015));
+    s += texture(map, vec3(c.xy + vec2(cos(b), sin(b)) * r * soft, c.z - .0015));
   }
   return s / 14.;
 }
@@ -400,11 +443,12 @@ void main() {
   float l = dot(n, KEY), lit = clamp((l + .12) / 1.12, 0., 1.) * mix(1., shadow(pos, normalize(nor)), step(.5, ao) * .5 + .5) * smoothstep(0., .6, ao);
   float edge = 1. - .55 * exp(-max(seam, 0.) * 14.);                       // khe tối dưới mép giấy ngoài cùng
   float hug = 1. - tied * .5 * exp(-max(abs(uv.x) - 13., 0.) / 4.);        // giấy tối lại sát băng lụa
-  vec3 c = base * (vec3(1.86, 1.72, 1.5) * lit + ambient(n) * ao * edge * hug);
+  float near = 1.06 - dot(pos.xy, vec2(.00022, .00034));                    // nguồn sáng ở gần phía trên bên trái nên góc dưới phải tối dần
+  vec3 c = base * (vec3(1.86, 1.72, 1.5) * lit * near + ambient(n) * ao * edge * hug);
   c += base * base * vec3(.10, .07, .04) * smoothstep(.4, -.4, l) * ao;    // ánh sáng xuyên giấy
   vec3 h = normalize(KEY + v);
   c += vec3(.10) * pow(max(dot(n, h), 0.), 14.) * lit + sky(reflect(-v, n)) * .025 * ao;
-  color = vec4(film(c * .72), 1.);
+  color = vec4(film(c * .77), 1.);
 }`;
 const SILK_FS = COMMON + SHADE + `
 in vec3 pos, nor, tan_; in vec2 uv; in float ao;
@@ -428,6 +472,39 @@ void main() {
   float f = .035 + .5 * pow(1. - max(dot(n, v), 0.), 5.);
   c += sky(reflect(-v, n)) * f * gloss * ao * vec3(1., .75, .75);
   color = vec4(film(c * .82), 1.);
+}`;
+
+// Con dấu sáp: ba lớp hình (vũng sáp, lòng dấu, hình nổi) làm nhòe ra thành độ cao, rồi chiếu sáng như vật thật
+const WAX_VS = `#version 300 es
+layout(location = 0) in vec2 p; out vec2 at; void main() { at = vec2(p.x, 1. - p.y); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
+const WAX_FS = COMMON + SHADE + `
+in vec2 at; uniform sampler2D mask;
+vec3 blur(vec2 p, float r) {
+  vec3 c = vec3(0.); float lod = log2(r * 100. + 1.);
+  for (int i = 0; i < 24; i++) { float a = float(i) * 2.39996; c += textureLod(mask, p + vec2(cos(a), sin(a)) * sqrt((float(i) + .5) / 24.) * r, lod).rgb; }
+  return c / 24.;
+}
+float height(vec2 p) {
+  float pool = smoothstep(.1, 1., blur(p, .05).r) * .55 + blur(p, .02).r * .3, dish = blur(p, .016).g, shape = blur(p, .0075).b * .6 + blur(p, .02).b * .4;
+  float rim = dish * (1. - dish) * 4.;
+  return pool + rim * .16 - dish * .34 + shape * .26 + (noise(p * 9.) - .5) * .10 * (1. - dish) + (noise(p * 26. + 4.) - .5) * .018;
+}
+void main() {
+  float e = .007, h0 = height(at);                          // đơn vị cao: phần của bề ngang khung
+  vec3 n = normalize(vec3(-(height(at + vec2(e, 0)) - height(at - vec2(e, 0))), -(height(at + vec2(0, e)) - height(at - vec2(0, e))), 2. * e / .085));
+  float alpha = smoothstep(.35, .65, blur(at, .006).r), dusk = 1.;
+  for (int i = 1; i < 9; i++) { float t = float(i) * .011; dusk = min(dusk, 1. - smoothstep(0., .06, height(at + KEY.xy * t) * .085 - h0 * .085 - KEY.z * t) * 3.); }
+  dusk = clamp(dusk, .25, 1.);
+  float hollow = clamp(1. - (blur(at, .03).b - blur(at, .006).b) * .5 - (1. - blur(at, .03).g) * blur(at, .006).g * .5, 0., 1.);
+  float l = dot(n, KEY);
+  vec3 v = vec3(0., 0., 1.), h = normalize(KEY + v), base = vec3(.21, .003, .008);
+  vec3 c = base * (vec3(1.9, 1.75, 1.6) * max(l, 0.) * dusk + (ambient(n) + .22) * hollow);
+  c += vec3(.075, .001, .002) * smoothstep(-.5, .6, l) * (1. - h0 * .4);     // sáng ngấm vào sáp
+  float rough = noise(at * 60.) * .3 + .85;
+  c += vec3(1., .86, .8) * (pow(max(dot(n, h), 0.), 90.) * .75 + pow(max(dot(n, h), 0.), 14.) * .10) * dusk * rough;
+  c += sky(reflect(-v, n)) * (.03 + .4 * pow(1. - n.z, 4.)) * hollow;
+  float drop = blur(at + vec2(-.020, -.032), .045).r * .62 + blur(at + vec2(-.006, -.010), .014).r * .3;     // bóng in lên giấy
+  color = vec4(mix(vec3(.05, .05, .09) * drop, film(c * .86), alpha), mix(drop, 1., alpha));
 }`;
 
 function program(vs, fs) {
@@ -462,10 +539,11 @@ const grid = (first, rows, cols, index) => {
 
 const COLS = 13;                        // số đỉnh theo bề ngang dải lụa
 const ROWS = { band: 40, tailB: 34, tailA: 42, loopL: 44, loopR: 44, knot: 26, rope: 96 }, STRIPS = {};
-let paperProgram, silkProgram, paperMesh, silkMesh, silkData, shadowMap, shadowBuffer;
+let paperProgram, sheetProgram, backProgram, silkProgram, waxProgram, paperMesh, sheetMesh, backMesh, silkMesh, silkData, shadowMap, shadowBuffer;
 async function build() {
-  const programs = [program(PAPER_VS, PAPER_FS), program(SILK_VS, SILK_FS)];
-  const verts = [], index = [], N = 330, along = [0, .02, .04, .06, .09, .13, .18, .23, .28, .33, .38, .42, .45, .47, .485, .495, .5].flatMap(x => x ? [-x, x] : [0]).sort((a, b) => a - b);
+  const programs = [program(PAPER_VS, PAPER_FS), program(SHEET_VS, PAPER_FS), program(BACK_VS, BACK_FS), program(SILK_VS, SILK_FS), program(WAX_VS, WAX_FS)];
+  let verts = [], index = [];
+  const N = 330, along = [0, .02, .04, .06, .09, .13, .18, .23, .28, .33, .38, .42, .45, .47, .485, .495, .5].flatMap(x => x ? [-x, x] : [0]).sort((a, b) => a - b);
   for (const side of [1, -1]) {
     grid(verts.length / 4, N, along.length, index);
     for (let i = 0; i < N; i++) for (const x of along) verts.push(i / (N - 1), x, side, 0);
@@ -477,6 +555,19 @@ async function build() {
   grid(verts.length / 4, 2, along.length, index);
   for (const side of [1, -1]) for (const x of along) verts.push(1, x, side, 2);
   paperMesh = mesh(new Float32Array(verts), index, [4], gl.STATIC_DRAW);
+
+  verts = []; index = [];
+  const rows = [...Array.from({ length: 30 }, (_, i) => i / 29 - 1.0001), ...Array.from({ length: 120 }, (_, i) => i / 119)];
+  for (const side of [1, -1]) {
+    grid(verts.length / 4, rows.length, along.length, index);
+    for (const t of rows) for (const x of along) verts.push(t, x, side, 0);
+  }
+  for (const x of [-.5, .5]) {
+    grid(verts.length / 4, rows.length, 2, index);
+    for (const t of rows) for (const side of [1, -1]) verts.push(t, x, side, 1);
+  }
+  sheetMesh = mesh(new Float32Array(verts), index, [4], gl.STATIC_DRAW);
+  backMesh = mesh(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), [0, 1, 2, 1, 3, 2], [2], gl.STATIC_DRAW);
 
   let first = 0;
   const all = [];
@@ -491,20 +582,21 @@ async function build() {
 
   shadowMap = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, shadowMap);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 1024, 1024, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 1536, 1536, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
   for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['COMPARE_MODE', 'COMPARE_REF_TO_TEXTURE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]);
   shadowBuffer = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, shadowBuffer);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0);
   gl.drawBuffers([gl.NONE]);
   gl.enable(gl.DEPTH_TEST);
-  [paperProgram, silkProgram] = await Promise.all(programs.map(linked));
+  [paperProgram, sheetProgram, backProgram, silkProgram, waxProgram] = await Promise.all(programs.map(linked));
   ready = true;
   $('again').hidden = false;
 }
 
-let cam, home, k, R0, lastY;
-const roll = { y: 0, R: 0, a: 0 };      // chỗ đang lăn, bán kính, số vòng giấy còn cuộn (radian)
+let cam, home, k, R0;
+const roll = { y: 0, R: 0, a: 0, curl: 0, gust: 0, phase: 0 };      // chỗ đang lăn, bán kính, số vòng giấy còn cuộn (radian); mép trên cuốn lại bao nhiêu; giấy rung mạnh hay nhẹ
+const edge = () => R0 * 1.2;             // chiều dài phần giấy ở mép trên sẽ tự cuốn lại
 const core = () => min(.3 * R0, .45 * roll.R);   // bán kính ruột cuộn
 const bow = { on: false, p: 0, grip: 0, knot: 1, tails: null, rope: null, at: null };   // knot: cỡ của nút, 0 là đã bung hết; at: chỗ thắt nút trên màn hình
 function look(c) {
@@ -512,19 +604,19 @@ function look(c) {
   world.style.transform = `translate(${c.x}px,${c.y}px) rotate(${c.r}deg) scale(${c.s})`;
   stale = true; wake();
 }
-const pan = (a, b, t, turn = t) => look({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), s: mix(a.s, b.s, t), r: mix(a.r, b.r, turn), yaw: mix(a.yaw, b.yaw, turn), spin: mix(a.spin, b.spin, turn) });
+const blend = (a, b, t) => Object.fromEntries(['x', 'y', 's', 'r', 'yaw', 'pitch', 'spin'].map(key => [key, mix(a[key], b[key], t)]));
+const FLAT = { x: 0, y: 0, s: 1, r: 0, yaw: 0, pitch: 0, spin: 0 };
+function far() {                        // nhìn thẳng, lùi ra cho vừa cả tờ giấy
+  const H = paper.offsetHeight, s = min(.92, (innerHeight - 44) / (H + 2 * R0 * CURL));
+  return { ...FLAT, y: (innerHeight - H * s) / 2 - world.offsetTop, s };
+}
 
-function unroll(y, puff = 1, spill = 0) {   // spill: phần bóng đổ lộ ra dưới mép giấy
-  const H = paper.offsetHeight;
+function unroll(y, puff = 1) {
+  const length = paper.offsetHeight + edge();
   // Giấy còn lại càng ít thì trục càng nhỏ: diện tích mặt cắt tỉ lệ với chiều dài giấy
-  const R = puff * R0 * sqrt(max(0, CURL * CURL + (1 - CURL * CURL) * (1 - y / H)));
-  roll.a -= (y - lastY) / R; lastY = y;
+  const R = puff * R0 * sqrt(max(0, CURL * CURL + (1 - CURL * CURL) * (1 - (y + edge()) / length)));
+  roll.a -= (y - roll.y) / R;
   roll.y = y; roll.R = R;
-  paper.style.clipPath = `inset(-60px -90px ${y > 1 ? H - y - spill : H + 60}px -90px)`;   // chưa mở thì cắt hết, kẻo mép giấy ló ra thành sợi chỉ
-  $('roll').style.transform = `translateY(${y}px)`;
-  $('fold').style.transform = `translateY(${-R * .9}px)`;
-  $('fold').style.opacity = clamp(y / 40);
-  $('cast').style.transform = `translateY(${y + R * .6 + 40}px) scaleY(${.4 + .6 * R / R0})`;
   stale = true; wake();
 }
 
@@ -538,6 +630,10 @@ function resize() {                     // giới hạn số điểm ảnh để
 const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = a => { const d = hypot(...a) || 1; return [a[0] / d, a[1] / d, a[2] / d]; };
+function axes({ r, yaw, pitch }) {
+  const a = r * PI / 180, cr = cos(a), sr = sin(a), cy = cos(yaw), sy = sin(yaw), Y = [-sr, cr, 0], Z = [-cr * sy, -sr * sy, cy];
+  return [[cr * cy, sr * cy, sy], add(Y.map(v => v * cos(pitch)), Z, sin(pitch)), add(Z.map(v => v * cos(pitch)), Y, -sin(pitch))];
+}
 
 // Ghi một dải lụa vào bộ đệm. rows[i] = { p: tâm, b: nửa bề ngang, pleat: độ gấp nếp, ao }
 function weave(name, rows, notch = 0) {
@@ -570,11 +666,13 @@ const sample = (pts, n) => Array.from({ length: n }, (_, i) => {
 });
 
 function paint() {
-  if (!ready) return;
+  if (!ready || !page.matches('.intro:not(.flat)')) return;
   resize();
-  const w = innerWidth, h = innerHeight, r = cam.r * PI / 180, cr = cos(r), sr = sin(r), cy = cos(cam.yaw), sy = sin(cam.yaw), s = cam.s;
-  const X = [cr * cy, sr * cy, sy], Y = [-sr, cr, 0], Z = [-cr * sy, -sr * sy, cy];
-  const C = [world.offsetLeft + world.offsetWidth / 2 + cam.x - sr * s * roll.y - w / 2, world.offsetTop + cam.y + cr * s * roll.y - h / 2, s * roll.R];
+  draw([0, 0, view.width, view.height], true);
+}
+function draw(port, back) {
+  const w = innerWidth, h = innerHeight, s = cam.s, [X, Y, Z] = axes(cam);
+  const O = [world.offsetLeft + world.offsetWidth / 2 + cam.x - w / 2, world.offsetTop + cam.y - h / 2, 0], C = add(add(O, Y, s * roll.y), Z, s * roll.R);
   const local = (x, y, z) => add(add(add(C, X, x), Y, y), Z, z);
   const drawn = [];
   if (bow.on) {
@@ -622,7 +720,7 @@ function paint() {
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, silkMesh.buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, silkData);
   }
-  render(C, [X, Y, Z], s, w, h, drawn);
+  render(O, C, [X, Y, Z], s, drawn, port, back);
 }
 // Từ đường tâm (x, y đo trên màn hình) ra dải lụa trong không gian, xoắn thêm một góc tau quanh đường đi
 function silkRows(pts, tied) {
@@ -638,44 +736,86 @@ function silkRows(pts, tied) {
   });
 }
 
-function render(C, [X, Y, Z], s, w, h, drawn) {
-  const model = [...X.map(v => v * s), 0, ...Y.map(v => v * s), 0, ...Z.map(v => v * s), 0, ...C, 1];
-  const key = [-.4402, -.7403, .5082], right = unit(cross(key, [0, 0, 1])), up = cross(right, key), reach = max(world.offsetWidth * s * .56, 150 * (k || 1)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const light = [0, 1, 2].flatMap(i => [right[i] / reach, up[i] / reach, -key[i] / 900, 0]).concat(-dot(right, C) / reach, -dot(up, C) / reach, dot(key, C) / 900, 1);
+function render(O, C, [X, Y, Z], s, drawn, port, back) {
+  const model = at => [...X.map(v => v * s), 0, ...Y.map(v => v * s), 0, ...Z.map(v => v * s), 0, ...at, 1], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const W = world.offsetWidth, L = edge(), open = roll.y > 1 - L, top = open ? -L : roll.y;
+  const key = [-.4402, -.7403, .5082], right = unit(cross(key, [0, 0, 1])), up = cross(right, key), M = add(O, Y, s * (top + roll.y) / 2), reach = max(s * hypot(W / 2, (roll.y - top) / 2 + 2 * roll.R) * 1.04, 150 * (k ?? 1));
+  const light = [0, 1, 2].flatMap(i => [right[i] / reach, up[i] / reach, -key[i] / 900, 0]).concat(-dot(right, M) / reach, -dot(up, M) / reach, dot(key, M) / 900, 1);
+  const skin = { model: model(C), R: roll.R, turn: roll.a, spin: cam.spin, len: W, core: core(), axis: X, pinch: bow.grip, tied: bow.on && !bow.rope ? 1 : 0 };
+  const lift = mix(44, 26, clamp((roll.y + L) / 200)), bodies = [
+    back && [backProgram, backMesh, { model: model(O), box: [-W / 2, max(top, roll.y > 40 ? 0 : -L) + lift, W / 2, roll.y + 2 * roll.R * (1 - clamp(roll.y / 200)) + lift] }],
+    [paperProgram, paperMesh, skin],
+    open && [sheetProgram, sheetMesh, { model: model(O), R: roll.R, len: W, axis: X, tied: 0, down: roll.y, edge: L, curl: roll.curl, gust: roll.gust, phase: roll.phase }],
+    drawn.length && [silkProgram, silkMesh, {}],
+  ];
   gl.bindTexture(gl.TEXTURE_2D, null);
   for (const pass of [1, 0]) {
+    gl.depthMask(true);
     gl.bindFramebuffer(gl.FRAMEBUFFER, pass ? shadowBuffer : null);
-    pass ? gl.viewport(0, 0, 1024, 1024) : gl.viewport(0, 0, view.width, view.height);
+    gl.viewport(...pass ? [0, 0, 1536, 1536] : port);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (!pass) gl.bindTexture(gl.TEXTURE_2D, shadowMap);
-    for (const { p, at } of drawn.length ? [paperProgram, silkProgram] : [paperProgram]) {
+    for (const body of bodies) {
+      if (!body || pass && body[0] === backProgram) continue;
+      const [{ p, at }, { vao, count }, values] = body;
       gl.useProgram(p);
-      gl.uniformMatrix4fv(at.light, false, light); gl.uniform2f(at.half_, w / 2, h / 2); gl.uniform1f(at.depthPass, pass);
-      if (p === paperProgram.p) {
-        gl.uniformMatrix4fv(at.model, false, model);
-        gl.uniform1f(at.R, roll.R); gl.uniform1f(at.turn, roll.a); gl.uniform1f(at.spin, cam.spin); gl.uniform1f(at.len, world.offsetWidth); gl.uniform1f(at.core, core()); gl.uniform3f(at.axis, ...X);
-        const tied = bow.on && !bow.rope ? 1 : 0;
-        gl.uniform1f(at.pinch, bow.grip); gl.uniform1f(at.tied, tied);
-        gl.bindVertexArray(paperMesh.vao); gl.drawElements(gl.TRIANGLES, paperMesh.count, gl.UNSIGNED_SHORT, 0);
-      } else {
-        gl.bindVertexArray(silkMesh.vao);
-        for (const name of drawn) gl.drawElements(gl.TRIANGLES, STRIPS[name].count, gl.UNSIGNED_SHORT, STRIPS[name].start);
+      for (const [name, v] of Object.entries({ light, half_: [innerWidth / 2, innerHeight / 2], depthPass: pass, soft: 2.6 / reach, ...values })) {
+        if (!at[name]) continue;
+        v.length ? gl[v.length > 4 ? 'uniformMatrix4fv' : `uniform${v.length}fv`](at[name], ...v.length > 4 ? [false, v] : [v]) : gl.uniform1f(at[name], v);
       }
+      gl.depthMask(body[0] !== backProgram);
+      gl.bindVertexArray(vao);
+      if (body[0] !== silkProgram) gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+      else for (const name of drawn) gl.drawElements(gl.TRIANGLES, STRIPS[name].count, gl.UNSIGNED_SHORT, STRIPS[name].start);
     }
   }
 }
 
-function drawLip() {                    // chụp mép cong cuối cùng để dán vào trang
+function stamp() {                      // dựng con dấu một lần, từ chính các nét của bản SVG (bản dự phòng khi không có 3D)
+  const wax = $('waxed'), svg = document.querySelector('#seal svg'), n = 512, mask = Object.assign(document.createElement('canvas'), { width: n, height: n }), g = mask.getContext('2d');
+  const shape = el => new Path2D(el.getAttribute('d'));
+  g.fillRect(0, 0, n, n);
+  g.globalCompositeOperation = 'lighter';
+  g.setTransform(n / 168, 0, 0, n / 168, n / 2, n / 2);
+  g.fillStyle = '#f00'; g.fill(shape(svg.querySelector(':scope > path')));
+  g.fillStyle = '#0f0'; g.beginPath(); g.arc(0, 0, 38.5, 0, 7); g.fill();
+  g.fillStyle = g.strokeStyle = '#00f'; g.lineWidth = 2.6;
+  const [board, band, cord, tassel] = [...svg.querySelectorAll('#cap path')].map(shape);
+  g.fill(board); g.fill(band); g.stroke(cord); g.fill(tassel);
+  g.font = '700 16px ' + getComputedStyle(page).getPropertyValue('--text'); g.textAlign = 'center'; g.fillText($('sealYear').textContent, 0, 29);
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mask);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  for (const wrap of ['TEXTURE_WRAP_S', 'TEXTURE_WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl[wrap], gl.CLAMP_TO_EDGE);
+  wax.width = wax.height = view.width = view.height = 400;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, 400, 400);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(waxProgram.p);
+  gl.bindVertexArray(backMesh.vao);
+  gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+  wax.getContext('2d').drawImage(view, 0, 0);
+  gl.deleteTexture(texture);
+  $('seal').classList.add('waxed');
+  stale = true; wake();
+}
+
+const REST_CURL = 4.3;                  // mép trên cuốn lại chừng hai phần ba vòng
+// Chụp tờ giấy đã mở thành ảnh nằm dưới chữ, cùng phép chiếu với khung hình 3D cuối nên thay vào không lệch
+function bake() {
   if (!ready) return;
   R0 = parseFloat(getComputedStyle(page).getPropertyValue('--r0'));
-  resize();
-  const lip = $('lip'), w = innerWidth, h = innerHeight, d = view.width / w, wide = world.offsetWidth + 32, keep = { ...roll }, c = cam, on = bow.on;
-  Object.assign(roll, { y: 0, R: R0 * CURL, a: 2.8 * PI }); bow.on = false; bow.grip = 0;
-  cam = { r: 0, yaw: 0, spin: 0, s: 1 };
-  render([0, 0, roll.R], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 1, w, h, []);
-  lip.width = wide * d; lip.height = 40 * d;
-  lip.getContext('2d').drawImage(view, (view.width - lip.width) / 2, (view.height - lip.height) / 2, lip.width, lip.height, 0, 0, lip.width, lip.height);
+  const sheet = $('sheet'), W = world.offsetWidth + 64, H = paper.offsetHeight + 64, d = min(devicePixelRatio || 1, 2), keep = { ...roll }, c = cam, on = bow.on;
+  cam = far(); bow.on = false; bow.grip = 0;
+  Object.assign(roll, { y: H - 64, R: R0 * CURL, a: 2.8 * PI, curl: REST_CURL, gust: 0 });
+  const res = d / cam.s, left = world.offsetLeft + cam.x + (W / 2 - 32) - W / 2 * cam.s, top = world.offsetTop + cam.y - 32 * cam.s;
+  sheet.width = view.width = Math.round(W * d); sheet.height = view.height = Math.round(H * d);
+  draw([-left * res, view.height - (innerHeight - top) * res, innerWidth * res, innerHeight * res].map(Math.round), false);
+  sheet.getContext('2d').drawImage(view, 0, 0);
   Object.assign(roll, keep); cam = c; bow.on = on;
+  paper.classList.add('relief');
+  stale = true; wake();
 }
 
 /* ---------- Ruy băng ---------- */
@@ -807,10 +947,12 @@ function place() {
   k = wide && innerHeight > 600 ? 1.3 : 1;
   R0 = parseFloat(getComputedStyle(page).getPropertyValue('--r0'));
   const s = wide ? .88 : .96, kx = innerWidth / 2, ky = Math.round(innerHeight * (innerWidth > innerHeight ? .46 : .39));
-  home = { x: kx - world.offsetLeft - world.offsetWidth / 2, y: ky - world.offsetTop, r: -9, s, yaw: .52, spin: 2.35, kx, ky };
-  const H = paper.offsetHeight;
-  roll.a = 2 * H / (R0 * (1 + CURL)) + 2.8 * PI; lastY = 0;
-  unroll(0);
+  home = { x: 0, y: 0, r: -9, s, yaw: .52, pitch: 0, spin: 2.35, kx, ky };
+  const [, Y, Z] = axes(home);          // đặt sao cho giữa cuộn giấy nằm đúng (kx, ky)
+  home.x = kx - world.offsetLeft - world.offsetWidth / 2 + (Y[0] * edge() - Z[0] * R0) * s;
+  home.y = ky - world.offsetTop + (Y[1] * edge() - Z[1] * R0) * s;
+  Object.assign(roll, { y: -edge(), a: 2 * (paper.offsetHeight + edge()) / (R0 * (1 + CURL)) + 2.8 * PI, curl: 0, gust: 0 });
+  unroll(-edge());
   pose(REST.x, REST.y);
 }
 
@@ -834,22 +976,19 @@ async function open(vx, vy) {
   if (id !== run) return;
   page.classList.add('open');
   const write = prepareInk();
-  const H = paper.offsetHeight, from = cam, flat = { x: 0, y: 0, r: 0, s: 1, yaw: 0, spin: 0 };
-  const fit = min(.92, (innerHeight - 40) / (H + R0));
-  const far = { x: 0, y: (innerHeight - H * fit) / 2 + R0 * fit * .3 - world.offsetTop, r: 0, s: fit, yaw: 0, spin: 0 };
-
-  await tween(3500, t => {
-    const ms = t * 3500;
-    pan(from, far, smooth((ms - 120) / 1250), smooth((ms - 120) / 760));
-    const u = clamp((ms - 800) / 2700) ** 1.12, rock = clamp((ms - 350) / 560);
-    unroll(H * u * u * (3 - 2 * u) - 9 * sin(PI * rock), 1 + .07 * smooth(ms / 380) * (1 - u));
+  const H = paper.offsetHeight, L = edge(), from = cam, end = far();
+  // Quay chếch từ trên xuống trong lúc giấy lăn về phía người xem, gần xong mới vòng về nhìn thẳng
+  const mid = { ...end, r: -5, yaw: innerWidth > innerHeight ? .58 : .4, pitch: .5, s: end.s * .8, y: end.y + innerHeight * (innerWidth > innerHeight ? .12 : .07) };
+  await tween(4100, t => {
+    const ms = t * 4100, u = clamp((ms - 760) / 2740) ** 1.12, rock = clamp((ms - 330) / 540), rest = clamp((ms - 3500) / 600);
+    look({ ...blend(blend(from, mid, smooth((ms - 120) / 1350)), end, smooth((ms - 2150) / 1850)), spin: from.spin * (1 - smooth((ms - 120) / 700)) });
+    const free = clamp((ms - 1250) / 900);     // mép trên bung ra rồi tự cuốn lại, nảy nhẹ
+    roll.curl = REST_CURL * (1 - exp(-5 * free) * cos(9 * free) * (1 - free));
+    roll.gust = smooth((ms - 1000) / 500) * (1 - smooth((ms - 2500) / 1300)); roll.phase = ms * .0062;
+    unroll(mix(-L, H, u * u * (3 - 2 * u)) - 9 * sin(PI * rock) - 14 * exp(-4 * rest) * sin(3 * PI * rest) ** 2 * (1 - rest), 1 + .07 * smooth(ms / 380) * (1 - u));
   });
-  tween(1100, t => {
-    const u = min(1, t * 1.57);
-    unroll(H - 16 * exp(-4 * u) * sin(3 * PI * u) ** 2 * (1 - u), 1, 120 * u);
-    $('cast').style.opacity = 1 - u;
-    pan(far, flat, smooth(t));
-  }).then(() => { world.style.transform = ''; page.classList.remove('lock'); page.classList.add('flat'); });
+  page.classList.add('flat');
+  tween(850, t => look(blend(end, FLAT, smooth(t)))).then(() => { world.style.transform = ''; page.classList.remove('lock'); });
   paper.inert = false;
   await tween(350, () => {});
   wipe(document.querySelector('.title'), 0);
@@ -892,7 +1031,7 @@ function finish() {                     // cảnh cuối, cũng là trang khi gi
   document.getAnimations().forEach(a => a.cancel());
   document.querySelector('.ink')?.remove();
   document.querySelectorAll('.step').forEach(el => el.classList.remove('in', 'wipe'));
-  for (const el of [world, paper, $('roll'), $('fold'), $('cast')]) el.removeAttribute('style');
+  world.removeAttribute('style');
   page.className = 'done';
   paper.inert = false;
 }
@@ -945,11 +1084,12 @@ $('again').addEventListener('click', () => { start(); pull.focus({ preventScroll
 let width = innerWidth;
 addEventListener('resize', () => {
   if (!page.classList.contains('intro')) return;
-  drawLip();
+  bake();
   if (!pull.hidden) { run++; grab = null; place(); beckon(); }
   else if (innerWidth !== width) finish();   // xoay máy giữa chừng: vào thẳng cảnh cuối
   width = innerWidth;
 });
+new ResizeObserver(bake).observe(paper);
 calm.addEventListener('change', () => { if (calm.matches) finish(); });
 
 if (calm.matches) finish();
@@ -958,7 +1098,8 @@ requestAnimationFrame(() => setTimeout(async () => {
   try {
     gl = view.getContext('webgl2', { antialias: true });
     if (gl) await build();
-    drawLip();
+    bake();
+    if (ready) Promise.race([fontsReady, new Promise(ok => setTimeout(ok, 2500))]).then(() => { if (ready) stamp(); });
   } catch (e) { console.warn(e); }
   if (!calm.matches) start();
 }));
