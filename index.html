@@ -73,7 +73,7 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
 
 /* ---------- Tờ giấy ---------- */
 .paper {
-  position: relative; z-index: 0; display: grid; gap: 18px 16px; padding: 40px var(--pad) 32px;
+  position: relative; z-index: 0; display: grid; gap: 22px 16px; padding: 40px var(--pad) 40px;
   grid-template: "title title" "name name" "message message" "photo study" "when seal" "place place" "contact contact" / 138px 1fr;
 }
 .paper, .leaf {
@@ -146,7 +146,7 @@ h1 {
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
 .paper:focus, .leaf:focus { outline: 0; }
 
-/* ---------- Tờ bản đồ. Màn hình rộng: chiếm nửa phải. Màn hình hẹp: lót dưới tờ thiệp, dài hơn một chút nên luôn lộ mép dưới ---------- */
+/* ---------- Tờ bản đồ. Màn hình rộng: chiếm nửa phải. Màn hình hẹp: cùng chỗ với tờ thiệp, hai trục cuộn lại rồi mở ra thì thấy ---------- */
 .leaf { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 40px var(--pad); }
 .leaf:has(.campus[hidden]) { justify-content: center; }
 .campus { flex: 1; display: grid; grid-template-rows: 1fr; gap: 10px; }
@@ -165,12 +165,8 @@ h1 {
 .left { font-size: 16px; line-height: 1.3; color: var(--ink-soft); }
 
 @media (max-width: 1099.98px) {
-  .leaf { padding: 40px 24px 32px; }
-  .world, .leaf { touch-action: pan-y; }                                                /* vuốt ngang là lật trang, vuốt dọc vẫn cuộn trang */
-  .leaf { transform-origin: 50% 0; }
-  .world { margin-bottom: 30px; }                                                       /* bằng GAP trong phần script */
-  .paper { box-shadow: 0 2px 6px rgba(5, 11, 32, .35); }
-  .paper.relief { box-shadow: none; }
+  .leaf { padding: 40px 24px; visibility: hidden; }
+  .grip { grid-area: 1 / 1; z-index: 2; align-self: start; width: 100%; height: 52px; margin-top: -26px; cursor: ns-resize; touch-action: none; }      /* chỗ nắm hai trục; hai nút trong trang làm cùng việc này */
   .view.on { position: absolute; }                                                      /* trôi theo trang khi cuộn */
 }
 
@@ -257,7 +253,7 @@ h1 {
   .land { grid-area: land; margin: 0 calc(-14 * var(--u)) calc(12 * var(--u)); }
   .say { grid-area: say; display: grid; align-content: center; }
   .guide { grid-area: guide; align-self: center; }
-  .place, .back { display: none; }
+  .place, .back, .grip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { body::before { transition: none; } }
 </style>
@@ -347,6 +343,7 @@ h1 {
       <button class="back" id="back" type="button">Về thiệp</button>
     </div>
   </section>
+  <div class="grip" aria-hidden="true"></div><div class="grip" aria-hidden="true"></div>
 </main>
 
 <script src="invite.js"></script>
@@ -355,7 +352,7 @@ const $ = id => document.getElementById(id);
 const page = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const world = $('world'), paper = $('paper'), pull = $('pull'), h1 = $('name');
-const main = document.querySelector('main'), leaf = $('leaf'), roomy = matchMedia('(min-width: 1100px)');
+const main = document.querySelector('main'), leaf = $('leaf'), grips = document.querySelectorAll('.grip'), roomy = matchMedia('(min-width: 1100px)');
 const { PI, sin, cos, exp, sqrt, hypot, min, max } = Math;
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = t => min(1, max(0, t));
@@ -463,57 +460,28 @@ void main() {
 // Phần giấy đã mở. p = (-1..0: mép trên tự cuốn lại, 0..1: mặt giấy; dọc trục; mặt trước/sau; mặt hay bề dày)
 const SHEET_VS = COMMON + PROJECT + `
 layout(location = 0) in vec4 p;
-uniform mat4 model; uniform float R, len, down, edge, curl, gust, phase, loose, wind, time, coil; uniform vec4 fold;      // loose: mép dưới buông tự do; coil: mép dưới cong bao nhiêu; fold: nếp lật trang (hướng, vị trí, bán kính)
-out vec3 pos, nor, at; out vec2 uv; out float ao, seam;                      // at: chỗ tương ứng trên ảnh chụp tờ thiệp, z: mực đậm nhạt, mặt sau chỉ hằn mờ
-float bend(float x, float s) {          // giấy từng bị cuộn nên không bao giờ phẳng hẳn
-  float side = len * .5 - abs(x);
+uniform mat4 model; uniform float R, len, tall, top, down, edge, curl, gust, phase, twin, wind, time;      // giấy phẳng từ top tới down; twin: mép trên cũng nằm trong một trục
+out vec3 pos, nor, at; out vec2 uv; out float ao, seam;                      // at: chỗ tương ứng trên ảnh chụp tờ thiệp, z = 1 ở mặt có chữ
+float bend(float x, float s, float a, float b, float w) {          // giấy từng bị cuộn nên không bao giờ phẳng hẳn
+  float side = len * .5 - abs(x), t = clamp((s - a) / max(b - a, 1.), 0., 1.);
   return (11. * sin(s * .0115 + .4 + x * .0032) + 2.6 * sin(s * .027 - x * .008 + 2.) + 5. * sin(x * .0125 + s * .004 + .8)
-    + gust * 11. * sin(s * .016 - phase + x * .003)) * smoothstep(0., 90., s) * max(loose, smoothstep(0., R * 4., down - s)) + 6. * exp(-side / 15.) * smoothstep(0., 60., s) * max(loose, smoothstep(0., R * 3., down - s));
-}
-// Góc nghiêng của giấy ở chỗ cách trục trên v và cách mép tự do e. Sóng gió chạy từ trên xuống, càng gần mép tự do càng mạnh
-float lean(float x, float v, float e, float w) {
-  float reach = exp(-e / 190.) * smoothstep(480., 300., e) * smoothstep(0., 120., v) * (1. + .5 * x / len);
-  return coil * exp(-e / 24.) + w * reach * (.42 + .46 * sin(v * .021 - time * 6.5 + x * .008) + .24 * sin(v * .045 - time * 10.3 - x * .013 + 1.3));
-}
-// Giấy không co giãn: cộng dồn góc nghiêng dọc theo chiều dài, ra (xuống dưới, về phía người xem)
-vec2 hang(float x, float s, float whole, float w) {
-  float still = min(s, max(0., whole - 480.)), d = (s - still) / 20.;
-  vec2 q = vec2(still, 0.);
-  for (int i = 0; i < 20; i++) { float v = still + (float(i) + .5) * d, a = lean(x, v, whole - v, w); q += d * vec2(cos(a), sin(a)); }
-  return q;
-}
-// Lật trang: phần giấy đã qua nếp gấp cuốn quanh một ống tưởng tượng rồi ngả sang bên kia
-void flip(inout vec3 q, inout vec3 n) {
-  vec3 e = vec3(fold.xy, 0.), up = vec3(0., 0., 1.);
-  float t = dot(q, e) - fold.z, z = q.z * (1. - .7 * smoothstep(-90., 10., t));
-  q.z = z;
-  if (t <= 0.) return;
-  float a = min(t / fold.w, 2.86), rest = t - a * fold.w;
-  vec3 along = e * cos(a) + up * sin(a), out_ = up * cos(a) - e * sin(a);
-  q += e * (fold.w * sin(a) - t) + up * (fold.w * (1. - cos(a)) - z) + along * rest + out_ * z;
-  n += (along - e) * dot(n, e) + (out_ - up) * n.z;
+    + gust * 11. * sin(s * .016 - phase + x * .003)) * smoothstep(0., 90., s - a) * smoothstep(0., R * 4., b - s) + 6. * exp(-side / 15.) * smoothstep(0., 60., s - a) * smoothstep(0., R * 3., b - s)
+    + w * sqrt(sin(3.1416 * t)) * (1. + .8 * abs(x) / len) * (22. + 27. * sin(s * .0135 - time * 5.2 + x * .007) + 13. * sin(s * .029 - time * 8.3 - x * .012 + 1.3));      // gió luồn qua, căng giữa hai trục
 }
 void main() {
-  float x = p.y * len, s = p.x < 0. ? mix(-edge, min(down, 0.), p.x + 1.) : mix(min(down, 0.), down, p.x), turn = max(curl, .01);
+  float x = p.y * len, s = p.x < 0. ? mix(-edge, min(down, 0.), p.x + 1.) : mix(top, down, p.x), turn = max(curl, .01);
   vec3 q, n;
   at = vec3(0.);
   if (p.x < 0.) {
     float a = -s / edge * turn, r = edge / turn * (1. - .12 * a / 4.);
-    q = vec3(x + sign(p.y) * pow(abs(p.y) * 2., 24.) * 1.6 * sin(a * 1.7), -r * sin(a), edge / turn - r * cos(a)); n = vec3(0., sin(a), cos(a));
+    q = vec3(x + sign(p.y) * pow(abs(p.y) * 2., 24.) * 1.6 * sin(a * 1.7), max(top, 0.) - r * sin(a), edge / turn - r * cos(a)); n = vec3(0., sin(a), cos(a));
     ao = p.z > 0. ? mix(1., .25, clamp(a / 2.5, 0., 1.)) : 1.;
-  } else if (loose > .5) {
-    float z = bend(x, s), a = lean(x, s, down - s, wind);
-    vec2 here = hang(x, s, down, wind), beside = hang(x + 2., s, down, wind), rest = hang(x, s, down, 0.);
-    q = vec3(x, here.x, here.y + z);
-    n = normalize(cross(vec3(2., beside - here + vec2(0., bend(x + 2., s) - z)), vec3(0., cos(a), sin(a) + bend(x, s + 1.) - z)));
-    flip(q, n);
-    ao = 1. - .4 * min(curl, 1.) * exp(-s / 12.);
-    vec3 home = (model * vec4(x, rest.x, rest.y + z, 1.)).xyz;              // lúc lặng gió, chữ in trên giấy trùng khít với chữ HTML
-    at = vec3((home.xy * EYE / (EYE - home.z) - model[3].xy) / vec2(len, down) + vec2(.5, 0.), (p.z > 0. ? 1. : .07) * step(p.w, .5));
   } else {
-    float z = bend(x, s);
-    q = vec3(x, s, z); n = normalize(vec3(z - bend(x + 1., s), z - bend(x, s + 1.), 1.));
-    ao = (1. - .55 * exp(-(down - s) / (R * .8))) * (1. - .4 * min(curl, 1.) * exp(-s / 12.));
+    float z = bend(x, s, top, down, wind);
+    q = vec3(x, s, z); n = normalize(vec3(z - bend(x + 1., s, top, down, wind), z - bend(x, s + 1., top, down, wind), 1.));
+    ao = (1. - .55 * exp(-(down - s) / (R * .8))) * (twin > .5 ? 1. - .55 * exp(-(s - top) / (R * .8)) : 1. - .4 * min(curl, 1.) * exp(-s / 12.));
+    vec3 home = (model * vec4(x, s, bend(x, s, 0., tall, 0.), 1.)).xyz;      // lúc lặng gió, chữ in trên giấy trùng khít với chữ HTML
+    at = vec3((home.xy * EYE / (EYE - home.z) - model[3].xy) / vec2(len, tall) + vec2(.5, 0.), step(0., p.z) * step(p.w, .5));
   }
   q += n * p.z * .75; seam = 9.;
   n = p.w < .5 ? n * p.z : vec3(sign(p.y), 0., 0.);
@@ -583,7 +551,7 @@ void main() {
   vec4 print = texture(ink, at.xy) * inked * at.z;                          // chữ và ảnh trên tờ thiệp, sáng tối theo nếp giấy
   color = vec4(c * (1. - print.a) + print.rgb * clamp(dot(c, vec3(.333)) / .88, .4, 1.06), 1.);
 }`;
-// Bóng tờ giấy trên đổ xuống tờ lót bên dưới
+// Bóng hai trục đổ lên trang giấy HTML nằm giữa
 const CAST_VS = COMMON + PROJECT + `
 layout(location = 0) in vec2 p; uniform mat4 model; uniform vec4 box; out vec3 pos;
 void main() { pos = (model * vec4(mix(box.xy, box.zw, p), 0., 1.)).xyz; gl_Position = project(pos); }`;
@@ -697,16 +665,14 @@ async function build() {
   paperMesh = mesh(new Float32Array(verts), index, [4], gl.STATIC_DRAW);
 
   verts = []; index = [];
-  const columns = Array.from({ length: 39 }, (_, i) => i / 40 - .475); columns.unshift(-.5, -.495, -.485); columns.push(.485, .495, .5);
-  for (const rows of [Array.from({ length: 30 }, (_, i) => i / 29 - 1.0001), Array.from({ length: 100 }, (_, i) => i / 99)]) {      // mép cuốn trên đỉnh và phần tờ giấy tách rời, vì lật trang thì mép đứng yên
-    for (const side of [1, -1]) {
-      grid(verts.length / 4, rows.length, columns.length, index);
-      for (const t of rows) for (const x of columns) verts.push(t, x, side, 0);
-    }
-    for (const x of [-.5, .5]) {
-      grid(verts.length / 4, rows.length, 2, index);
-      for (const t of rows) for (const side of [1, -1]) verts.push(t, x, side, 1);
-    }
+  const rows = [...Array.from({ length: 30 }, (_, i) => i / 29 - 1.0001), ...Array.from({ length: 120 }, (_, i) => i / 119)];
+  for (const side of [1, -1]) {
+    grid(verts.length / 4, rows.length, along.length, index);
+    for (const t of rows) for (const x of along) verts.push(t, x, side, 0);
+  }
+  for (const x of [-.5, .5]) {
+    grid(verts.length / 4, rows.length, 2, index);
+    for (const t of rows) for (const side of [1, -1]) verts.push(t, x, side, 1);
   }
   sheetMesh = mesh(new Float32Array(verts), index, [4], gl.STATIC_DRAW);
   backMesh = mesh(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), [0, 1, 2, 1, 3, 2], [2], gl.STATIC_DRAW);
@@ -737,18 +703,15 @@ async function build() {
   ready = true;
 }
 
-const GAP = 30, COIL = .55;              // tờ lót dài hơn tờ thiệp bao nhiêu; độ cong của mép dưới khi lặng gió
 let span = 0, traced = false, printable = true;           // span: chiều cao khung 3D khi nó nằm theo trang thay vì theo màn hình; traced: ảnh chụp tờ thiệp còn đúng; printable: trình duyệt cho đưa ảnh đó vào 3D (mở thẳng từ ổ đĩa thì không)
-const SMOOTH = [1, 0, 1e5, 1];          // chưa lật: nếp gấp nằm ngoài tờ giấy
 let cam, home, k, R0, host = world;      // host: tờ giấy mà khung 3D đang bám theo
-const roll = { y: 0, R: 0, a: 0, curl: 0, gust: 0, phase: 0, bare: false, loose: false, slack: false, wind: 0, time: 0, coil: COIL, fold: SMOOTH };      // chỗ đang lăn, bán kính, số vòng giấy còn cuộn (radian); mép trên cuốn lại bao nhiêu; giấy rung mạnh hay nhẹ; bare: chỉ vẽ ống giấy, phần đã mở là HTML; loose: tờ thiệp buông mép dưới; slack: đang mở thì mép tờ thiệp tuột khỏi cuộn
-const edge = () => R0 * 1.2;             // chiều dài phần giấy ở mép trên sẽ tự cuốn lại
+const roll = { y: 0, R: 0, a: 0, curl: 0, gust: 0, phase: 0, bare: false, from: 0, wind: 0, time: 0 };      // chỗ đang lăn, bán kính, số vòng giấy còn cuộn (radian); mép trên cuốn lại bao nhiêu; giấy rung mạnh hay nhẹ; bare: chỉ vẽ trục, phần đã mở là HTML; from: trục trên nằm ở đâu (chỉ màn hình hẹp)
+const edge = () => roomy.matches ? R0 * 1.2 : .01;             // chiều dài phần giấy ở mép trên sẽ tự cuốn lại; màn hình hẹp thì mép ấy nằm trong trục trên
 const core = () => min(.3 * R0, .45 * roll.R);   // bán kính ruột cuộn
 const bow = { on: false, p: 0, grip: 0, knot: 1, tails: null, rope: null, at: null };   // knot: cỡ của nút, 0 là đã bung hết; at: chỗ thắt nút trên màn hình
 function look(c) {
   cam = c;
   world.style.transform = `translate(${c.x}px,${c.y}px) rotate(${c.r}deg) scale(${c.s})`;
-  if (!roomy.matches) leaf.style.transform = world.style.transform;      // hai tờ đi cùng nhau
   stale = true; wake();
 }
 const blend = (a, b, t) => Object.fromEntries(['x', 'y', 's', 'r', 'yaw', 'pitch', 'spin'].map(key => [key, mix(a[key], b[key], t)]));
@@ -903,22 +866,19 @@ function silkRows(pts, tied) {
   });
 }
 
+const topR = () => roll.bare || roll.from ? roll.R : R0 * CURL;      // hai trục quấn giấy đều nhau; lúc mở thiệp trục trên chỉ là lõi
 function render(O, C, [X, Y, Z], s, drawn, port, back) {
   const model = (at, y = Y) => [...X.map(v => v * s), 0, ...y.map(v => v * s), 0, ...Z.map(v => v * s), 0, ...at, 1], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const W = host.offsetWidth, H = host.offsetHeight, L = edge(), open = !roll.bare && !roll.loose && roll.y > 1 - L, top = open || roll.loose ? -L : roll.y, low = roll.loose ? H + 40 : roll.y;
-  const key = [-.4402, -.7403, .5082], right = unit(cross(key, [0, 0, 1])), up = cross(right, key), M = add(O, Y, s * (top + low) / 2), reach = max(s * hypot(W / 2, (low - top) / 2 + 2 * roll.R) * (roll.fold === SMOOTH ? 1.04 : 1.3), 150 * (k ?? 1));
+  const W = host.offsetWidth, twin = !roomy.matches, L = edge(), open = !roll.bare && roll.y > 1 - L, top = twin ? roll.from : open ? -L : roll.y;
+  const key = [-.4402, -.7403, .5082], right = unit(cross(key, [0, 0, 1])), up = cross(right, key), M = add(O, Y, s * (top + roll.y) / 2), reach = max(s * hypot(W / 2, (roll.y - top) / 2 + 2 * roll.R) * 1.04, 150 * (k ?? 1));
   const light = [0, 1, 2].flatMap(i => [right[i] / reach, up[i] / reach, -key[i] / 900, 0]).concat(-dot(right, M) / reach, -dot(up, M) / reach, dot(key, M) / 900, 1);
   const skin = { model: model(C), R: roll.R, turn: roll.a, spin: cam.spin, len: W, core: core(), axis: X, pinch: bow.grip, tied: bow.on && !bow.rope ? 1 : 0, inked: 0 };
-  const sheet = more => [sheetProgram, sheetMesh, { model: model(O), R: roll.R, len: W, axis: X, tied: 0, inked: 0, down: roll.y, edge: L, curl: roll.curl, gust: roll.gust, phase: roll.phase, loose: 0, wind: 0, time: 0, coil: 0, fold: SMOOTH, ...more }];
-  const flap = { loose: 1, gust: 0, wind: roll.wind, time: roll.time, coil: roll.coil };
-  const lift = mix(44, 26, clamp((roll.y + L) / 200)), bodies = roll.loose ? [
-    [castProgram, backMesh, { model: model(O), box: [-W / 2, 0, W / 2, H + GAP], soft: 11 / reach }],
-    sheet({ ...flap, down: H, fold: roll.fold, inked: +traced }),
-  ] : [
+  const lift = mix(44, 26, clamp((roll.y + L) / 200)), bodies = [
     back && [backProgram, backMesh, { model: model(O), box: roll.bare ? [-W / 2 + 10, roll.y - roll.R * .3, W / 2 + 4, roll.y + roll.R + 26] : [-W / 2, max(top, roll.y > 40 ? 0 : -L) + lift, W / 2, roll.y + 2 * roll.R * (1 - clamp(roll.y / 200)) + lift] }],
+    twin && roll.bare && shut() < 1 && [castProgram, backMesh, { model: model(O), box: [-W / 2, top, W / 2, roll.y], soft: 5 / reach }],
     [paperProgram, paperMesh, skin],
-    open && sheet(),
-    roll.slack && sheet({ ...flap, model: model(add(O, Z, 1.5 * s)), down: H - GAP }),
+    twin && [paperProgram, paperMesh, { ...skin, model: model(add(add(O, Y, s * top), Z, s * topR()), Y.map(v => -v)), R: topR(), turn: roll.bare ? roll.a : 2.8 * PI, spin: 0, pinch: 0, tied: 0 }],
+    open && [sheetProgram, sheetMesh, { model: model(O), R: roll.R, len: W, tall: host.offsetHeight, axis: X, tied: 0, inked: +(air.on && traced), top: twin ? top : min(roll.y, 0), down: roll.y, edge: L, curl: roll.curl, gust: roll.gust, phase: roll.phase, twin: +twin, wind: roll.wind, time: roll.time }],
     drawn.length && [silkProgram, silkMesh, {}],
   ];
   gl.bindTexture(gl.TEXTURE_2D, null);
@@ -985,7 +945,7 @@ function bake() {
   for (const [el, sheet] of [[world, $('sheet')], [leaf, $('leafSheet')]]) {
     host = el; cam = far();
     const W = el.offsetWidth + 64, H = el.offsetHeight + 64;
-    Object.assign(roll, { y: H - 64, R: R0 * CURL, a: 2.8 * PI, curl: REST_CURL, gust: 0, bare: false, slack: false, loose: el === world && !roomy.matches, wind: 0, coil: COIL, fold: SMOOTH });
+    Object.assign(roll, { y: H - 64, R: R0 * CURL, a: 2.8 * PI, curl: REST_CURL, gust: 0, bare: false, from: 0, wind: 0 });
     const res = d / cam.s, left = el.offsetLeft + cam.x + (W / 2 - 32) - W / 2 * cam.s, top = el.offsetTop + cam.y - 32 * cam.s;
     sheet.width = view.width = Math.round(W * d); sheet.height = view.height = Math.round(H * d);
     draw([-left * res, view.height - (innerHeight - top) * res, innerWidth * res, innerHeight * res].map(Math.round), false);
@@ -1198,7 +1158,7 @@ function place() {
   const [, Y, Z] = axes(home);          // đặt sao cho giữa cuộn giấy nằm đúng (kx, ky)
   home.x = kx - world.offsetLeft - world.offsetWidth / 2 + (Y[0] * edge() - Z[0] * R0) * s;
   home.y = ky - world.offsetTop + (Y[1] * edge() - Z[1] * R0) * s;
-  Object.assign(roll, { y: -edge(), a: 2 * (paper.offsetHeight + edge()) / (R0 * (1 + CURL)) + 2.8 * PI, curl: 0, gust: 0, loose: false, slack: false });
+  Object.assign(roll, { y: -edge(), a: 2 * (paper.offsetHeight + edge()) / (R0 * (1 + CURL)) + 2.8 * PI, curl: 0, gust: 0, from: 0, wind: 0 });
   unroll(-edge());
   pose(REST.x, REST.y);
 }
@@ -1233,8 +1193,7 @@ async function open(vx, vy) {
   if (id !== run) return;
   page.classList.add('open');
   const write = prepareInk();
-  const H = host.offsetHeight, L = edge(), from = cam, end = far();
-  let off;                              // lúc mép dưới tờ thiệp tuột khỏi cuộn
+  const H = paper.offsetHeight, L = edge(), from = cam, end = far();
   // Quay chếch từ trên xuống trong lúc giấy lăn về phía người xem, gần xong mới vòng về nhìn thẳng
   const mid = { ...end, r: -5, yaw: innerWidth > innerHeight ? .58 : .4, pitch: .5, s: end.s * .8, y: end.y + innerHeight * (innerWidth > innerHeight ? .12 : .07) };
   await tween(2000, t => {
@@ -1245,15 +1204,9 @@ async function open(vx, vy) {
     roll.curl = REST_CURL * (1 - exp(-5 * free) * cos(9 * free) * (1 - free));
     roll.gust = smooth((ms - 1000) / 500) * (1 - smooth((ms - 2500) / 1300)); roll.phase = ms * .0062;
     unroll(mix(-L, H, u * u * (3 - 2 * u)) - 9 * sin(PI * rock) - 14 * exp(-4 * rest) * sin(3 * PI * rest) ** 2 * (1 - rest), 1 + .07 * smooth(ms / 380) * (1 - u));
-    if (host === leaf && (off || roll.y > H - GAP)) {
-      off ??= ms;
-      const p = clamp((ms - off) / (4100 - off));
-      Object.assign(roll, { slack: true, coil: COIL + 2.5 * exp(-4 * p) * cos(8 * p) * (1 - p), wind: 1.1 * sin(PI * p), time: ms / 1000 });
-    }
   });
   page.classList.add('flat');
-  if (!roomy.matches) leaf.classList.add('in');
-  const settled = tween(500, t => look(blend(end, FLAT, smooth(t)))).then(() => { world.style.transform = ''; if (!roomy.matches) leaf.style.transform = ''; page.classList.remove('lock'); });
+  const settled = tween(500, t => look(blend(end, FLAT, smooth(t)))).then(() => { world.style.transform = ''; page.classList.remove('lock'); });
   paper.inert = false;
   wipe(document.querySelector('.title'), 0);
   const named = write();                // tên, các dòng chữ và ảnh gối lên nhau để người xem không phải đợi
@@ -1291,8 +1244,9 @@ async function open(vx, vy) {
   await play(seal, [{ transform: 'scale(.93)' }, { transform: 'scale(1.09) rotate(-2deg)' }, { transform: 'scale(.98)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
   finish();
   paper.focus({ preventScroll: true });
-  gust(1.1, 2600);
-  if (!roomy.matches && !$('campus').hidden) tween(1900, t => turn(t < 1 ? .2 * sin(PI * t) ** 2 : 0));      // góc giấy tự vén lên một lần, hé bản đồ bên dưới
+  if (roomy.matches) return;
+  air.timer = setTimeout(lull, 1700);
+  if (!$('campus').hidden) tween(1500, t => turn(t < 1 ? .06 * sin(PI * t) ** 2 : 0));      // hai trục nhích vào một lần, báo là cuộn lại được
 }
 
 function finish() {                     // cảnh cuối, cũng là trang khi giảm chuyển động
@@ -1301,7 +1255,7 @@ function finish() {                     // cảnh cuối, cũng là trang khi gi
   document.querySelector('.ink')?.remove();
   document.querySelectorAll('.step').forEach(el => el.classList.remove('in', 'wipe'));
   world.removeAttribute('style'); leaf.removeAttribute('style');
-  air.goal = air.wind = 0;
+  air.goal = air.wind = 0; bow.on = false;
   page.className = 'done';
   paper.inert = false;
   turn(turned);
@@ -1315,7 +1269,7 @@ function start() {
   paper.inert = true;
   scrollTo(0, 0);
   pull.hidden = false;
-  host = roomy.matches ? world : leaf;      // màn hình hẹp: hai tờ cuộn chung, tờ lót dài hơn nên con lăn dưới cùng là của nó
+  host = world;
   place();
   beckon();
 }
@@ -1354,42 +1308,48 @@ pull.addEventListener('click', e => {   // Enter, Space, trình đọc màn hìn
   tween(450, t => { const f = t * t * (3 - 2 * t); pose(mix(from.x, AIM.x * far, f), mix(from.y, AIM.y * far, f)); }).then(() => open(0, 0));
 });
 
-/* ---------- Màn hình hẹp: hai tờ giấy chồng nhau. Tờ thiệp buông mép dưới, phất phơ trong gió; vuốt sang trái thì nó lật qua như trang sách, lộ bản đồ, vuốt sang phải là về thiệp ---------- */
+/* ---------- Màn hình hẹp: cuộn kép. Hai trục trên dưới cuốn thiệp vào giữa cho tới khi chạm nhau, rồi tách ra và trang kia hiện ra ---------- */
 let turned = 0, hold;
 const air = { on: false, wind: 0, goal: 0, last: 0, timer: 0, pace: 16, tired: false };      // tired: máy vẽ không kịp thì thôi gió
-function turn(t) {                      // 0: đang xem thiệp, 1: đang xem bản đồ
+function turn(t) {                      // 0: đang xem thiệp, .5: hai trục chạm nhau, 1: đang xem bản đồ
   const narrow = !roomy.matches;
   turned = t;
-  world.inert = narrow && t > .5;
-  leaf.inert = narrow && t <= .5;
+  world.inert = narrow && t >= .5;
+  leaf.inert = narrow && t < .5;
+  if (t) air.goal = 0;
   drape();
 }
-// Nếp gấp đi từ góc phải dưới sang trái, lúc đầu chéo rồi đứng dần, tới khi cả trang ra khỏi màn hình
-function crease(t) {
-  const W = world.offsetWidth, tilt = .62 * (1 - t) ** 1.4, c = cos(tilt), n = sin(tilt), r = W * (.1 + .06 * sin(PI * t));
-  return [c, n, mix(W / 2 * c + world.offsetHeight * n, -W / 2 * c - r - world.offsetLeft - 40, t), r];
+const shut = () => 1 - abs(2 * turned - 1);      // 0: mở hết, 1: cuộn hết
+function wound() {                      // mỗi trục đang ở cách mép giấy bao xa và to bao nhiêu
+  const H = world.offsetHeight, size = l => R0 * sqrt(CURL * CURL + (1 - CURL * CURL) * l / H);
+  let most = H / 2;
+  if (ready) for (let i = 0; i < 6; i++) most = H / 2 - size(most) + 3;      // lớp ngoài cùng là vòng xoắn nên lấn vào nhau 3 px mới vừa khít
+  const l = shut() * most;
+  return { H, l, most, R: ready ? size(l) : 0 };
 }
-// Có gió hoặc đang lật thì tờ thiệp 3D thay chỗ tờ HTML. Tờ HTML chỉ trong suốt đi, nên bấm vào vẫn được
+// Trục là 3D, trang giấy giữa hai trục vẫn là HTML. Riêng lúc có gió thì tờ thiệp cũng là 3D; tờ HTML chỉ trong suốt đi, nên bấm vào vẫn được
 function drape() {
-  const narrow = !roomy.matches, wanted3d = ready && narrow && page.className === 'done' && turned < 1 && (turned > 0 || air.on);
-  if (wanted3d && printable && !traced) try { trace(); } catch { printable = false; }
-  const live = wanted3d && printable;
-  if (live) {
-    host = world; cam = FLAT;
-    span = min(main.offsetHeight, leaf.offsetTop + leaf.offsetHeight + 40);
-    Object.assign(roll, { loose: true, bare: false, slack: false, R: R0 * CURL, curl: REST_CURL, coil: COIL, wind: air.wind * (1 - smooth(turned * 5)), fold: turned ? crease(turned) : SMOOTH });
+  const narrow = !roomy.matches, done = page.className === 'done', page2 = turned >= .5, { H, l, R } = wound();
+  let windy = ready && printable && narrow && done && air.on && !page2;
+  if (windy && !traced) try { trace(); } catch { windy = printable = false; }
+  if (ready && narrow && done && (l || windy)) {
+    host = page2 ? leaf : world; cam = FLAT;
+    span = min(main.offsetHeight, world.offsetTop + H + 40);
+    Object.assign(roll, { y: H - l, from: l, R, a: 2.8 * PI + 2 * l / (R + R0 * CURL), curl: REST_CURL, gust: 0, bare: !windy, wind: windy ? air.wind : 0 });
     view.classList.add('on');
     stale = true; wake();
-  } else if (page.className === 'done') { unreel(); roll.loose = false; span = 0; }
-  world.style.opacity = live ? 0 : '';
-  world.style.visibility = narrow && turned === 1 ? 'hidden' : '';
-  world.style.clipPath = narrow && !live && turned ? `inset(0 ${turned * 100}% 0 0)` : '';      // máy không dựng được 3D
+  } else if (done) { unreel(); span = 0; }
+  world.style.opacity = windy ? 0 : '';
+  world.style.visibility = narrow && page2 ? 'hidden' : '';
+  leaf.style.visibility = narrow && page2 ? 'visible' : '';
+  if (done) for (const el of [world, leaf]) el.style.clipPath = narrow && l ? `inset(${shut() === 1 ? '50%' : l + 'px'} -90px)` : '';
+  grips.forEach((el, i) => { el.style.transform = `translateY(${i ? H - l : l}px)`; });
 }
 function breathe(now) {
   const gap = min(100, now - (air.last || now)), dt = min(.05, gap / 1000);
   air.last = now;
   if ((air.pace += (gap - air.pace) * .05) > 45) { air.tired = true; air.goal = 0; }
-  air.wind += (air.goal - air.wind) * (1 - exp(-dt * (air.goal > air.wind ? 2.4 : 1.7)));
+  air.wind += (air.goal - air.wind) * (1 - exp(-dt * (air.goal > air.wind ? 2.4 : turned ? 14 : 1.7)));
   roll.time += dt;
   if (!air.goal && air.wind < .008) { air.on = false; air.wind = 0; jobs.delete(breathe); }
   drape();
@@ -1402,45 +1362,53 @@ function gust(power, ms) {
   air.timer = setTimeout(() => { air.goal = 0; air.timer = setTimeout(lull, 3500 + 2500 * Math.random()); }, ms);
 }
 function lull() {                       // chờ cơn gió kế tiếp; đang chọn bằng bàn phím thì để yên cho thấy khung chọn
-  if (turned === 0 && !paper.querySelector(':focus-visible')) gust(.4 + .3 * Math.random(), 1500);
+  if (turned === 0 && !paper.querySelector(':focus-visible')) gust(.45 + .3 * Math.random(), 1700);
   else air.timer = setTimeout(lull, 2000);
 }
 async function flip(to) {
-  const from = turned, way = abs(to - from), top = scrollY, held = from % 1;
   run++;
-  if (!calm.matches && way) await tween(250 + 800 * way, t => {
-    const f = held ? t * (2 - t) : t * t * (3 - 2 * t);      // vừa buông tay thì trôi tiếp, không khởi động lại từ đầu
-    scrollTo(0, top * (1 - f));
-    turn(mix(from, to, f));
-  });
+  const top = scrollY, glide = to => {
+    const from = turned, way = 2 * abs(to - from), held = shut() % 1;
+    return tween(100 + 620 * way, t => {
+      const f = held ? t * (2 - t) : t * t * (3 - 2 * t);      // vừa buông tay thì trôi tiếp, không khởi động lại từ đầu
+      if (scrollY) scrollTo(0, top * (1 - f));
+      turn(mix(from, to, f));
+    });
+  };
+  if (!calm.matches && turned !== to) {
+    if ((turned < .5) === (to > .5)) { await glide(.5); await tween(70, () => {}); }
+    await glide(to);
+  }
   scrollTo(0, 0);
   turn(to);
   (to ? leaf : paper).focus({ preventScroll: true });
 }
 $('place').addEventListener('click', () => $('campus').hidden ? window.open(INVITE.mapUrl, '_blank', 'noopener') : flip(1));
 $('back').addEventListener('click', () => flip(0));
-main.addEventListener('pointerdown', e => {
-  if (!e.isPrimary) { if (hold?.moved) flip(Math.round(hold.from)); hold = null; return; }      // hai ngón là phóng bản đồ
-  const mouse = e.pointerType === 'mouse';
-  if (e.button || roomy.matches || page.className !== 'done' || $('campus').hidden || mouse && e.target.closest('.land')) return;
-  if (turned % 1) run++;                // chụp lại trang đang lật dở
-  hold = { x: e.clientX, y: e.clientY, from: turned, mouse };
+grips.forEach((grip, i) => {            // kéo một cuộn về giữa thì cuộn kia cũng cuốn theo
+  grip.addEventListener('pointerdown', e => {
+    if (e.button || page.className !== 'done' || $('campus').hidden) return;
+    run++;
+    grip.setPointerCapture(e.pointerId);
+    hold = { y: e.clientY, from: shut(), page2: turned >= .5 };
+  });
+  grip.addEventListener('pointermove', e => {
+    if (!hold) return;
+    const d = (e.clientY - hold.y) * (i ? -1 : 1);
+    if (abs(d) > 6) hold.moved = true;
+    if (!hold.moved) return;
+    const c = clamp(hold.from + d / wound().most);
+    turn(hold.page2 ? 1 - c / 2 : min(c / 2, .4999));
+  });
+  const drop = e => {
+    if (!hold) return;
+    const { from, moved, page2 } = hold, over = e.type === 'pointerup' && (!moved || shut() - from > .15);
+    hold = null;
+    flip(+(page2 !== over));
+  };
+  grip.addEventListener('pointerup', drop);
+  grip.addEventListener('pointercancel', drop);
 });
-main.addEventListener('pointermove', e => {
-  if (!hold || !e.isPrimary) return;
-  const dx = e.clientX - hold.x;
-  if (!hold.moved && abs(dx) > 8 && abs(dx) > abs(e.clientY - hold.y)) { hold.moved = true; hold.x = e.clientX; main.setPointerCapture(e.pointerId); return; }
-  if (hold.moved) turn(clamp(hold.from - dx / (world.offsetWidth * 1.1)));
-});
-function drop(e) {
-  if (!hold || !e.isPrimary) return;
-  const { from, moved } = hold, went = turned - from;
-  hold = null;
-  if (moved || turned % 1) flip(e.type === 'pointerup' && moved && abs(went) > .12 ? +(went > 0) : Math.round(moved ? from : turned));
-}
-main.addEventListener('pointerup', drop);
-main.addEventListener('pointercancel', drop);
-for (const type of ['selectstart', 'dragstart']) main.addEventListener(type, e => hold?.mouse && e.preventDefault());      // kéo chuột là lật trang, không phải bôi đen chữ
 roomy.addEventListener('change', () => turn(turned));
 
 let width = innerWidth;
