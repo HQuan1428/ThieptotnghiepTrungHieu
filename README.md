@@ -1,18 +1,6 @@
 # thiep-tot-nghiep
 
-Thiệp mời tốt nghiệp của Ngô Trung Hiếu. HTML tĩnh, không cần build.
-
-## Các phương án
-
-Mỗi nhánh là một phương án và chỉ thêm `index.html`. Nội dung dùng chung nằm trên `main`.
-
-| Nhánh | Ý tưởng |
-|---|---|
-| `tung-mu` | Tung mũ lên trời đêm, sao tụ thành tên |
-| `cuon-bang` | Kéo ruy băng, cuộn giấy mở ra |
-| `thiep-noi` | Lật nắp thiệp, tòa M1 dựng lên kiểu pop-up |
-
-Tên nhánh thật có dạng `claude/<tên>-<mã>`, xem bằng `git branch`.
+Thiệp mời tốt nghiệp của Ngô Trung Hiếu: kéo ruy băng, cuộn giấy mở ra. HTML tĩnh, không cần build.
 
 ## Sửa nội dung
 
