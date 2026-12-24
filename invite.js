@@ -14,9 +14,9 @@ const INVITE = {
   // TODO: số điện thoại của Hiếu, ví dụ "0901 234 567". Dùng chung cho gọi điện, nhắn tin và Zalo. Để trống thì ba icon mờ, bấm không có tác dụng
   phone: "",
 
-  // TODO: xác nhận địa điểm. mapUrl có thể thay bằng link "Chia sẻ" lấy từ Google Maps
+  // TODO: xác nhận địa chỉ
   place: "1 Võ Văn Ngân, phường Thủ Đức, TP. Hồ Chí Minh",
-  mapUrl: "https://www.google.com/maps/search/?api=1&query=1+V%C3%B5+V%C4%83n+Ng%C3%A2n%2C+Th%E1%BB%A7+%C4%90%E1%BB%A9c%2C+H%E1%BB%93+Ch%C3%AD+Minh",
+  mapUrl: "https://www.google.com/maps/place/HCMC+University+of+Technology+and+Engineering/@10.8506377,106.7693328,17z/data=!3m1!4b1!4m6!3m5!1s0x31752763f23816ab:0x282f711441b6916f!8m2!3d10.8506324!4d106.7719131!16s%2Fm%2F02pz17z?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
 
   // TODO: chốt điểm hẹn trong trường: "sanh" (sảnh tòa trung tâm) hoặc "hoi-truong" (Hội trường lớn)
   meetAt: "sanh",
