@@ -117,7 +117,7 @@ const css = getComputedStyle(document.documentElement), INK = css.getPropertyVal
 // mái, tường, kính, gờ sáng
 const COLORS = { h: ['#f6f7fb', '#b9c6e4', '#5d7dbd', '#eef2fb'], c: ['#dbe5f8', '#34539f', '#5f8be0', '#f4f8ff'], r: ['#f0dcd8', '#c98f8c', '#8d4a4d', '#f8ebe8'], x: ['#e6e8ee', '#bcc3d2', '#8f9ab2', '#f2f4f8'], d: ['#f3ead2', '#d8c79f', '#8f7b4d', '#fdf8ea'] };
 const end = P[goal.node];
-let W = 0, H = 0, zoom = 1, now, me = P[0], path = null, gone = 0, step = 0, all = false, raf = 0, last = 0, said;
+let W = 0, H = 0, zoom = 1, now, me = P[0], path = null, gone = 0, spot = null, scale = null, step = 0, raf = 0, last = 0, said;
 
 const X = x => (x - now.x) * now.s + W / 2, Y = y => (y - now.y) * now.s + H / 2;
 function shape(points, fill, stroke) {
@@ -284,6 +284,7 @@ function draw() {
 
   // Nhãn: cái nào đụng nhãn trước thì bỏ
   const taken = [];
+  for (let y = H - 112; y < H; y += 20 * zoom) taken.push([W - 56, y, 56]);      // chỗ của nút phóng to, thu nhỏ
   const label = (text, x, y, main) => {
     g.font = `${main ? 700 : 500} ${(main ? 14 : 13) * zoom}px ${FONT}`;
     const tall = 20 * zoom, w = g.measureText(text).width + 12 * zoom, l = Math.max(4, Math.min(W - w - 4, main ? x : x - w / 2)), t = y - tall / 2;
@@ -302,10 +303,23 @@ function draw() {
 /* ---------- Khung nhìn và chuyển động ---------- */
 const fit = (x1, y1, x2, y2) => ({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, s: Math.min(2.6 * zoom, (W - 30) / (x2 - x1), (H - 30) / (y2 - y1)) });
 function wanted() {
-  if (all) return fit(-290, -520, 285, 70);
-  if (path) return calm.matches ? now : { x: me[0], y: me[1] - 16, s: 2.6 * zoom };      // giảm chuyển động: chấm vẫn đi, khung nhìn đứng yên
+  if (spot) return { x: spot[0], y: spot[1], s: scale };      // khách tự chỉnh khung nhìn
+  if (path) return calm.matches ? now : { x: me[0], y: me[1] - 16, s: scale || 2.6 * zoom };      // giảm chuyển động: chấm vẫn đi, khung nhìn đứng yên
   const r = [...route(me, end), me], xs = r.map(p => p[0]), ys = r.map(p => p[1]);
-  return fit(Math.min(...xs) - 45, Math.min(...ys) - 38, Math.max(...xs) + 45, Math.max(...ys) + 24);
+  const auto = fit(Math.min(...xs) - 45, Math.min(...ys) - 38, Math.max(...xs) + 45, Math.max(...ys) + 24);
+  return scale ? { ...auto, s: scale } : auto;
+}
+// Khung nhìn do khách chỉnh: xa nhất là thấy cả trường, và không trôi ra ngoài vùng có bản đồ
+const AREA = [[-300, 295], [-530, 85]], limit = s => Math.max(Math.min(W / 595, H / 615), Math.min(6 * zoom, s));
+function aim(x, y, s) {
+  scale = s;
+  spot = [[x, W], [y, H]].map(([v, size], i) => { const [a, b] = AREA[i], half = size / 2 / s; return b - a < 2 * half ? (a + b) / 2 : Math.max(a + half, Math.min(b - half, v)); });
+}
+function magnify(k, px = W / 2, py = H / 2) {      // điểm nằm dưới con trỏ đứng yên
+  const c = wanted(), s = limit(c.s * k), d = 1 / c.s - 1 / s;
+  if (path && !spot && !calm.matches) scale = s;      // đang dẫn đường thì khung nhìn vẫn bám theo chấm
+  else aim(c.x + (px - W / 2) * d, c.y + (py - H / 2) * d, s);
+  stir();
 }
 function speak() {
   const text = directions(route(me, end)), key = text.length + '|' + !path;
@@ -322,8 +336,9 @@ function frame(t) {
     me = along(path.pts, gone);
     if (gone >= length(path.pts)) path = null;
   }
-  const to = wanted(), ease = calm.matches ? 1 : 1 - Math.exp(-5 * dt), moving = Math.abs(to.s - now.s) > .004 || Math.hypot(to.x - now.x, to.y - now.y) > .15;
-  now = moving ? { x: now.x + (to.x - now.x) * ease, y: now.y + (to.y - now.y) * ease, s: now.s + (to.s - now.s) * ease } : to;
+  const to = wanted(), ease = calm.matches ? 1 : 1 - Math.exp(-(scale ? 12 : 5) * dt), moving = Math.abs(to.s - now.s) > .004 || Math.hypot(to.x - now.x, to.y - now.y) > .15;
+  const s = now.s + (to.s - now.s) * ease, slide = ease * to.s / s;      // dời theo 1/s để điểm dưới con trỏ không trượt trong lúc phóng
+  now = moving ? { x: now.x + (to.x - now.x) * slide, y: now.y + (to.y - now.y) * slide, s } : to;
   speak();
   const m = Math.round(length(route(me, end)));
   $('left').textContent = m < 3 ? '' : `Còn ${m} m, đi bộ khoảng ${Math.max(1, Math.round(m / 75))} phút`;
@@ -334,15 +349,54 @@ function frame(t) {
 function stir() { if (!raf && W) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 function walk(to, home) { path = { pts: route(me, to), home }; gone = 0; said = null; stir(); }
 
-canvas.addEventListener('click', e => walk([(e.offsetX - W / 2) / now.s + now.x, (e.offsetY - H / 2) / now.s + now.y], false));
-$('guide').addEventListener('click', () => { if (gap(me, end) < 3) me = P[0]; walk(end, true); });
-$('whole').addEventListener('click', () => { all = !all; $('whole').setAttribute('aria-pressed', all); stir(); });
+let drag = null, slid = false, pinch = null;
+const at = (x, y) => { const r = canvas.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+canvas.addEventListener('click', e => slid || walk([(e.offsetX - W / 2) / now.s + now.x, (e.offsetY - H / 2) / now.s + now.y], false));
+canvas.parentNode.addEventListener('wheel', e => {
+  e.preventDefault();
+  const turn = Math.max(-150, Math.min(150, e.deltaY * (e.deltaMode ? 33 : 1)));
+  magnify(Math.exp(-turn * (e.ctrlKey ? .01 : .0022)), ...at(e.clientX, e.clientY));      // ctrlKey: chụm hai ngón trên bàn di chuột
+}, { passive: false });
+$('closer').addEventListener('click', () => magnify(1.6));
+$('wider').addEventListener('click', () => magnify(1 / 1.6));
+canvas.addEventListener('pointerdown', e => {
+  slid = false;
+  if (e.button || e.pointerType === 'touch') return;
+  canvas.setPointerCapture(e.pointerId);
+  drag = { px: e.clientX, py: e.clientY, ...now };
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.px, dy = e.clientY - drag.py;
+  if (!slid && Math.hypot(dx, dy) < 5) return;
+  slid = true;
+  aim(drag.x - dx / drag.s, drag.y - dy / drag.s, drag.s);
+  now = wanted(); stir();
+});
+for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { drag = null; });
+const fingers = ([a, b]) => ({ mid: at((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2), wide: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1 });
+canvas.addEventListener('touchstart', e => {
+  if (e.targetTouches.length !== 2) { pinch = null; return; }
+  if (e.cancelable) e.preventDefault();
+  const { mid: [x, y], wide } = fingers(e.targetTouches);
+  pinch = { wide, s: now.s, x: (x - W / 2) / now.s + now.x, y: (y - H / 2) / now.s + now.y };
+}, { passive: false });
+canvas.addEventListener('touchmove', e => {
+  if (!pinch || e.targetTouches.length !== 2) return;
+  if (e.cancelable) e.preventDefault();
+  const { mid: [x, y], wide } = fingers(e.targetTouches), s = limit(pinch.s * wide / pinch.wide);
+  aim(pinch.x - (x - W / 2) / s, pinch.y - (y - H / 2) / s, s);
+  now = wanted(); stir();
+}, { passive: false });
+for (const type of ['touchend', 'touchcancel']) canvas.addEventListener(type, () => { pinch = null; });
+$('guide').addEventListener('click', () => { spot = scale = path = null; if (gap(me, end) < 3) me = P[0]; if (calm.matches) now = wanted(); walk(end, true); });
 
 $('campus').hidden = false;
 new ResizeObserver(() => {
   if (!canvas.clientWidth || !canvas.clientHeight) return;
   W = canvas.clientWidth; H = canvas.clientHeight;
   zoom = Math.max(1, Math.min(1.7, Math.min(W, H) / 380));
+  if (spot) aim(...spot, limit(scale));
   if (!path) now = wanted();
   stir();
 }).observe(canvas);

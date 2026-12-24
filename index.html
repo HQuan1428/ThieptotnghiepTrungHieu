@@ -152,14 +152,16 @@ h1 {
 .campus { flex: 1; display: grid; grid-template-rows: 1fr; gap: 10px; }
 .campus[hidden] { display: none; }
 .land { position: relative; min-height: 300px; margin-inline: -10px; border: 1px solid rgba(20, 36, 77, .3); overflow: hidden; }
-.land canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: pointer; }
+.land canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }      /* một ngón cuộn trang, hai ngón chỉnh bản đồ */
+.land canvas:active { cursor: grabbing; }
+.zoom { position: absolute; right: 8px; bottom: 30px; display: grid; }
+.leaf .zoom button { width: 40px; min-height: 40px; padding: 0; border-color: rgba(20, 36, 77, .4); font-size: 24px; line-height: 1; }
+.zoom button + button { margin-top: -1px; }
 .land a { position: absolute; right: 0; bottom: 0; padding: 1px 6px; font-size: 12px; color: var(--ink-soft); background: rgba(255, 255, 255, .8); }
 .say { min-height: 3.8em; }                                           /* đủ hai dòng chỉ dẫn, bản đồ khỏi nhảy khi chữ xuống dòng */
 .lead { font-weight: 500; line-height: 1.3; }
 .leaf button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--ink); border-radius: 3px; background: #fffefb; cursor: pointer; }
 .leaf .guide { border-color: var(--red); background: var(--red); color: #fff; font-weight: 700; }
-.leaf [aria-pressed=true] { background: var(--ink); color: #fff; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .left { font-size: 16px; line-height: 1.3; color: var(--ink-soft); }
 
 .grip { grid-area: 1 / 1; z-index: 2; align-self: start; width: 100%; height: 72px; margin-top: -36px; cursor: grab; touch-action: none; }      /* chỗ nắm con lăn; hai nút trong trang làm cùng việc này */
@@ -248,12 +250,10 @@ h1 {
   .leaf { grid-area: 1 / 2; gap: calc(12 * var(--u)); padding-block: calc(36 * var(--u)); font-size: calc(18 * var(--u)); }
   .maps b { font-size: calc(21 * var(--u)); }
   .maps small, .left { font-size: calc(16 * var(--u)); }
-  .campus { grid-template: "land land land" 1fr "say whole guide" auto / 1fr auto auto; gap: 0 calc(10 * var(--u)); }
+  .campus { grid-template: "land land" 1fr "say guide" auto / 1fr auto; gap: 0 calc(10 * var(--u)); }
   .land { grid-area: land; margin: 0 calc(-14 * var(--u)) calc(12 * var(--u)); }
   .say { grid-area: say; display: grid; align-content: center; }
-  .row { display: contents; }
   .guide { grid-area: guide; align-self: center; }
-  #whole { grid-area: whole; align-self: center; }
   .place, .back, .grip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { body::before { transition: none; } }
@@ -336,11 +336,12 @@ h1 {
     <div class="campus" id="campus" hidden>
       <div class="land">
         <canvas id="ground" role="img"></canvas>
+        <div class="zoom"><button id="closer" type="button" aria-label="Phóng to bản đồ">+</button><button id="wider" type="button" aria-label="Thu nhỏ bản đồ">−</button></div>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
       </div>
       <div class="say"><p class="lead" id="lead" aria-live="polite"></p><p class="left" id="left"></p></div>
       <button class="guide" id="guide" type="button"></button>
-      <div class="row"><button id="whole" type="button" aria-pressed="false">Toàn cảnh</button><button class="back" id="back" type="button">Về thiệp</button></div>
+      <button class="back" id="back" type="button">Về thiệp</button>
     </div>
   </section>
   <div class="grip" id="grip" aria-hidden="true"></div>
@@ -1281,6 +1282,7 @@ requestAnimationFrame(() => setTimeout(async () => {
     gl = view.getContext('webgl2', { antialias: true });
     if (gl) await build();
     bake();
+    if (calm.matches) turn(turned);      // khách đã cuộn sang bản đồ trước khi 3D dựng xong
     if (ready) Promise.race([fontsReady, new Promise(ok => setTimeout(ok, 2500))]).then(() => { if (ready) stamp(); });
   } catch (e) { console.warn(e); }
   if (!calm.matches) start();
