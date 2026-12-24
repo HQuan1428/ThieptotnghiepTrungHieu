@@ -95,7 +95,7 @@ const css = getComputedStyle(document.documentElement), INK = css.getPropertyVal
 // mái, tường, cửa sổ
 const COLORS = { h: ['#f6f7fb', '#b4c1e0', '#eef2fb'], c: ['#dbe5f8', '#34539f', '#9dbcf0'], r: ['#f0dcd8', '#c98f8c', '#f8ebe8'], x: ['#e6e8ee', '#bcc3d2', '#e6e8ee'], d: ['#f3ead2', '#d2c096', '#faf4e4'] };
 const end = P[goal.node];
-let W = 0, H = 0, now, me = P[0], path = null, gone = 0, step = 0, all = false, raf = 0, last = 0, said;
+let W = 0, H = 0, zoom = 1, now, me = P[0], path = null, gone = 0, step = 0, all = false, raf = 0, last = 0, said;
 
 const X = x => (x - now.x) * now.s + W / 2, Y = y => (y - now.y) * now.s + H / 2;
 function shape(points, fill, stroke) {
@@ -129,8 +129,10 @@ function cap(x, y, k, color) {
   g.fillStyle = color; g.beginPath(); g.moveTo(x, y - 6 * k); g.lineTo(x + 11 * k, y - k); g.lineTo(x, y + 4 * k); g.lineTo(x - 11 * k, y - k); g.fill();
   g.fillRect(x - 5 * k, y + k, 10 * k, 4 * k);
 }
-function graduate() {
-  const x = X(me[0]), hop = path ? Math.abs(Math.sin(step * 9)) * 2.5 : 0, y = Y(me[1]);
+// Nhân vật và con dấu vẽ quanh gốc 0, phóng theo cỡ bản đồ
+function put(x, y, paint) { g.save(); g.translate(x, y); g.scale(zoom, zoom); paint(0, 0); g.restore(); }
+function graduate(x, y) {
+  const hop = path ? Math.abs(Math.sin(step * 9)) * 2.5 : 0;
   g.fillStyle = 'rgba(20,36,77,.3)'; g.beginPath(); g.ellipse(x + 2, y, 9, 4, 0, 0, 7); g.fill();
   const b = y - hop;
   g.beginPath(); g.moveTo(x, b - 23); g.lineTo(x + 9, b - 1); g.lineTo(x - 9, b - 1); g.closePath();
@@ -168,34 +170,34 @@ function draw() {
 
   const r = route(me, end), total = length(r), trail = [me, end];
   for (let d = 0; d < total; d += 4) trail.push(along(r, d));
-  if (total > 1) { const k = Math.max(.7, Math.min(1, s / 1.8)); line(r.map(p => [p[0] + 1 / s, p[1] + 2 / s]), 7 * k, 'rgba(20,36,77,.3)'); line(r, 7 * k, '#7d1220'); line(r, 5 * k, '#b8202f'); line(r, 1.2, 'rgba(255,205,205,.6)'); }
+  if (total > 1) { const k = Math.max(.7, Math.min(1, s / 1.8)) * zoom; line(r.map(p => [p[0] + 1 / s, p[1] + 2 / s]), 7 * k, 'rgba(20,36,77,.3)'); line(r, 7 * k, '#7d1220'); line(r, 5 * k, '#b8202f'); line(r, 1.2 * zoom, 'rgba(255,205,205,.6)'); }
 
-  [...BLOCKS.map(b => [b[3], () => block(b, trail)]), ...TREES.map(t => [t[1], () => tree(t)]), [me[1] + .01, graduate]].sort((a, b) => a[0] - b[0]).forEach(item => item[1]());
+  [...BLOCKS.map(b => [b[3], () => block(b, trail)]), ...TREES.map(t => [t[1], () => tree(t)]), [me[1] + .01, () => put(X(me[0]), Y(me[1]), graduate)]].sort((a, b) => a[0] - b[0]).forEach(item => item[1]());
 
   // Nhãn: cái nào đụng nhãn trước thì bỏ
   const taken = [];
   const label = (text, x, y, main) => {
-    g.font = `${main ? 700 : 500} ${main ? 14 : 13}px ${FONT}`;
-    const w = g.measureText(text).width + 12, l = Math.max(4, Math.min(W - w - 4, x - w / 2)), t = y - 10;
-    if (x < -10 || x > W + 10 || t < 2 || t > H - 22 || taken.some(q => l < q[0] + q[2] && q[0] < l + w && Math.abs(t - q[1]) < 21)) return;
+    g.font = `${main ? 700 : 500} ${(main ? 14 : 13) * zoom}px ${FONT}`;
+    const tall = 20 * zoom, w = g.measureText(text).width + 12 * zoom, l = Math.max(4, Math.min(W - w - 4, x - w / 2)), t = y - tall / 2;
+    if (x < -10 || x > W + 10 || t < 2 || t > H - tall - 2 || taken.some(q => l < q[0] + q[2] && q[0] < l + w && Math.abs(t - q[1]) < tall + 1)) return;
     taken.push([l, t, w]);
-    g.fillStyle = main ? RED : 'rgba(255,255,255,.9)'; g.beginPath(); g.roundRect ? g.roundRect(l, t, w, 20, 3) : g.rect(l, t, w, 20); g.fill();
-    g.fillStyle = main ? '#fff' : INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, l + 6, t + 10.5);
+    g.fillStyle = main ? RED : 'rgba(255,255,255,.9)'; g.beginPath(); g.roundRect ? g.roundRect(l, t, w, tall, 3) : g.rect(l, t, w, tall); g.fill();
+    g.fillStyle = main ? '#fff' : INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, l + 6 * zoom, t + 10.5 * zoom);
   };
-  const ex = X(end[0]), ey = Y(end[1]), here = total < 3;
-  seal(here ? ex + 26 : ex, here ? ey - 4 : ey);
-  label('Điểm hẹn', here ? ex + 26 : ex, ey + 27, true);
-  taken.push([X(me[0]) - 11, Y(me[1]) - 38, 22], [X(me[0]) - 11, Y(me[1]) - 20, 22], [(here ? ex + 26 : ex) - 14, ey - 12, 28]);      // nhãn không đè lên nhân vật và con dấu
+  const here = total < 3, ex = X(end[0]) + (here ? 26 * zoom : 0), ey = Y(end[1]), mx = X(me[0]) - 11 * zoom, my = Y(me[1]);
+  put(ex, here ? ey - 4 * zoom : ey, seal);
+  label('Điểm hẹn', ex, ey + 27 * zoom, true);
+  taken.push([mx, my - 38 * zoom, 22 * zoom], [mx, my - 20 * zoom, 22 * zoom], [ex - 14 * zoom, ey - 12 * zoom, 28 * zoom]);      // nhãn không đè lên nhân vật và con dấu
   label(...((p, name) => [name, X(p[1]), Y(p[2])])(PLACES[0], PLACES[0][0]));
   for (const b of [...BLOCKS].filter(b => b[6]).sort((a, b) => (b[4] > 40) - (a[4] > 40))) label(b[6], X((b[0] + b[2]) / 2), Y((b[1] + b[3]) / 2 - b[4] * TILT));
   PLACES.slice(1).forEach(([name, x, y]) => label(name, X(x), Y(y)));
 }
 
 /* ---------- Khung nhìn và chuyển động ---------- */
-const fit = (x1, y1, x2, y2) => ({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, s: Math.min(2.6, (W - 30) / (x2 - x1), (H - 30) / (y2 - y1)) });
+const fit = (x1, y1, x2, y2) => ({ x: (x1 + x2) / 2, y: (y1 + y2) / 2, s: Math.min(2.6 * zoom, (W - 30) / (x2 - x1), (H - 30) / (y2 - y1)) });
 function wanted() {
   if (all) return fit(-290, -520, 285, 70);
-  if (path) return calm.matches ? now : { x: me[0], y: me[1] - 16, s: 2.6 };      // giảm chuyển động: nhân vật vẫn đi, khung nhìn đứng yên
+  if (path) return calm.matches ? now : { x: me[0], y: me[1] - 16, s: 2.6 * zoom };      // giảm chuyển động: nhân vật vẫn đi, khung nhìn đứng yên
   const r = [...route(me, end), me], xs = r.map(p => p[0]), ys = r.map(p => p[1]);
   return fit(Math.min(...xs) - 45, Math.min(...ys) - 38, Math.max(...xs) + 45, Math.max(...ys) + 24);
 }
@@ -234,6 +236,7 @@ $('campus').hidden = false;
 new ResizeObserver(() => {
   if (!canvas.clientWidth || !canvas.clientHeight) return;
   W = canvas.clientWidth; H = canvas.clientHeight;
+  zoom = Math.max(1, Math.min(1.7, Math.min(W, H) / 380));
   if (!path) now = wanted();
   stir();
 }).observe(canvas);
