@@ -74,7 +74,7 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
 /* ---------- Tờ giấy ---------- */
 .paper {
   position: relative; z-index: 0; display: grid; gap: 22px 16px; padding: 40px var(--pad) 40px;
-  grid-template: "title title" "name name" "message message" "photo study" "when seal" "place place" / 138px 1fr;
+  grid-template: "title title" "name name" "message message" "photo study" "when seal" "place place" "contact contact" / 138px 1fr;
 }
 .paper, .leaf {
   background:
@@ -116,7 +116,7 @@ h1 {
 }
 .tape:nth-of-type(1) { left: -20px; rotate: -38deg; }
 .tape:nth-of-type(2) { right: -20px; rotate: 36deg; }
-.paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "place place"; grid-template-columns: 1fr auto; }
+.paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "place place" "contact contact"; grid-template-columns: 1fr auto; }
 
 .study { grid-area: study; align-self: center; display: grid; gap: 8px; }
 .degree { max-width: 5.4em; font-size: 24px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
@@ -137,6 +137,12 @@ h1 {
 .place b, .maps b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .place small, .maps small { font-size: 17px; color: var(--ink-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .place:hover small, .maps:hover small { color: var(--ink); }
+.contact { grid-area: contact; display: flex; align-items: center; gap: 12px; }
+.contact p { margin-right: auto; font-size: 17px; color: var(--ink-soft); }
+.contact a { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; }
+.contact a:not([href]) { opacity: .5; }                               /* chưa có số điện thoại trong invite.js */
+.contact svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.contact text { fill: currentColor; stroke: none; font: 700 9.5px var(--text); text-anchor: middle; }
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
 .paper:focus, .leaf:focus { outline: 0; }
 
@@ -204,9 +210,9 @@ h1 {
   main { padding-top: 40px; }
   .paper {
     gap: 20px 40px; padding-block: 48px 52px;
-    grid-template: "title title title" "name name name" "photo message message" "photo study study" "photo when seal" "photo place place" / 236px 1fr auto;
+    grid-template: "title title title" "name name name" "photo message message" "photo study study" "photo when seal" "photo place place" "photo contact contact" / 236px 1fr auto;
   }
-  .paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "place place"; grid-template-columns: 1fr auto; }
+  .paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "place place" "contact contact"; grid-template-columns: 1fr auto; }
   .title { font-size: 32px; }
   .name { margin: -10px -20px 0; }
   .message { text-align: left; font-size: 21px; }
@@ -223,9 +229,9 @@ h1 {
   main { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: calc(30 * var(--u)); min-height: 100vh; min-height: 100svh; padding: max(32px, 32 * var(--u)) calc(34 * var(--u)); }
   .paper {
     gap: calc(16 * var(--u)) calc(32 * var(--u)); padding-block: calc(46 * var(--u));
-    grid-template: "title title title" "name name name" "photo message message" "photo study study" "photo when seal" / calc(216 * var(--u)) 1fr auto;
+    grid-template: "title title title" "name name name" "photo message message" "photo study study" "photo when seal" "photo contact contact" / calc(216 * var(--u)) 1fr auto;
   }
-  .paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal"; }
+  .paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "contact contact"; }
   .title { font-size: calc(32 * var(--u)); }
   .name { margin: 0 calc(-20 * var(--u)); }
   h1 { font-size: calc(92 * var(--u)); }
@@ -236,6 +242,9 @@ h1 {
   .time { font-size: calc(46 * var(--u)); }
   .date { font-size: calc(23 * var(--u)); }
   .seal { width: calc(124 * var(--u)); height: calc(124 * var(--u)); }
+  .contact { gap: calc(12 * var(--u)); }
+  .contact p { font-size: calc(17 * var(--u)); }
+  .contact a { width: max(40px, 44 * var(--u)); height: max(40px, 44 * var(--u)); }
   .leaf { grid-area: 1 / 2; gap: calc(12 * var(--u)); padding-block: calc(36 * var(--u)); font-size: calc(18 * var(--u)); }
   .maps b { font-size: calc(21 * var(--u)); }
   .maps small, .left { font-size: calc(16 * var(--u)); }
@@ -312,6 +321,12 @@ h1 {
         <canvas id="waxed" aria-hidden="true"></canvas>
       </div>
       <button class="place step" id="place" type="button"><b id="address"></b><small>Xem bản đồ đường đi</small></button>
+      <div class="contact step" id="contact">
+        <p id="host"></p>
+        <a id="call" aria-label="Gọi điện"><svg viewBox="-12 -12 48 48" aria-hidden="true"><path d="M6.600 3H4.500A1.500 1.500 0 0 0 3 4.600C3.600 13.400 10.600 20.400 19.400 21A1.500 1.500 0 0 0 21 19.500V16.400L16.200 14.700L14.200 17A14 14 0 0 1 7 9.800L9.300 7.800L7.600 3Z"/></svg></a>
+        <a id="sms" aria-label="Nhắn tin"><svg viewBox="-12 -12 48 48" aria-hidden="true"><path d="M4.500 4H19.500A2 2 0 0 1 21.500 6V15.500A2 2 0 0 1 19.500 17.500H11L6.500 21.500V17.500H4.500A2 2 0 0 1 2.500 15.500V6A2 2 0 0 1 4.500 4ZM7.500 10.750H7.510M12 10.750H12.010M16.500 10.750H16.510"/></svg></a>
+        <a id="zalo" aria-label="Nhắn Zalo" target="_blank" rel="noopener"><svg viewBox="-12 -12 48 48" aria-hidden="true"><path d="M12 1.500C4.800 1.500-.5 5.800-.5 11.500C-.5 15 1.300 17.800 4.300 19.600L3.500 23.500L8.300 21.200C9.500 21.400 10.700 21.500 12 21.500C19.200 21.500 24.500 17.200 24.500 11.500S19.200 1.500 12 1.500Z"/><text x="12" y="14.600">Zalo</text></svg></a>
+      </div>
     </article>
   </div>
   <section class="leaf step" id="leaf" tabindex="-1" aria-label="Bản đồ đường đi">
@@ -350,6 +365,9 @@ $('year').textContent = 'Tốt nghiệp ' + INVITE.year;
 $('sealYear').textContent = INVITE.year;
 $('address').textContent = $('where').textContent = INVITE.place;
 $('maps').href = INVITE.mapUrl;
+$('host').textContent = 'Liên hệ ' + INVITE.name.split(' ').pop();
+const phone = INVITE.phone.replace(/\D/g, '').replace(/^84/, '0');
+if (phone) Object.entries({ call: 'tel:', sms: 'sms:', zalo: 'https://zalo.me/' }).forEach(([id, to]) => { $(id).href = to + phone; });
 $('portrait').alt = 'Ảnh ' + INVITE.name;
 $('portrait').onerror = () => { $('photo').remove(); paper.classList.add('no-photo'); };
 $('portrait').src = INVITE.portrait;
@@ -1101,7 +1119,7 @@ async function open(vx, vy) {
   wipe(document.querySelector('.title'), 0);
   const named = write();                // tên, các dòng chữ và ảnh gối lên nhau để người xem không phải đợi
   await tween(350, () => {});
-  const written = Promise.all(['message', 'degree', 'year', 'school', 'time', 'date', 'place'].map((line, i) => wipe($(line), i * 70)));
+  const written = Promise.all(['message', 'degree', 'year', 'school', 'time', 'date', 'place', 'contact'].map((line, i) => wipe($(line), i * 70)));
   const opened = roomy.matches && settled.then(() => {      // tờ bản đồ lăn từ trên xuống ở nửa bên phải
     leaf.classList.add('in');
     return tween(1300, t => reel(leaf, mix(-120, leaf.offsetHeight, t * t * (3 - 2 * t))));
