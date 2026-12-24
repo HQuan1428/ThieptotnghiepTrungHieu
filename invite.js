@@ -15,6 +15,9 @@ const INVITE = {
   place: "1 Võ Văn Ngân, phường Thủ Đức, TP. Hồ Chí Minh",
   mapUrl: "https://www.google.com/maps/search/?api=1&query=1+V%C3%B5+V%C4%83n+Ng%C3%A2n%2C+Th%E1%BB%A7+%C4%90%E1%BB%A9c%2C+H%E1%BB%93+Ch%C3%AD+Minh",
 
+  // TODO: chốt điểm hẹn trong trường: "sanh" (sảnh tòa trung tâm) hoặc "hoi-truong" (Hội trường lớn)
+  meetAt: "sanh",
+
   // TODO: thay bằng ảnh thật, tỉ lệ dọc 3:4
   portrait: "assets/portrait.svg",
 };

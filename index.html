@@ -55,7 +55,8 @@ body::after {
 
 /* Phần chừa dưới tờ giấy để cuộn tới cuối thì thấy tòa nhà */
 main { display: grid; grid-template-columns: min(720px, 100%); justify-content: center; justify-items: center; width: 100vw; padding: 28px 16px 34vh; }
-.world { position: relative; width: 100%; transform-origin: 50% 0; }
+.world, .leaf { grid-area: 1 / 1; }
+.world { position: relative; z-index: 1; width: 100%; transform-origin: 50% 0; }
 
 @media (orientation: landscape) {
   main { padding-bottom: 36px; }
@@ -74,6 +75,8 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
 .paper {
   position: relative; z-index: 0; display: grid; gap: 22px 16px; padding: 40px var(--pad) 40px;
   grid-template: "title title" "name name" "message message" "photo study" "when seal" "place place" / 138px 1fr;
+}
+.paper, .leaf {
   background:
     linear-gradient(rgba(48, 48, 60, .22), rgba(255, 255, 255, .6) 11px, transparent 38px),
     linear-gradient(0deg, rgba(40, 38, 48, .3), rgba(48, 48, 60, .08) 20px, transparent 60px),
@@ -116,7 +119,7 @@ h1 {
 .paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "place place"; grid-template-columns: 1fr auto; }
 
 .study { grid-area: study; align-self: center; display: grid; gap: 8px; }
-.degree { max-width: 5.4em; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.degree { max-width: 5.4em; font-size: 24px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .year { font-size: 17px; font-weight: 700; color: var(--red); }
 .school { font-size: 17px; line-height: 1.35; text-wrap: balance; color: var(--ink-soft); }
 
@@ -129,12 +132,36 @@ h1 {
 .waxed svg { display: none; }
 .waxed canvas { display: block; }
 
-.place { grid-area: place; margin-top: -12px; color: inherit; text-decoration: none; }      /* sát ngày giờ, đọc liền một mạch */
-.place b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
-.place small { font-size: 17px; color: var(--ink-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.place:hover small { color: var(--ink); }
+.place { grid-area: place; margin-top: -12px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }      /* sát ngày giờ, đọc liền một mạch */
+.maps { color: inherit; text-decoration: none; }
+.place b, .maps b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.place small, .maps small { font-size: 17px; color: var(--ink-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.place:hover small, .maps:hover small { color: var(--ink); }
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
-.paper:focus { outline: 0; }
+.paper:focus, .leaf:focus { outline: 0; }
+
+/* ---------- Trang bản đồ. Màn hình rộng: nằm bên phải tờ thiệp. Màn hình hẹp: nằm dưới, lật tờ thiệp để xem ---------- */
+.leaf { position: relative; display: flex; flex-direction: column; gap: 14px; width: 100%; margin-top: 10px; padding: 24px; transform-origin: 0 50%; }
+.campus { flex: 1; display: grid; grid-template-rows: 1fr; gap: 10px; }
+.campus[hidden] { display: none; }
+.land { position: relative; min-height: 300px; margin-inline: -10px; border: 1px solid rgba(20, 36, 77, .3); overflow: hidden; }
+.land canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: pointer; }
+.land a { position: absolute; right: 0; bottom: 0; padding: 1px 6px; font-size: 12px; color: var(--ink-soft); background: rgba(255, 255, 255, .8); }
+.lead { min-height: 2.6em; font-weight: 500; line-height: 1.3; }
+.leaf button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--ink); border-radius: 3px; background: #fffefb; cursor: pointer; }
+.leaf .guide { border-color: var(--red); background: var(--red); color: #fff; font-weight: 700; }
+.leaf [aria-pressed=true] { background: var(--ink); color: #fff; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row button { white-space: nowrap; }
+.left { font-size: 16px; line-height: 1.3; text-wrap: balance; color: var(--ink-soft); }
+
+@media (max-width: 1099.98px) {
+  main { --turn: 0; }
+  .done main { touch-action: pan-y; }                                /* vuốt ngang là lật trang, vuốt dọc vẫn cuộn */
+  .leaf { rotate: calc((1 - var(--turn)) * .8deg); }                 /* hé một chút mép dưới tờ thiệp, báo còn trang sau */
+  .leaf::after { content: ""; position: absolute; inset: 0; background: #0a1332; opacity: calc((1 - var(--turn)) * .4); pointer-events: none; }
+  .turning .world { transform: perspective(1500px) rotateY(calc(var(--turn) * -105deg)); transform-origin: 0 var(--eye); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+}
 
 /* ---------- Khung 3D. Mở xong thì tờ giấy 3D được chụp lại thành ảnh .sheet nằm dưới phần chữ ---------- */
 .sheet { display: none; position: absolute; z-index: -1; left: -32px; top: -32px; width: calc(100% + 64px); height: calc(100% + 64px); pointer-events: none; }
@@ -187,6 +214,15 @@ h1 {
   .year { font-size: 19px; }
   .study { gap: 4px; }
   .seal { width: 126px; height: 126px; margin: -14px -10px -14px 0; }
+}
+@media (min-width: 1100px) {
+  main { grid-template-columns: minmax(0, 640px) 340px; column-gap: 26px; }
+  .paper { grid-template: "title title title" "name name name" "photo message message" "photo study study" "photo when seal" / 236px 1fr auto; }
+  .paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal"; }
+  h1 { font-size: 94px; }
+  .degree { font-size: 22px; }
+  .leaf { grid-area: 1 / 2; }
+  .place, .back { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { body::before { transition: none; } }
 </style>
@@ -252,11 +288,23 @@ h1 {
         </svg>
         <canvas id="waxed" aria-hidden="true"></canvas>
       </div>
-      <a class="place step" id="place" target="_blank" rel="noopener">
-        <b id="address"></b><small>Mở chỉ đường trên Google Maps</small>
-      </a>
+      <button class="place step" id="place" type="button"><b id="address"></b><small>Xem bản đồ đường đi</small></button>
     </article>
   </div>
+  <section class="leaf step" id="leaf" tabindex="-1" aria-label="Bản đồ đường đi">
+    <a class="maps" id="maps" target="_blank" rel="noopener"><b id="where"></b><small>Mở Google Maps để đến trường</small></a>
+    <!-- assets/campus.js vẽ xong mới hiện; file đó lỗi thì trang chỉ còn địa chỉ và link Google Maps -->
+    <div class="campus" id="campus" hidden>
+      <div class="land">
+        <canvas id="ground" role="img"></canvas>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+      </div>
+      <p class="lead" id="lead" aria-live="polite"></p>
+      <button class="guide" id="guide" type="button"></button>
+      <div class="row"><p class="left" id="left"></p><button id="whole" type="button" aria-pressed="false">Toàn cảnh</button></div>
+    </div>
+    <button class="back" id="back" type="button">Về thiệp</button>
+  </section>
 </main>
 
 <script src="invite.js"></script>
@@ -275,8 +323,8 @@ for (const id of ['message', 'degree', 'school', 'time', 'date']) $(id).textCont
 h1.textContent = INVITE.name.normalize('NFC');
 $('year').textContent = 'Tốt nghiệp ' + INVITE.year;
 $('sealYear').textContent = INVITE.year;
-$('address').textContent = INVITE.place;
-$('place').href = INVITE.mapUrl;
+$('address').textContent = $('where').textContent = INVITE.place;
+$('maps').href = INVITE.mapUrl;
 $('portrait').alt = 'Ảnh ' + INVITE.name;
 $('portrait').onerror = () => { $('photo').remove(); paper.classList.add('no-photo'); };
 $('portrait').src = INVITE.portrait;
@@ -1008,6 +1056,7 @@ async function open(vx, vy) {
   const named = write();                // tên, các dòng chữ và ảnh gối lên nhau để người xem không phải đợi
   await tween(350, () => {});
   const written = Promise.all(['message', 'degree', 'year', 'school', 'time', 'date', 'place'].map((line, i) => wipe($(line), i * 70)));
+  const opened = play(leaf, roomy.matches ? { transform: ['perspective(1500px) rotateY(-89deg)', 'none'] } : { opacity: [0, 1] }, { duration: 650, delay: 550, easing: 'cubic-bezier(.3,.1,.2,1)' });
   await tween(200, () => {});
 
   const photo = $('photo');
@@ -1020,7 +1069,7 @@ async function open(vx, vy) {
     for (const tape of photo.querySelectorAll('.tape')) await play(tape, [{ transform: 'translateY(-16px) scale(1.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 110, easing: 'ease-in' });
   }
 
-  await Promise.all([named, written]);
+  await Promise.all([named, written, opened]);
 
   // Màn hình thấp: kéo tới chỗ đóng dấu, trừ khi người xem đã tự cuộn
   const seal = $('seal');
@@ -1036,6 +1085,7 @@ async function open(vx, vy) {
   await play(seal, [{ transform: 'scale(.93)' }, { transform: 'scale(1.09) rotate(-2deg)' }, { transform: 'scale(.98)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
   finish();
   paper.focus({ preventScroll: true });
+  if (!roomy.matches && !$('campus').hidden) tween(900, t => turn(t < 1 ? .09 * sin(PI * t) ** 2 : 0));      // hé mép tờ thiệp một lần, gợi ý lật trang
 }
 
 function finish() {                     // cảnh cuối, cũng là trang khi giảm chuyển động
@@ -1050,6 +1100,7 @@ function finish() {                     // cảnh cuối, cũng là trang khi gi
 
 function start() {
   finish();
+  turn(0);
   if (!ready) return;
   page.className = 'intro lock';
   paper.inert = true;
@@ -1093,6 +1144,51 @@ pull.addEventListener('click', e => {   // Enter, Space, trình đọc màn hìn
   tween(450, t => { const f = t * t * (3 - 2 * t); pose(mix(from.x, AIM.x * far, f), mix(from.y, AIM.y * far, f)); }).then(() => open(0, 0));
 });
 
+/* ---------- Lật trang: tờ thiệp xoay quanh mép trái, lộ trang bản đồ nằm dưới ---------- */
+const main = document.querySelector('main'), leaf = $('leaf'), roomy = matchMedia('(min-width: 1100px)');
+let turned = 0, swipe;
+function turn(t) {
+  turned = t;
+  main.style.setProperty('--turn', t);
+  main.style.setProperty('--eye', `${scrollY + innerHeight / 2 - world.offsetTop}px`);
+  main.classList.toggle('turning', t > 0);
+  world.inert = !roomy.matches && t > .5;
+  leaf.inert = !roomy.matches && t <= .5;
+}
+async function flip(to) {
+  const from = turned, gapLeft = abs(to - from);
+  run++;
+  scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  if (!calm.matches && gapLeft) await tween(150 + 500 * gapLeft, t => turn(mix(from, to, t * (2 - t))));
+  turn(to);
+  (to ? leaf : paper).focus({ preventScroll: true });
+}
+$('place').addEventListener('click', () => $('campus').hidden ? window.open(INVITE.mapUrl, '_blank', 'noopener') : flip(1));
+$('back').addEventListener('click', () => flip(0));
+main.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' && e.isPrimary && !roomy.matches && page.className === 'done' && !$('campus').hidden) swipe = { x: e.clientX, y: e.clientY, from: Math.round(turned) };
+});
+main.addEventListener('pointermove', e => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe.x;
+  if (!swipe.on) {
+    if (abs(dx) < 10) return;
+    run++;
+    swipe.on = true;
+    main.setPointerCapture(e.pointerId);
+  }
+  turn(clamp(swipe.from - 1.2 * dx / innerWidth));
+});
+function drop() {
+  const s = swipe;
+  swipe = null;
+  if (s?.on) flip(abs(turned - s.from) > .18 ? 1 - s.from : s.from);
+}
+main.addEventListener('pointerup', drop);
+main.addEventListener('pointercancel', drop);
+roomy.addEventListener('change', () => turn(turned));
+turn(0);
+
 let width = innerWidth;
 addEventListener('resize', () => {
   if (!page.classList.contains('intro')) return;
@@ -1116,5 +1212,6 @@ requestAnimationFrame(() => setTimeout(async () => {
   if (!calm.matches) start();
 }));
 </script>
+<script src="assets/campus.js"></script>
 </body>
 </html>
