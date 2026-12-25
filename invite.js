@@ -6,7 +6,7 @@ const INVITE = {
   "lead": "đến chung vui trong ngày tốt nghiệp của",
   "name": "Ngô Trung Hiếu",
   "degree": "Cử nhân Công nghệ Thông tin",
-  "graduated": "Tốt nghiệp 2026",
+  "graduated": "Tốt nghiệp 2027",
   "year": "2027",
   "school": "Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh",
   "message": "Chặng đường đại học đã khép lại. Ngày vui này trọn vẹn hơn khi có người thân, thầy cô và bạn bè bên cạnh.",
