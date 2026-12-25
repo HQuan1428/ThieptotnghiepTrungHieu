@@ -33,10 +33,10 @@ lock = threading.Lock()
 
 
 def password():
-    """Mật khẩu nằm ở file riêng, không đưa lên GitHub. Chưa có hoặc ngắn quá thì tự đặt mật khẩu mới."""
+    """Mật khẩu nằm ở file riêng, không đưa lên GitHub. Chưa có thì tự đặt mật khẩu mới."""
     path = ROOT / 'admin-password.txt'
     text = path.read_text('utf8').strip() if path.exists() else ''
-    if len(text) < 10:
+    if not text:
         text = secrets.token_urlsafe(12)
         path.write_text(text + '\n', 'utf8')
     return text

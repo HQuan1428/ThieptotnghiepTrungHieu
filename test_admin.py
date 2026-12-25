@@ -107,10 +107,9 @@ class AdminTest(unittest.TestCase):
         self.assertEqual(self.call('POST', '/admin/data', {**data, 'portrait': None})[0], 400)
         self.assertEqual(admin.load()[0]['name'], 'Người trước')
 
-    def test_weak_or_missing_password_is_replaced(self):
-        for text in ('', '1'):
-            (admin.ROOT / 'admin-password.txt').write_text(text)
-            self.assertGreaterEqual(len(admin.password()), 10)
+    def test_missing_password_is_replaced(self):
+        (admin.ROOT / 'admin-password.txt').write_text('')
+        self.assertGreaterEqual(len(admin.password()), 10)
         self.assertEqual(admin.password(), admin.password())
 
     def test_private_files_stay_private(self):
