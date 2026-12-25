@@ -42,13 +42,34 @@ button:disabled { opacity: .5; cursor: default; }
 .photo { display: flex; gap: 16px; align-items: center; }
 .photo img { flex: none; width: 90px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; background: #c9d3df; }
 #guests { display: grid; margin: 0; padding: 0; list-style: none; }
-#guests li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
-#guests div { display: flex; align-items: center; justify-content: end; gap: 6px; }
-#guests button, #guests a { padding: 6px 11px; font-size: 16px; }
-#guests a { border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; }
-#guests a:hover { border-color: var(--ink); }
-#guests label { display: flex; align-items: center; gap: 2px; font-weight: 400; color: var(--soft); }
-#guests input { padding: 6px 9px; }
+#guests li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+#guests div { display: flex; gap: 2px; }
+.url { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; padding: 7px 12px; border-radius: 8px; background: #f3f5fa; font-size: 16px; font-weight: 400; gap: 0; color: var(--soft); cursor: text; overflow-wrap: anywhere; }
+.url:focus-within { outline: 3px solid #6f9bff; }
+.url input { width: auto; min-width: 2ch; max-width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 700; field-sizing: content; }
+.url input:focus { outline: 0; }
+
+/* Icon: rê chuột thì mắt chớp, hai tờ giấy tách ra, nắp thùng rác bật lên; chép xong thì hiện dấu tích */
+.icon { width: 42px; height: 42px; padding: 9px; border: 0; border-radius: 10px; background: none; }
+.icon:hover { background: #e9edf7; }
+.icon svg { display: block; width: 24px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon svg * { transform-box: view-box; transform-origin: 50% 50%; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), stroke-dashoffset .3s ease-out .1s; }
+.icon:active svg { transform: scale(.88); }
+.see:enabled:hover .eye { animation: blink .5s ease-in-out; }
+.see:enabled:hover circle { animation: look 1.5s ease-in-out .5s infinite; }
+@keyframes blink { 45% { transform: scaleY(.08); } }
+@keyframes look { 25% { transform: translateX(-2.6px); } 75% { transform: translateX(2.6px); } }
+.copy:enabled:not(.ok):hover .back { transform: translate(-2px, -2px); }
+.copy:enabled:not(.ok):hover .front { transform: translate(2px, 2px); }
+.copy .tick { stroke-width: 2.6; stroke-dasharray: 1 2; stroke-dashoffset: 1.1; }
+.copy.ok { color: #1c7c4a; }
+.copy.ok .back, .copy.ok .front { transform: scale(0); }
+.copy.ok .tick { stroke-dashoffset: 0; }
+.bin:hover { background: #fbe9eb; color: var(--red); }
+.bin .lid { transform-origin: 4px 7px; }
+.bin:hover .lid { transform: translateY(-2px) rotate(-24deg); }
+.bin:hover .can { animation: shake .4s ease-in-out .1s; }
+@keyframes shake { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 
 .view { position: sticky; top: 72px; align-self: start; display: grid; gap: 8px; }
 .phone { height: min(calc(100vh - 124px), 844px); aspect-ratio: 390 / 844; justify-self: center; border: 6px solid var(--ink); border-radius: 26px; overflow: hidden; background: #16224a; }
@@ -59,8 +80,6 @@ button:disabled { opacity: .5; cursor: default; }
   .view { position: static; margin-top: 24px; }
   .phone { height: 720px; }
   .bar { flex-wrap: wrap; gap: 8px 12px; }
-  #guests li { grid-template-columns: minmax(0, 1fr); }
-  #guests div { justify-content: start; }
 }
 @media (max-width: 480px) { .card > .half { grid-column: 1 / -1; } }
 </style>
@@ -90,10 +109,6 @@ button:disabled { opacity: .5; cursor: default; }
         <button type="button" id="add">Thêm</button>
       </div>
       <ul id="guests"></ul>
-      <div class="row" id="all" hidden>
-        <p class="note">Link gửi khách chỉ mở được sau khi thiệp được đưa lên mạng. Bấm Xem để mở thử trên máy này.</p>
-        <button type="button" id="copyAll">Chép tất cả link</button>
-      </div>
     </section>
 
     <section class="card">
@@ -225,37 +240,40 @@ $('file').onchange = async () => {      // cắt 3:4 và thu nhỏ ngay ở đâ
 /* ---------- Khách mời ---------- */
 function list() {
   $('guests').replaceChildren(...guests.map(g => {
-    const row = document.createElement('li'), name = document.createElement('input'), label = document.createElement('label'), slug = document.createElement('input'), acts = document.createElement('div');
+    const row = document.createElement('li'), name = document.createElement('input'), url = document.createElement('label'), slug = document.createElement('input'), acts = document.createElement('div');
     name.value = g.name; name.setAttribute('aria-label', 'Tên khách');
-    slug.value = g.slug; slug.setAttribute('aria-label', 'Link của ' + g.name);
-    label.append('/', slug);
+    slug.value = g.slug; slug.setAttribute('aria-label', 'Phần cuối link của ' + g.name);
+    url.className = 'url'; url.append(site, slug, '/');
     name.oninput = () => { g.name = name.value; shown = g; change(); };
     name.onfocus = () => { if (shown !== g) { shown = g; preview(); } };
     slug.onchange = () => { g.slug = ''; g.slug = slug.value = free(slugOf(slug.value)); change(); list(); };
-    if (saved.has(g.slug)) {
-      const open = document.createElement('a'), copy = button('Chép link', () => copied(copy, link(g)));
-      open.textContent = 'Xem'; open.href = `/${g.slug}/`; open.target = '_blank';
-      acts.append(open, copy);
-    } else acts.append(Object.assign(document.createElement('span'), { className: 'note', textContent: 'Lưu để có link' }));
-    acts.append(button('Xóa', () => { guests.splice(guests.indexOf(g), 1); change(); list(); }));
-    row.append(name, label, acts);
+    const see = icon('see', 'Xem thiệp', () => open(`/${g.slug}/`)), copy = icon('copy', 'Chép link', () => copied(copy, site + g.slug + '/'));
+    if (!saved.has(g.slug)) for (const el of [see, copy]) { el.disabled = true; el.title = 'Bấm Lưu trước'; }
+    acts.append(see, copy, icon('bin', 'Xóa khách', () => { guests.splice(guests.indexOf(g), 1); change(); list(); }));
+    row.append(name, acts, url);
     return row;
   }));
-  $('all').hidden = !guests.some(g => saved.has(g.slug));
 }
-const link = g => site + g.slug + '/';
-function button(text, act) { return Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick: act }); }
+const ICONS = {
+  see: '<g class="eye"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/></g>',
+  copy: '<path class="back" d="M15 5.500V5A2 2 0 0 0 13 3H5A2 2 0 0 0 3 5V13A2 2 0 0 0 5 15H5.500"/><rect class="front" x="9" y="9" width="12" height="12" rx="2"/><path class="tick" pathLength="1" d="M4.500 12.500L10 18L20 6.500"/>',
+  bin: '<path class="lid" d="M4 7H20M9 7V4H15V7"/><path class="can" d="M6 7L7 21H17L18 7M10 11V17M14 11V17"/>',
+};
+function icon(kind, label, act) {
+  const el = Object.assign(document.createElement('button'), { type: 'button', className: 'icon ' + kind, title: label, onclick: act, innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[kind]}</svg>` });
+  el.setAttribute('aria-label', label);
+  return el;
+}
 async function copied(el, text) {
   try { await navigator.clipboard.writeText(text); } catch { return say('Trình duyệt không cho chép. Bấm lại lần nữa.', true); }
-  const old = el.textContent; el.textContent = 'Đã chép'; el.disabled = true;
-  setTimeout(() => { el.textContent = old; el.disabled = false; }, 1200);
+  el.classList.add('ok'); el.setAttribute('aria-label', el.title = 'Đã chép');
+  setTimeout(() => { el.classList.remove('ok'); el.setAttribute('aria-label', el.title = 'Chép link'); }, 1500);
 }
 $('add').onclick = () => {
   for (const name of $('names').value.split('\n').map(line => line.trim()).filter(Boolean)) guests.push(shown = { slug: free(slugOf(name)), name });
   if (!$('names').value.trim()) return;
   $('names').value = ''; change(); list();
 };
-$('copyAll').onclick = e => copied(e.target, guests.filter(g => saved.has(g.slug)).map(g => `${g.name}\t${link(g)}`).join('\n'));
 
 $('save').onclick = async () => {
   $('save').disabled = true; say('Đang lưu');
