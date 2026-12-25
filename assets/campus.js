@@ -489,7 +489,7 @@ for (const type of ['touchend', 'touchcancel']) canvas.addEventListener(type, ()
 
 // Khách nhìn thấy trang bản đồ rồi thì đường từ Cổng Chính mới tự vẽ ra
 function show() {
-  canvas.style.touchAction = page.scrollHeight > innerHeight + 2 ? 'pan-y' : 'none';      // trang vừa màn hình thì một ngón dời bản đồ; trang dài hơn thì vuốt dọc vẫn để cuộn trang
+  canvas.style.touchAction = page.style.overflowY !== 'hidden' && page.scrollHeight > innerHeight + 2 ? 'pan-y' : 'none';      // trang vừa màn hình thì một ngón dời bản đồ; trang dài hơn thì vuốt dọc vẫn để cuộn trang
   if (!live && mapOpen()) { live = true; go(P[0]); }
 }
 addEventListener('mapopen', show);

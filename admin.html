@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị thiệp</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root { --ink: #14244d; --soft: #52608a; --red: #a81b2b; --line: #d5d9e4; --page: #eceef3; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--page); color: var(--ink); font: 400 17px/1.45 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; font-variant-numeric: lining-nums; }
+h1, h2, p, fieldset { margin: 0; padding: 0; border: 0; }
+h1 { font-size: 22px; }
+h2 { font-size: 19px; }
+button, input, textarea, select { font: inherit; color: inherit; }
+label { display: grid; gap: 4px; font-weight: 500; }
+label small, .note { font-size: 15px; font-weight: 400; color: var(--soft); }
+input, textarea, select { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+textarea { resize: vertical; }
+:focus-visible { outline: 3px solid #6f9bff; outline-offset: 1px; }
+button { padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 500; cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--ink); }
+button.main { border-color: var(--red); background: var(--red); color: #fff; }
+button.main:hover { background: #8d1423; }
+button:disabled { opacity: .5; cursor: default; }
+.error { color: var(--red); font-weight: 500; }
+
+#login { display: grid; gap: 14px; width: min(340px, calc(100% - 32px)); margin: 0 auto; padding: 28px; border-radius: 14px; background: #fff; translate: 0 24vh; box-shadow: 0 12px 40px rgba(20, 36, 77, .14); }
+
+#desk { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 0 32px; max-width: 1240px; margin: 0 auto; padding: 0 24px 60px; }
+.bar { position: sticky; top: 0; z-index: 2; grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 14px 0; background: var(--page); }
+.bar h1 { margin-right: auto; }
+.form { display: grid; gap: 20px; align-content: start; }
+.card { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; padding: 20px; border-radius: 14px; background: #fff; }
+.card > * { grid-column: 1 / -1; }
+.card > .half { grid-column: auto; }
+.row { display: flex; gap: 10px; align-items: end; }
+.row > :first-child { flex: 1; }
+#at { max-width: 280px; cursor: pointer; }
+.photo { display: flex; gap: 16px; align-items: center; }
+.photo img { flex: none; width: 90px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; background: #c9d3df; }
+#guests { display: grid; margin: 0; padding: 0; list-style: none; }
+#guests li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+#guests div { display: flex; align-items: center; justify-content: end; gap: 6px; }
+#guests button, #guests a { padding: 6px 11px; font-size: 16px; }
+#guests a { border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; }
+#guests a:hover { border-color: var(--ink); }
+#guests label { display: flex; align-items: center; gap: 2px; font-weight: 400; color: var(--soft); }
+#guests input { padding: 6px 9px; }
+
+.view { position: sticky; top: 72px; align-self: start; display: grid; gap: 8px; }
+.phone { height: min(calc(100vh - 124px), 844px); aspect-ratio: 390 / 844; justify-self: center; border: 6px solid var(--ink); border-radius: 26px; overflow: hidden; background: #16224a; }
+.phone iframe { display: block; width: 390px; height: 844px; border: 0; transform-origin: 0 0; }
+.view .note { text-align: center; }
+@media (max-width: 960px) {
+  #desk { grid-template-columns: minmax(0, 1fr); padding: 0 14px 40px; }
+  .view { position: static; margin-top: 24px; }
+  .phone { height: 720px; }
+  .bar { flex-wrap: wrap; gap: 8px 12px; }
+  #guests li { grid-template-columns: minmax(0, 1fr); }
+  #guests div { justify-content: start; }
+}
+@media (max-width: 480px) { .card > .half { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+
+<form id="login" hidden>
+  <h1>Quản trị thiệp</h1>
+  <label>Tên đăng nhập <input name="user" autocomplete="username" required autofocus></label>
+  <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label>
+  <p class="error" id="denied" role="alert" hidden>Sai tên đăng nhập hoặc mật khẩu.</p>
+  <button class="main">Đăng nhập</button>
+</form>
+
+<div id="desk" hidden>
+  <header class="bar">
+    <h1>Quản trị thiệp</h1>
+    <p id="status" role="status"></p>
+    <button class="main" id="save" type="button" disabled>Lưu</button>
+  </header>
+
+  <form class="form" id="form">
+    <section class="card">
+      <h2>Khách mời</h2>
+      <div class="row">
+        <label>Tên khách, mỗi dòng một người <textarea id="names" rows="2" placeholder="Nguyễn Văn An&#10;Cô Lan"></textarea></label>
+        <button type="button" id="add">Thêm</button>
+      </div>
+      <ul id="guests"></ul>
+      <div class="row" id="all" hidden>
+        <p class="note">Link gửi khách chỉ mở được sau khi thiệp được đưa lên mạng. Bấm Xem để mở thử trên máy này.</p>
+        <button type="button" id="copyAll">Chép tất cả link</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ngày hẹn</h2>
+      <label>Ngày và giờ, theo giờ Việt Nam <input type="datetime-local" id="at"></label>
+      <p class="note" id="when"></p>
+    </section>
+
+    <section class="card">
+      <h2>Lời mời</h2>
+      <label>Tiêu đề <input id="title"></label>
+      <label class="half">Câu mở đầu <input id="hello"></label>
+      <label class="half">Tên khách ở thiệp chung <input id="guest"></label>
+      <label>Câu nối tên khách với tên chủ thiệp <input id="lead"></label>
+      <label>Lời nhắn <textarea id="message" rows="3"></textarea></label>
+    </section>
+
+    <section class="card">
+      <h2>Chủ thiệp</h2>
+      <div class="photo">
+        <img id="photo" alt="Ảnh đang dùng">
+        <label>Ảnh <input type="file" id="file" accept="image/*"><small>Ảnh dọc là đẹp nhất. Ảnh khác tỉ lệ 3:4 sẽ được cắt lấy phần giữa.</small></label>
+      </div>
+      <label class="half">Tên <input id="name" required></label>
+      <label class="half">Bằng cấp <input id="degree"></label>
+      <label class="half">Dòng tốt nghiệp <input id="graduated"></label>
+      <label class="half">Năm trên con dấu <input id="year" maxlength="4"></label>
+      <label>Trường <input id="school"></label>
+    </section>
+
+    <section class="card">
+      <h2>Địa điểm</h2>
+      <label>Địa chỉ <input id="place"></label>
+      <label>Link Google Maps <input id="mapUrl" type="url"></label>
+      <label class="half">Điểm hẹn trong trường <select id="meetAt"><option value="sanh">Sảnh tòa trung tâm</option><option value="hoi-truong">Hội trường lớn</option></select></label>
+      <label class="half">Chữ mở trang bản đồ <input id="route"></label>
+      <label>Dòng nhắc dưới bản đồ <input id="mapHint"></label>
+    </section>
+
+    <section class="card">
+      <h2>Liên hệ</h2>
+      <label class="half">Dòng liên hệ <input id="host"></label>
+      <label class="half">Số điện thoại <input id="phone" type="tel"><small>Dùng cho gọi điện, nhắn tin và Zalo.</small></label>
+    </section>
+  </form>
+
+  <aside class="view">
+    <div class="phone"><iframe id="view" title="Xem trước thiệp"></iframe></div>
+    <p class="note">Xem trước trên điện thoại</p>
+  </aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = [...$('form').querySelectorAll('[id]')].filter(el => el.matches('input, textarea, select') && !['names', 'file'].includes(el.id));
+let invite, guests, saved, site, photo = null, dirty = false, shown;      // saved: các link đã lưu, mở được ở máy này; shown: khách đang xem trước
+
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const say = (text, bad) => { $('status').textContent = text; $('status').className = bad ? 'error' : ''; };
+const slugOf = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50).replace(/^-|-$/g, '') || 'khach';
+const free = slug => { const taken = [...guests.map(g => g.slug), 'admin', 'assets']; let n = 1, out = slug; while (taken.includes(out)) out = `${slug}-${++n}`; return out; };
+
+async function start() {
+  const answer = await fetch('/admin/data');
+  $('login').hidden = answer.ok; $('desk').hidden = !answer.ok;
+  if (!answer.ok) return;
+  ({ invite, guests, site } = await answer.json());
+  saved = new Set(guests.map(g => g.slug));
+  shown = shown && guests.find(g => g.slug === shown.slug);
+  for (const el of FIELDS) el.value = invite[el.id];
+  $('photo').src = invite.portrait;
+  when(); list();
+  $('view').src = '/';
+}
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const right = (await post('/admin/login', Object.fromEntries(new FormData(e.target)))).ok;
+  $('denied').hidden = right;
+  if (right) start();
+};
+
+/* ---------- Xem trước: trang thiệp thật trong khung, đổ nội dung đang sửa vào ---------- */
+let later;
+function change() {
+  dirty = true; $('save').disabled = false; say('Chưa lưu');
+  for (const el of FIELDS) invite[el.id] = el.value;
+  when();
+  clearTimeout(later); later = setTimeout(preview, 200);
+}
+function preview() {
+  const w = $('view').contentWindow;
+  if (!w.fill) return;
+  w.fill({ ...invite, guest: guests.includes(shown) ? shown.name : invite.guest, portrait: photo || invite.portrait });
+  w.bake();
+}
+$('view').onload = () => {              // bỏ qua cảnh kéo ruy băng
+  const w = $('view').contentWindow, page = w.document.documentElement, since = Date.now();
+  page.style.scrollbarWidth = 'none';      // như trên điện thoại
+  const wait = setInterval(() => {
+    if (!w.finish || page.classList.contains('wait') && Date.now() - since < 8000) return;
+    clearInterval(wait);
+    if (page.className !== 'done') { w.document.getElementById('pull').hidden = true; w.finish(); }
+    preview();
+  }, 100);
+};
+new ResizeObserver(([box]) => { $('view').style.transform = `scale(${box.contentRect.width / 390})`; }).observe(document.querySelector('.phone'));
+
+function when() {
+  const at = invite.at && new Date(invite.at + ':00+07:00');
+  $('when').textContent = !at ? 'Chưa chọn. Thiệp hiện 00:00 và chưa đếm ngược.'
+    : at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (at < Date.now() ? '. Đã qua, nên thiệp không đếm ngược.' : '. Thiệp đang đếm ngược tới lúc này.');
+}
+$('at').onclick = () => { try { $('at').showPicker(); } catch {} };
+$('form').addEventListener('input', e => { if (FIELDS.includes(e.target)) change(); });
+$('form').onsubmit = e => e.preventDefault();
+
+$('file').onchange = async () => {      // cắt 3:4 và thu nhỏ ngay ở đây; vẽ lại nên vị trí chụp trong ảnh gốc cũng mất
+  const file = $('file').files[0];
+  if (!file) return;
+  try {
+    const img = await createImageBitmap(file), c = document.createElement('canvas'), w = Math.min(img.width, img.height * 3 / 4), h = w * 4 / 3;
+    c.width = Math.min(900, Math.round(w)); c.height = Math.round(c.width * 4 / 3);
+    c.getContext('2d').drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 0, 0, c.width, c.height);
+    photo = $('photo').src = c.toDataURL('image/jpeg', .88);
+    change();
+  } catch { say('Không mở được ảnh này. Thử ảnh JPG hoặc PNG.', true); }
+};
+
+/* ---------- Khách mời ---------- */
+function list() {
+  $('guests').replaceChildren(...guests.map(g => {
+    const row = document.createElement('li'), name = document.createElement('input'), label = document.createElement('label'), slug = document.createElement('input'), acts = document.createElement('div');
+    name.value = g.name; name.setAttribute('aria-label', 'Tên khách');
+    slug.value = g.slug; slug.setAttribute('aria-label', 'Link của ' + g.name);
+    label.append('/', slug);
+    name.oninput = () => { g.name = name.value; shown = g; change(); };
+    name.onfocus = () => { if (shown !== g) { shown = g; preview(); } };
+    slug.onchange = () => { g.slug = ''; g.slug = slug.value = free(slugOf(slug.value)); change(); list(); };
+    if (saved.has(g.slug)) {
+      const open = document.createElement('a'), copy = button('Chép link', () => copied(copy, link(g)));
+      open.textContent = 'Xem'; open.href = `/${g.slug}/`; open.target = '_blank';
+      acts.append(open, copy);
+    } else acts.append(Object.assign(document.createElement('span'), { className: 'note', textContent: 'Lưu để có link' }));
+    acts.append(button('Xóa', () => { guests.splice(guests.indexOf(g), 1); change(); list(); }));
+    row.append(name, label, acts);
+    return row;
+  }));
+  $('all').hidden = !guests.some(g => saved.has(g.slug));
+}
+const link = g => site + g.slug + '/';
+function button(text, act) { return Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick: act }); }
+async function copied(el, text) {
+  try { await navigator.clipboard.writeText(text); } catch { return say('Trình duyệt không cho chép. Bấm lại lần nữa.', true); }
+  const old = el.textContent; el.textContent = 'Đã chép'; el.disabled = true;
+  setTimeout(() => { el.textContent = old; el.disabled = false; }, 1200);
+}
+$('add').onclick = () => {
+  for (const name of $('names').value.split('\n').map(line => line.trim()).filter(Boolean)) guests.push(shown = { slug: free(slugOf(name)), name });
+  if (!$('names').value.trim()) return;
+  $('names').value = ''; change(); list();
+};
+$('copyAll').onclick = e => copied(e.target, guests.filter(g => saved.has(g.slug)).map(g => `${g.name}\t${link(g)}`).join('\n'));
+
+$('save').onclick = async () => {
+  $('save').disabled = true; say('Đang lưu');
+  const answer = await post('/admin/data', { invite, guests, portrait: photo }).catch(() => null);
+  if (answer?.ok) { photo = null; $('file').value = ''; dirty = false; await start(); return say('Đã lưu'); }
+  $('save').disabled = false;
+  say(!answer ? 'Không gọi được máy chủ. Chạy lại python admin.py rồi bấm Lưu.' : answer.status === 401 ? 'Hết phiên đăng nhập. Mở tab mới, đăng nhập lại rồi bấm Lưu.' : await answer.text(), true);
+};
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+start();
+</script>
+</body>
+</html>

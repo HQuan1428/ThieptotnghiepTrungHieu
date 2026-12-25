@@ -74,7 +74,7 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
 /* ---------- Tờ giấy ---------- */
 .paper {
   position: relative; z-index: 0; display: grid; gap: 22px 16px; padding: 40px var(--pad) 40px;
-  grid-template: "title title" "name name" "message message" "photo study" "when seal" "place place" "contact contact" / 138px 1fr;
+  grid-template: "title title" "call call" "photo study" "message message" "when seal" "count count" "place place" "contact contact" / 138px 1fr;
 }
 .paper, .leaf {
   background:
@@ -87,15 +87,19 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
   box-shadow: 0 2px 5px rgba(5, 11, 32, .3), 0 26px 60px rgba(5, 11, 32, .6);
 }
 .title { grid-area: title; text-align: center; font-size: 25px; font-weight: 700; line-height: 1.2; color: var(--red); }
-.name { grid-area: name; position: relative; margin: -6px -10px 0; }
+.call { grid-area: call; display: grid; justify-items: center; margin-top: -8px; text-align: center; }
+.hello, .lead { font-size: 18px; line-height: 1.35; color: var(--ink-soft); }
+.guest { position: relative; min-width: 78%; margin-bottom: 9px; padding: 0 10px 2px; border-bottom: 2px dotted rgba(20, 36, 77, .38); }      /* dòng chấm để điền tên, như thiệp in sẵn */
+.guest p { --fit: 1; font: 400 calc(42px * var(--fit))/1.2 var(--script); color: #1f3f9c; text-wrap: balance; }
+.name { position: relative; justify-self: stretch; margin: 0 -10px; }
 h1 {
   font: 400 min(13.8vw, 102px)/1.22 var(--script); text-align: center; text-wrap: balance;
 }
 .ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ink text { fill: var(--ink); animation: dry .5s ease-out backwards; }
+.ink text { fill: currentColor; animation: dry .5s ease-out backwards; }
 @keyframes rise { 0% { transform: translateY(7px); opacity: 0; } 35%, 60% { opacity: 1; } 100% { transform: translateY(-3px); opacity: 0; } }
 @keyframes dry { from { fill: #2f5cc4; } }
-.message { grid-area: message; text-align: center; font-size: 19px; text-wrap: balance; }
+.message { grid-area: message; text-align: center; font-size: 18px; font-style: italic; line-height: 1.4; text-wrap: balance; white-space: pre-line; }
 
 .photo {
   grid-area: photo; position: relative; align-self: start; padding: 7px 7px 20px; background: linear-gradient(158deg, #fff 30%, #efeeec 75%, #dcdbdd); rotate: -3deg;
@@ -117,23 +121,28 @@ h1 {
 }
 .tape:nth-of-type(1) { left: -20px; rotate: -38deg; }
 .tape:nth-of-type(2) { right: -20px; rotate: 36deg; }
-.paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "place place" "contact contact"; grid-template-columns: 1fr auto; }
+.paper.no-photo { grid-template-areas: "title title" "call call" "study study" "message message" "when seal" "count count" "place place" "contact contact"; grid-template-columns: 1fr auto; }
 
 .study { grid-area: study; align-self: center; display: grid; gap: 8px; }
 .degree { max-width: 5.4em; font-size: 24px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
-.year { font-size: 17px; font-weight: 700; color: var(--red); }
+.graduated { font-size: 17px; font-weight: 700; color: var(--red); }
 .school { font-size: 17px; line-height: 1.35; text-wrap: balance; color: var(--ink-soft); }
 
 .when { grid-area: when; align-self: center; white-space: nowrap; }
 .time { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
-.date { font-size: 22px; font-weight: 500; line-height: 1.3; }
+.date { font-size: 20px; font-weight: 500; line-height: 1.35; }
+.count { grid-area: count; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: -8px; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+.count[hidden] { display: none; }
+.count span + span { border-left: 1px solid rgba(20, 36, 77, .24); }
+.count b { display: block; font-size: 32px; line-height: 1.05; color: var(--red); }
+.count small { display: block; font-size: 15px; line-height: 1.2; color: var(--ink-soft); }
 .seal { grid-area: seal; position: relative; justify-self: end; align-self: center; width: 112px; height: 112px; margin: -8px -6px -8px 0; rotate: 9deg; }
 .seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .seal canvas { display: none; position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; }
 .waxed svg { display: none; }
 .waxed canvas { display: block; }
 
-.place { grid-area: place; margin-top: -12px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }      /* sát ngày giờ, đọc liền một mạch */
+.place { grid-area: place; margin-top: -4px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 .place b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .place small { font-size: 17px; color: var(--ink-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .place:hover small { color: var(--ink); }
@@ -221,38 +230,49 @@ h1 {
   main { padding-top: 40px; }
   .paper {
     gap: 20px 40px; padding-block: 48px 52px;
-    grid-template: "title title title" "name name name" "photo message message" "photo study study" "photo when seal" "photo place place" "photo contact contact" / 236px 1fr auto;
+    grid-template: "title title title" "call call call" "photo study study" "photo when seal" "photo count count" "photo place place" "message message message" "contact contact contact" / 236px 1fr auto;
   }
-  .paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "place place" "contact contact"; grid-template-columns: 1fr auto; }
+  .paper.no-photo { grid-template-areas: "title title" "call call" "study study" "when seal" "count count" "place place" "message message" "contact contact"; grid-template-columns: 1fr auto; }
   .title { font-size: 32px; }
-  .name { margin: -10px -20px 0; }
-  .message { text-align: left; font-size: 21px; }
+  .hello, .lead { font-size: 21px; }
+  .guest { min-width: 60%; }
+  .guest p { font-size: calc(58px * var(--fit)); }
+  .name { margin: 0 -20px; }
+  .message { font-size: 21px; }
   .photo { padding: 10px 10px 30px; margin-top: 8px; }
   .degree { max-width: none; font-size: 25px; }
-  .year { font-size: 19px; }
+  .graduated { font-size: 19px; }
   .study { gap: 4px; }
   .seal { width: 126px; height: 126px; margin: -14px -10px -14px 0; }
 }
+@media (max-width: 1099.98px) and (min-height: 580px) { .leaf { position: sticky; top: 28px; max-height: calc(100svh - 68px); } }      /* thiệp dài mấy thì trang bản đồ vẫn vừa một màn hình */
 @media (max-height: 500px) { :root { --r0: 34px; } }
 @media (min-width: 1100px) {
   /* Mỗi tờ một nửa màn hình. Mọi cỡ tính theo --u: 1px ở màn hình 1280x800, lớn nhỏ theo màn hình */
   :root { --u: clamp(.76px, min(100vw / 1280, 100svh / 800), 1.8px); --pad: calc(40 * var(--u)); }
   main { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: calc(30 * var(--u)); min-height: 100vh; min-height: 100svh; padding: max(32px, 32 * var(--u)) calc(34 * var(--u)); }
   .paper {
-    gap: calc(16 * var(--u)) calc(32 * var(--u)); padding-block: calc(46 * var(--u));
-    grid-template: "title title title" "name name name" "photo message message" "photo study study" "photo when seal" "photo contact contact" / calc(216 * var(--u)) 1fr auto;
+    gap: calc(13 * var(--u)) calc(30 * var(--u)); padding-block: calc(38 * var(--u)) calc(30 * var(--u));
+    grid-template: "title title title" "call call call" "photo study study" "photo when seal" "photo count count" "message message message" "contact contact contact" / calc(186 * var(--u)) 1fr auto;
   }
-  .paper.no-photo { grid-template-areas: "title title" "name name" "message message" "study study" "when seal" "contact contact"; }
-  .title { font-size: calc(32 * var(--u)); }
+  .paper.no-photo { grid-template-areas: "title title" "call call" "study study" "when seal" "count count" "message message" "contact contact"; }
+  .title { font-size: calc(28 * var(--u)); }
+  .call { margin-top: calc(-6 * var(--u)); }
+  .hello, .lead { font-size: calc(18 * var(--u)); }
+  .guest { margin-bottom: calc(6 * var(--u)); }
+  .guest p { font-size: calc(50 * var(--u) * var(--fit)); line-height: 1.12; }
   .name { margin: 0 calc(-20 * var(--u)); }
-  h1 { font-size: calc(92 * var(--u)); }
-  .message { font-size: calc(21 * var(--u)); }
+  h1 { font-size: calc(84 * var(--u)); line-height: 1.12; }
+  .message { font-size: calc(18 * var(--u)); }
   .degree { font-size: calc(22 * var(--u)); }
-  .year { font-size: calc(19 * var(--u)); }
-  .school { font-size: calc(17 * var(--u)); }
-  .time { font-size: calc(46 * var(--u)); }
-  .date { font-size: calc(23 * var(--u)); }
-  .seal { width: calc(124 * var(--u)); height: calc(124 * var(--u)); }
+  .graduated { font-size: calc(18 * var(--u)); }
+  .school { font-size: calc(16 * var(--u)); }
+  .time { font-size: calc(42 * var(--u)); }
+  .date { font-size: calc(20 * var(--u)); }
+  .count { margin-top: 0; }
+  .count b { font-size: calc(30 * var(--u)); }
+  .count small { font-size: calc(15 * var(--u)); }
+  .seal { width: calc(112 * var(--u)); height: calc(112 * var(--u)); }
   .contact { gap: calc(12 * var(--u)); }
   .contact p { font-size: calc(17 * var(--u)); }
   .contact a { width: max(40px, 44 * var(--u)); height: max(40px, 44 * var(--u)); }
@@ -286,15 +306,20 @@ h1 {
   <div class="world" id="world">
     <article class="paper" id="paper" tabindex="-1" aria-labelledby="name">
       <canvas class="sheet" id="sheet" aria-hidden="true"></canvas>
-      <p class="title step">Thiệp mời tốt nghiệp</p>
-      <div class="name" id="nameBox"><h1 class="step" id="name"></h1></div>
-      <p class="message step" id="message"></p>
+      <p class="title step" id="title"></p>
+      <div class="call">
+        <p class="hello step" id="hello"></p>
+        <div class="guest"><p class="step" id="guest"></p></div>
+        <p class="lead step" id="lead"></p>
+        <div class="name"><h1 class="step" id="name"></h1></div>
+      </div>
       <figure class="photo step" id="photo"><img id="portrait" alt=""><i class="tape step"></i><i class="tape step"></i></figure>
       <div class="study">
         <p class="degree step" id="degree"></p>
-        <p class="year step" id="year"></p>
+        <p class="graduated step" id="graduated"></p>
         <p class="school step" id="school"></p>
       </div>
+      <p class="message step" id="message"></p>
       <div class="when">
         <p class="time step" id="time"></p>
         <p class="date step" id="date"></p>
@@ -328,7 +353,8 @@ h1 {
         </svg>
         <canvas id="waxed" aria-hidden="true"></canvas>
       </div>
-      <button class="place step" id="place" type="button"><b id="address"></b><small>Xem bản đồ đường đi</small></button>
+      <div class="count step" id="count" role="timer" hidden><span><b></b><small>ngày</small></span><span><b></b><small>giờ</small></span><span><b></b><small>phút</small></span><span><b></b><small>giây</small></span></div>
+      <button class="place step" id="place" type="button"><b id="address"></b><small id="route"></small></button>
       <div class="contact step" id="contact">
         <p id="host"></p>
         <a id="call" aria-label="Gọi điện"><svg viewBox="-12 -12 48 48" aria-hidden="true"><path d="M6.600 3H4.500A1.500 1.500 0 0 0 3 4.600C3.600 13.400 10.600 20.400 19.400 21A1.500 1.500 0 0 0 21 19.500V16.400L16.200 14.700L14.200 17A14 14 0 0 1 7 9.800L9.300 7.800L7.600 3Z"/></svg></a>
@@ -351,7 +377,7 @@ h1 {
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
       </div>
       <div class="foot">
-        <p>Chạm lên bản đồ để xem đường đi</p>
+        <p id="mapHint"></p>
         <button class="icon back" id="back" type="button" title="Về thiệp mời" aria-label="Về thiệp mời"><svg viewBox="-11 -11 46 46" aria-hidden="true"><path d="M8.500 4L3.500 9L8.500 14M3.500 9H14.500A5.500 5.500 0 0 1 14.500 20H9.500"/></svg></button>
       </div>
     </div>
@@ -372,25 +398,42 @@ const clamp = t => min(1, max(0, t));
 const smooth = t => (t = clamp(t), t * t * t * (t * (6 * t - 15) + 10));
 
 /* ---------- Nội dung ---------- */
-for (const id of ['message', 'degree', 'school', 'time', 'date']) $(id).textContent = INVITE[id];
-h1.textContent = INVITE.name.normalize('NFC');
-$('year').textContent = 'Tốt nghiệp ' + INVITE.year;
-$('sealYear').textContent = INVITE.year;
-$('address').textContent = $('street').textContent = INVITE.place;
-$('where').textContent = INVITE.school;
-$('maps').href = INVITE.mapUrl;
-$('host').textContent = 'Liên hệ ' + INVITE.name.split(' ').pop();
-const phone = INVITE.phone.replace(/\D/g, '').replace(/^84/, '0');
-if (phone) Object.entries({ call: 'tel:', sms: 'sms:', zalo: 'https://zalo.me/' }).forEach(([id, to]) => { $(id).href = to + phone; });
-$('portrait').alt = 'Ảnh ' + INVITE.name;
 $('portrait').onerror = () => { $('photo').remove(); paper.classList.add('no-photo'); };
-$('portrait').src = INVITE.portrait;
+let meet, clock;
+function fill(d) {                      // trang admin cũng gọi hàm này để xem trước
+  for (const id of ['title', 'hello', 'guest', 'lead', 'name', 'message', 'degree', 'graduated', 'school', 'route', 'mapHint', 'host']) $(id).textContent = d[id].normalize('NFC');
+  $('guest').style.setProperty('--fit', max(.6, min(1, 18 / d.guest.length)));      // tên khách dài thì chữ nhỏ lại
+  $('sealYear').textContent = d.year;
+  $('address').textContent = $('street').textContent = d.place;
+  $('where').textContent = d.school;
+  $('maps').href = d.mapUrl;
+  const phone = d.phone.replace(/\D/g, '').replace(/^84/, '0');
+  for (const [id, to] of [['call', 'tel:'], ['sms', 'sms:'], ['zalo', 'https://zalo.me/']]) phone ? $(id).href = to + phone : $(id).removeAttribute('href');
+  const img = $('portrait');
+  if (img) { img.alt = 'Ảnh ' + d.name; if (img.getAttribute('src') !== d.portrait) img.src = d.portrait; }
+  const [day, hour] = d.at.split('T');
+  $('time').textContent = hour || '00:00';
+  $('date').textContent = day ? ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(day).getUTCDay()] + ', ' + day.split('-').reverse().join('/') : '00/00/0000';
+  meet = Date.parse(d.at + ':00+07:00');                      // giờ Việt Nam, dù khách mở thiệp ở đâu
+  clearTimeout(clock);
+  count();
+}
+function count() {                      // chưa chọn ngày hẹn hoặc đã tới giờ thì ẩn
+  const left = Math.floor((meet - Date.now()) / 1000), box = $('count');
+  box.hidden = !(left > 0);
+  if (box.hidden) return;
+  const cells = box.querySelectorAll('b');
+  [left / 86400, left / 3600 % 24, left / 60 % 60, left % 60].forEach((n, i) => { cells[i].textContent = String(Math.floor(n)).padStart(2, '0'); });
+  if (page.className === 'done' && air.on && traced) reprint();
+  clock = setTimeout(count, (meet - Date.now()) % 1000 + 1);
+}
+fill(INVITE);
 
 const fontsReady = new Promise(ok => {
   const link = $('fonts');
   if (!link) return ok();
   const load = () => setTimeout(() => Promise.all(['400 40px Carattere', '400 18px "Alegreya Sans"', '500 18px "Alegreya Sans"', '700 18px "Alegreya Sans"']
-    .map(f => document.fonts.load(f, INVITE.name))).then(ok, ok));
+    .map(f => document.fonts.load(f, INVITE.name + INVITE.guest))).then(ok, ok));
   link.addEventListener('error', ok);
   link.sheet && link.media === 'all' ? load() : link.addEventListener('load', load);
 });
@@ -961,9 +1004,42 @@ function bake() {
   stale = true; wake();
 }
 
+function letters(g, list, box) {
+  const range = document.createRange();
+  for (const el of list) {
+    const style = getComputedStyle(el), text = el.firstChild;
+    if (!text || !el.offsetWidth) continue;
+    g.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily.replace('"Alegreya Sans"', 'Lining, "Alegreya Sans"')}`;
+    g.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+    g.fillStyle = style.color;
+    const rise = g.measureText('H').fontBoundingBoxAscent;
+    for (const word of text.data.matchAll(/\S+/g)) {
+      range.setStart(text, word.index); range.setEnd(text, word.index + word[0].length);
+      const r = range.getBoundingClientRect(), x = r.left - box.left, y = r.top - box.top + rise;
+      g.fillText(word[0], x, y);
+      if (el.id === 'route') g.fillRect(x, y + 3, r.width + (word.index + word[0].length < text.data.length ? g.measureText(' ').width : 0), 1);
+    }
+  }
+}
+function digits(g, box) {
+  letters(g, $('count').querySelectorAll('b, small'), box);
+  g.fillStyle = 'rgba(20,36,77,.24)';
+  for (const cell of $('count').querySelectorAll('span + span')) { const r = cell.getBoundingClientRect(); g.fillRect(r.left - box.left, r.top - box.top, 1, r.height); }
+}
+// Đồng hồ nhảy số lúc giấy đang bay: chỉ in lại đúng ô đếm ngược, không chụp lại cả tờ
+function reprint() {
+  const d = min(devicePixelRatio || 1, 2), box = paper.getBoundingClientRect(), r = $('count').getBoundingClientRect(), g = document.createElement('canvas').getContext('2d');
+  const x = Math.floor((r.left - box.left) * d), y = Math.floor((r.top - box.top) * d);
+  g.canvas.width = Math.ceil(r.width * d) + 1; g.canvas.height = Math.ceil(r.height * d) + 1;
+  g.scale(d, d);
+  digits(g, { left: box.left + x / d, top: box.top + y / d });
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, inkMap);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.activeTexture(gl.TEXTURE0);
+}
 // Chụp chữ và ảnh trên tờ thiệp vào một tấm trong suốt để in lên tờ giấy 3D lúc gió thổi
 function trace() {
-  const d = min(devicePixelRatio || 1, 2), box = paper.getBoundingClientRect(), c = document.createElement('canvas'), g = c.getContext('2d'), range = document.createRange();
+  const d = min(devicePixelRatio || 1, 2), box = paper.getBoundingClientRect(), c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = Math.round(box.width * d); c.height = Math.round(box.height * d);
   g.scale(d, d);
   const angle = el => (parseFloat(getComputedStyle(el).rotate) || 0) * PI / 180;
@@ -993,20 +1069,10 @@ function trace() {
     }
     g.restore();
   }
-  for (const el of paper.querySelectorAll('.title, h1, .message, .degree, .year, .school, .time, .date, .place b, .place small, .contact p')) {
-    const style = getComputedStyle(el), text = el.firstChild;
-    if (!text || !el.offsetWidth) continue;
-    g.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily.replace('"Alegreya Sans"', 'Lining, "Alegreya Sans"')}`;
-    g.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
-    g.fillStyle = style.color;
-    const rise = g.measureText('H').fontBoundingBoxAscent;
-    for (const word of text.data.matchAll(/\S+/g)) {
-      range.setStart(text, word.index); range.setEnd(text, word.index + word[0].length);
-      const r = range.getBoundingClientRect(), x = r.left - box.left, y = r.top - box.top + rise;
-      g.fillText(word[0], x, y);
-      if (el.matches('small')) g.fillRect(x, y + 3, r.width + (word.index + word[0].length < text.data.length ? g.measureText(' ').width : 0), 1);
-    }
-  }
+  letters(g, paper.querySelectorAll('.title, .hello, .guest p, .lead, h1, .message, .degree, .graduated, .school, .time, .date, .place b, .place small, .contact p'), box);
+  const dots = paper.querySelector('.guest').getBoundingClientRect(), y = dots.bottom - box.top - 1;
+  g.save(); Object.assign(g, { strokeStyle: 'rgba(20,36,77,.38)', lineWidth: 2, lineCap: 'round' }); g.setLineDash([0, 4]); g.beginPath(); g.moveTo(dots.left - box.left + 1, y); g.lineTo(dots.right - box.left, y); g.stroke(); g.restore();
+  digits(g, box);
   if (wax.width && seal.classList.contains('waxed')) { const w = seal.offsetWidth; g.save(); g.translate(seal.offsetLeft + w / 2, seal.offsetTop + w / 2); g.rotate(angle(seal)); g.drawImage(wax, -.7 * w, -.7 * w, 1.4 * w, 1.4 * w); g.restore(); }
   for (const a of paper.querySelectorAll('.contact a')) {
     const r = a.getBoundingClientRect(), label = a.querySelector('text');
@@ -1095,19 +1161,20 @@ function letGo(vx, vy) {
 
 /* ---------- Nét mực ---------- */
 // Mỗi chữ có một nét bút chạy ngoằn ngoèo làm mặt nạ. Viết xong cả tiếng mới đánh dấu, như viết tay.
-function prepareInk() {
+function prepareInk(el) {
   const keep = world.style.transform;
   world.style.transform = 'none';
-  const style = getComputedStyle(h1), size = parseFloat(style.fontSize), box = $('nameBox').getBoundingClientRect();
+  const style = getComputedStyle(el), size = parseFloat(style.fontSize), box = el.parentNode.getBoundingClientRect();
   const pen = document.createElement('canvas').getContext('2d');
   pen.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
   const top = pen.measureText('H').fontBoundingBoxAscent;
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'ink'); svg.setAttribute('aria-hidden', 'true');
+  svg.style.color = style.color;
   const add = (tag, attrs, parent) => {
-    const el = parent.appendChild(document.createElementNS(NS, tag));
-    for (const a in attrs) el.setAttribute(a, attrs[a]);
-    return el;
+    const node = parent.appendChild(document.createElementNS(NS, tag));
+    for (const a in attrs) node.setAttribute(a, attrs[a]);
+    return node;
   };
   const strokes = [], range = document.createRange();
   function stroke(char, x, y, nib, pace) {
@@ -1115,14 +1182,14 @@ function prepareInk() {
     const l = x - m.actualBoundingBoxLeft, r = x + m.actualBoundingBoxRight, t = y - m.actualBoundingBoxAscent, b = y + m.actualBoundingBoxDescent;
     let d = '', length = 0, up = true;
     for (let px = l - lean; px < r + w; px += w * .8, up = !up) { d += `${d ? 'L' : 'M'}${px + (up ? 0 : lean)} ${up ? b : t}`; length += h; }
-    const id = 'ink' + strokes.length;
+    const id = el.id + strokes.length;
     const mask = add('mask', { id, maskUnits: 'userSpaceOnUse', x: l - w, y: t - w, width: r - l + 2 * w, height: h + 2 * w }, svg);
     const path = add('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': w * 1.35, 'stroke-linejoin': 'round', pathLength: 1, 'stroke-dasharray': '1 2', 'stroke-dashoffset': 1 }, mask);
     const text = add('text', { x, y, mask: `url(#${id})` }, svg);
     text.textContent = char; text.style.font = pen.font; text.style.display = 'none';
     strokes.push({ text, path, cost: length ** .6 * pace });
   }
-  const name = h1.firstChild;
+  const name = el.firstChild;
   for (const word of name.data.matchAll(/\S+/g)) {
     let at = word.index; const marks = [];
     for (const char of word[0]) {
@@ -1136,7 +1203,7 @@ function prepareInk() {
   }
   world.style.transform = keep;
   const total = strokes.reduce((s, a) => a.end = s + a.cost, 0);
-  $('nameBox').append(svg);
+  el.parentNode.append(svg);
   return async () => {
     let i = 0;
     await tween(clamp(strokes.length / 30) * 700 + 500, t => {
@@ -1149,7 +1216,7 @@ function prepareInk() {
         s.text.removeAttribute('mask');
       }
     });
-    tween(500, () => {}).then(() => { h1.classList.add('in'); svg.remove(); });      // đợi mực khô hẳn mới thay bằng chữ thật
+    tween(500, () => {}).then(() => { el.classList.add('in'); svg.remove(); });      // đợi mực khô hẳn mới thay bằng chữ thật
   };
 }
 
@@ -1229,7 +1296,7 @@ async function open(vx, vy) {
   await Promise.race([fontsReady, new Promise(ok => setTimeout(ok, 2500))]);
   if (id !== run) return;
   page.classList.add('open');
-  const write = prepareInk();
+  const address = prepareInk($('guest')), sign = prepareInk(h1);
   const H = paper.offsetHeight, L = edge(), from = cam, end = far();
   // Quay chếch từ trên xuống trong lúc giấy lăn về phía người xem, gần xong mới vòng về nhìn thẳng
   const mid = { ...end, r: -5, yaw: innerWidth > innerHeight ? .58 : .4, pitch: .5, s: end.s * .8, y: end.y + innerHeight * (innerWidth > innerHeight ? .12 : .07) };
@@ -1246,10 +1313,13 @@ async function open(vx, vy) {
   page.classList.add('flat');
   const settled = tween(500, t => look(blend(end, FLAT, smooth(t)))).then(() => { world.style.transform = ''; page.classList.remove('lock'); });
   paper.inert = false;
-  wipe(document.querySelector('.title'), 0);
-  const named = write();                // tên, các dòng chữ và ảnh gối lên nhau để người xem không phải đợi
+  wipe($('title'), 0); wipe($('hello'), 120);
+  const greeted = address();            // tên khách, tên chủ thiệp, các dòng chữ và ảnh gối lên nhau để người xem không phải đợi
+  await tween(500, () => {});
+  wipe($('lead'), 0);
+  const named = sign();
   await tween(350, () => {});
-  const written = Promise.all(['message', 'degree', 'year', 'school', 'time', 'date', 'place', 'contact'].map((line, i) => wipe($(line), i * 70)));
+  const written = Promise.all(['degree', 'graduated', 'school', 'message', 'time', 'date', 'count', 'place', 'contact'].map((line, i) => wipe($(line), i * 70)));
   const opened = roomy.matches && settled.then(() => {      // tờ bản đồ lăn từ trên xuống ở nửa bên phải
     leaf.classList.add('in');
     return tween(1300, t => reel(leaf, mix(-120, leaf.offsetHeight, t * t * (3 - 2 * t))));
@@ -1266,7 +1336,7 @@ async function open(vx, vy) {
     for (const tape of photo.querySelectorAll('.tape')) await play(tape, [{ transform: 'translateY(-16px) scale(1.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 110, easing: 'ease-in' });
   }
 
-  await Promise.all([named, written, opened]);
+  await Promise.all([greeted, named, written, opened]);
 
   // Màn hình thấp: kéo tới chỗ đóng dấu, trừ khi người xem đã tự cuộn
   const seal = $('seal');
@@ -1378,6 +1448,7 @@ function drape() {
   leaf.style.visibility = narrow && turned ? 'visible' : '';
   if (done) world.style.clipPath = narrow && turned ? `inset(-90px -90px ${H - y}px)` : '';
   grip.style.transform = `translateY(${y}px)`;
+  page.style.overflowY = narrow && done && turned === 1 && leaf.offsetTop + leaf.offsetHeight <= innerHeight ? 'hidden' : '';      // trang bản đồ vừa màn hình thì khỏi trôi
   grip.classList.toggle('hint', !turned);
 }
 function breathe(now) {
