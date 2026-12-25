@@ -134,15 +134,14 @@ h1 {
 .waxed canvas { display: block; }
 
 .place { grid-area: place; margin-top: -12px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }      /* sát ngày giờ, đọc liền một mạch */
-.maps { color: inherit; text-decoration: none; }
-.place b, .maps b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
-.place small, .maps small { font-size: 17px; color: var(--ink-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.place:hover small, .maps:hover small { color: var(--ink); }
+.place b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.place small { font-size: 17px; color: var(--ink-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.place:hover small { color: var(--ink); }
 .contact { grid-area: contact; display: flex; align-items: center; gap: 12px; }
 .contact p { margin-right: auto; font-size: 17px; color: var(--ink-soft); }
-.contact a { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; }
+.contact a, .icon { flex: none; display: block; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; }
 .contact a:not([href]) { background: #858ea6; }                               /* chưa có số điện thoại trong invite.js */
-.contact svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.contact svg, .icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .contact text { fill: currentColor; stroke: none; font: 700 9.5px var(--text); text-anchor: middle; }
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
 .paper:focus, .leaf:focus { outline: 0; }
@@ -150,25 +149,29 @@ h1 {
 /* ---------- Tờ bản đồ. Màn hình rộng: chiếm nửa phải. Màn hình hẹp: nằm ngay dưới tờ thiệp; cuộn thiệp lên thì thấy ---------- */
 .leaf { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 40px var(--pad); }
 .leaf:has(.campus[hidden]) { justify-content: center; }
-.campus { flex: 1; display: grid; grid-template-rows: 1fr; gap: 10px; }
+.head, .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.head b { display: block; font-size: 20px; line-height: 1.25; text-wrap: balance; }
+.head small, .foot p { font-size: 16px; line-height: 1.3; color: var(--ink-soft); }
+.head .icon { background: var(--red); }
+.icon:hover { filter: brightness(1.25); }
+.campus { flex: 1; display: flex; flex-direction: column; gap: 14px; }
 .campus[hidden] { display: none; }
-.land { position: relative; min-height: 300px; margin-inline: -10px; border: 1px solid rgba(20, 36, 77, .3); overflow: hidden; }
-.land canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }      /* một ngón cuộn trang, hai ngón chỉnh bản đồ */
+.land { position: relative; flex: 1; min-height: 300px; margin-inline: -8px; border-radius: 14px; overflow: hidden; background: #e4e8e6; }
+.land::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(20, 36, 77, .22), inset 0 2px 7px rgba(20, 36, 77, .28); }      /* như ô khoét chìm trong tờ giấy */
+.land canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: grab; }
 .land canvas:active { cursor: grabbing; }
-.zoom { position: absolute; right: 8px; bottom: 30px; display: grid; }
-.leaf .zoom button { width: 40px; min-height: 40px; padding: 0; border-color: rgba(20, 36, 77, .4); font-size: 24px; line-height: 1; }
-.zoom button + button { margin-top: -1px; }
-.land a { position: absolute; right: 0; bottom: 0; padding: 1px 6px; font-size: 12px; color: var(--ink-soft); background: rgba(255, 255, 255, .8); }
-.say { min-height: 3.8em; }                                           /* đủ hai dòng chỉ dẫn, bản đồ khỏi nhảy khi chữ xuống dòng */
-.lead { font-weight: 500; line-height: 1.3; }
-.leaf button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--ink); border-radius: 3px; background: #fffefb; cursor: pointer; }
-.leaf .guide { border-color: var(--red); background: var(--red); color: #fff; font-weight: 700; }
-.left { font-size: 16px; line-height: 1.3; color: var(--ink-soft); }
+.zoom { position: absolute; z-index: 1; right: 10px; bottom: 10px; display: grid; border-radius: 12px; background: #fff; box-shadow: 0 2px 9px rgba(20, 36, 77, .34); overflow: hidden; }
+.zoom button { width: 42px; height: 42px; padding: 0; border: 0; background: none; font-size: 25px; line-height: 1; cursor: pointer; }
+.zoom button:hover { background: #eef2fa; }
+.zoom button:focus-visible { outline-offset: -4px; border-radius: 12px; }
+.zoom button + button { border-top: 1px solid rgba(20, 36, 77, .14); }
+.land a { position: absolute; z-index: 1; left: 9px; bottom: 5px; font-size: 11px; color: var(--ink-soft); text-decoration: none; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
 
 @media (max-width: 1099.98px) {
   main { padding-bottom: 56px; }                                                         /* vừa đủ chỗ cho mũi tên; dài hơn thì vuốt lên chỉ làm trôi trang */
-  .leaf { padding: 50px 24px 40px; visibility: hidden; }                                 /* chừa chỗ cho cuộn giấy đậu trên đỉnh */
-  .grip { grid-area: 1 / 1; z-index: 2; align-self: start; width: 100%; height: 52px; margin-top: -26px; cursor: ns-resize; touch-action: none; }      /* chỗ nắm cuộn giấy; hai nút trong trang làm cùng việc này */
+  .head small { display: none; }                                                         /* địa chỉ đã có ở trang thiệp */
+  .leaf { padding: 50px 24px 34px; visibility: hidden; }                                 /* chừa chỗ cho cuộn giấy đậu trên đỉnh */
+  .grip { grid-area: 1 / 1; z-index: 2; align-self: start; width: 100%; height: 52px; margin-top: -26px; cursor: ns-resize; touch-action: none; }      /* chỗ nắm cuộn giấy; link và icon trong trang làm cùng việc này */
   .grip svg { position: absolute; left: 50%; top: 48px; width: 24px; margin-left: -12px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(5, 11, 32, .7)); opacity: 0; transition: opacity .25s; }
   .done .grip.hint svg { opacity: 1; }
   .done .grip.hint path { animation: rise 1.5s ease-in-out infinite; }
@@ -254,12 +257,11 @@ h1 {
   .contact p { font-size: calc(17 * var(--u)); }
   .contact a { width: max(40px, 44 * var(--u)); height: max(40px, 44 * var(--u)); }
   .leaf { grid-area: 1 / 2; gap: calc(12 * var(--u)); padding-block: calc(36 * var(--u)); font-size: calc(18 * var(--u)); }
-  .maps b { font-size: calc(21 * var(--u)); }
-  .maps small, .left { font-size: calc(16 * var(--u)); }
-  .campus { grid-template: "land land" 1fr "say guide" auto / 1fr auto; gap: 0 calc(10 * var(--u)); }
-  .land { grid-area: land; margin: 0 calc(-14 * var(--u)) calc(12 * var(--u)); }
-  .say { grid-area: say; display: grid; align-content: center; }
-  .guide { grid-area: guide; align-self: center; }
+  .head b { font-size: calc(21 * var(--u)); }
+  .head small, .foot p { font-size: calc(16 * var(--u)); }
+  .campus { gap: calc(12 * var(--u)); }
+  .land { margin-inline: calc(-14 * var(--u)); }
+  .icon { width: max(40px, 44 * var(--u)); height: max(40px, 44 * var(--u)); }
   .place, .back, .grip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { body::before { transition: none; } .done .grip.hint path { animation: none; } }
@@ -337,17 +339,21 @@ h1 {
   </div>
   <section class="leaf step" id="leaf" tabindex="-1" aria-label="Bản đồ đường đi">
     <canvas class="sheet" id="leafSheet" aria-hidden="true"></canvas>
-    <a class="maps" id="maps" target="_blank" rel="noopener"><b id="where"></b><small>Mở Google Maps để đến trường</small></a>
-    <!-- assets/campus.js vẽ xong mới hiện; file đó lỗi thì trang chỉ còn địa chỉ và link Google Maps -->
+    <div class="head">
+      <p><b id="where"></b><small id="street"></small></p>
+      <a class="icon" id="maps" target="_blank" rel="noopener" title="Google Maps" aria-label="Mở Google Maps để đến trường"><svg viewBox="-10 -10 44 44" aria-hidden="true"><path d="M8.500 5L2.500 7.500V21L8.500 18.500L15.500 21L21.500 18.500V13.500M8.500 5V18.500M8.500 5L11 5.900M15.500 16.500V21"/><path d="M17.500 13.500C17.500 13.500 12.700 9 12.700 5.300A4.800 4.800 0 0 1 22.300 5.300C22.300 9 17.500 13.500 17.500 13.500ZM17.500 5.300H17.510"/></svg></a>
+    </div>
+    <!-- assets/campus.js vẽ xong mới hiện; file đó lỗi thì trang chỉ còn tên trường và link Google Maps -->
     <div class="campus" id="campus" hidden>
       <div class="land">
         <canvas id="ground" role="img"></canvas>
         <div class="zoom"><button id="closer" type="button" aria-label="Phóng to bản đồ">+</button><button id="wider" type="button" aria-label="Thu nhỏ bản đồ">−</button></div>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
       </div>
-      <div class="say"><p class="lead" id="lead" aria-live="polite"></p><p class="left" id="left"></p></div>
-      <button class="guide" id="guide" type="button"></button>
-      <button class="back" id="back" type="button">Về thiệp</button>
+      <div class="foot">
+        <p>Chạm lên bản đồ để xem đường đi</p>
+        <button class="icon back" id="back" type="button" title="Về thiệp mời" aria-label="Về thiệp mời"><svg viewBox="-11 -11 46 46" aria-hidden="true"><path d="M8.500 4L3.500 9L8.500 14M3.500 9H14.500A5.500 5.500 0 0 1 14.500 20H9.500"/></svg></button>
+      </div>
     </div>
   </section>
   <div class="grip" id="grip" aria-hidden="true"><svg viewBox="0 0 24 26"><path d="M12 23V4M4 12l8-8 8 8"/></svg></div>
@@ -370,7 +376,8 @@ for (const id of ['message', 'degree', 'school', 'time', 'date']) $(id).textCont
 h1.textContent = INVITE.name.normalize('NFC');
 $('year').textContent = 'Tốt nghiệp ' + INVITE.year;
 $('sealYear').textContent = INVITE.year;
-$('address').textContent = $('where').textContent = INVITE.place;
+$('address').textContent = $('street').textContent = INVITE.place;
+$('where').textContent = INVITE.school;
 $('maps').href = INVITE.mapUrl;
 $('host').textContent = 'Liên hệ ' + INVITE.name.split(' ').pop();
 const phone = INVITE.phone.replace(/\D/g, '').replace(/^84/, '0');
@@ -1349,7 +1356,9 @@ function turn(t) {                      // 0: đang xem thiệp, 1: đang xem b�
   leaf.inert = narrow && t <= .5;
   if (t) air.goal = 0;
   drape();
+  if (mapOpen()) dispatchEvent(new Event('mapopen'));
 }
+const mapOpen = () => page.className === 'done' && (roomy.matches || turned === 1);      // khách đang nhìn thấy trọn trang bản đồ
 const DOCK = .5;                       // cuộn đậu trên đỉnh to bao nhiêu so với cuộn lúc chưa mở thiệp
 // Cuộn giấy là 3D, trang giấy vẫn là HTML. Riêng lúc có gió thì tờ thiệp cũng là 3D; tờ HTML chỉ trong suốt đi, nên bấm vào vẫn được
 function drape() {
