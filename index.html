@@ -131,10 +131,13 @@ h1 {
 .when { grid-area: when; align-self: center; white-space: nowrap; }
 .time { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
 .date { font-size: 20px; font-weight: 500; line-height: 1.35; }
-.count { grid-area: count; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: -8px; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+.count { --n: 32px; grid-area: count; display: grid; grid-template-columns: 1fr 1fr 1.4fr; margin-top: -8px; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
 .count[hidden] { display: none; }
-.count span + span { border-left: 1px solid rgba(20, 36, 77, .24); }
-.count b { display: block; font-size: 32px; line-height: 1.05; color: var(--red); }
+.count > span + span { border-left: 1px solid rgba(20, 36, 77, .24); }
+.count i { display: inline-block; font-style: normal; }
+.count b { display: block; font-size: var(--n); line-height: 1.05; color: var(--red); }
+.count i + i { margin-left: 9px; }
+.count i + i b { position: relative; top: .23em; font-size: calc(.56 * var(--n)); line-height: 1.875; }      /* giây nhỏ, chân số ngang với phút */
 .count small { display: block; font-size: 15px; line-height: 1.2; color: var(--ink-soft); }
 .seal { grid-area: seal; position: relative; justify-self: end; align-self: center; width: 112px; height: 112px; margin: -8px -6px -8px 0; rotate: 9deg; }
 .seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -269,8 +272,7 @@ h1 {
   .school { font-size: calc(16 * var(--u)); }
   .time { font-size: calc(42 * var(--u)); }
   .date { font-size: calc(20 * var(--u)); }
-  .count { margin-top: 0; }
-  .count b { font-size: calc(30 * var(--u)); }
+  .count { --n: calc(30 * var(--u)); margin-top: 0; }
   .count small { font-size: calc(15 * var(--u)); }
   .seal { width: calc(112 * var(--u)); height: calc(112 * var(--u)); }
   .contact { gap: calc(12 * var(--u)); }
@@ -353,7 +355,7 @@ h1 {
         </svg>
         <canvas id="waxed" aria-hidden="true"></canvas>
       </div>
-      <div class="count step" id="count" role="timer" hidden><span><b></b><small>ngày</small></span><span><b></b><small>giờ</small></span><span><b></b><small>phút</small></span><span><b></b><small>giây</small></span></div>
+      <div class="count step" id="count" role="timer" hidden><span><b></b><small>ngày</small></span><span><b></b><small>giờ</small></span><span><i><b></b><small>phút</small></i><i><b></b><small>giây</small></i></span></div>
       <button class="place step" id="place" type="button"><b id="address"></b><small id="route"></small></button>
       <div class="contact step" id="contact">
         <p id="host"></p>
@@ -1024,7 +1026,7 @@ function letters(g, list, box) {
 function digits(g, box) {
   letters(g, $('count').querySelectorAll('b, small'), box);
   g.fillStyle = 'rgba(20,36,77,.24)';
-  for (const cell of $('count').querySelectorAll('span + span')) { const r = cell.getBoundingClientRect(); g.fillRect(r.left - box.left, r.top - box.top, 1, r.height); }
+  for (const cell of $('count').querySelectorAll(':scope > span + span')) { const r = cell.getBoundingClientRect(); g.fillRect(r.left - box.left, r.top - box.top, 1, r.height); }
 }
 // Đồng hồ nhảy số lúc giấy đang bay: chỉ in lại đúng ô đếm ngược, không chụp lại cả tờ
 function reprint() {
