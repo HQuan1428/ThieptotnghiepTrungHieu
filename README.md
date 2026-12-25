@@ -1,4 +1,4 @@
-# thiep-tot-nghiep
+# ThieptotnghiepTrungHieu
 
 Thiệp mời tốt nghiệp của Ngô Trung Hiếu: kéo ruy băng, cuộn giấy mở ra. Trang khách xem là HTML tĩnh.
 

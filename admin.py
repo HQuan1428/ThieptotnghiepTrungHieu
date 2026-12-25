@@ -22,7 +22,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
-SITE = 'https://hquan1428.github.io/thiep-tot-nghiep/'  # nơi thiệp nằm khi đã đưa lên mạng
+SITE = 'https://hquan1428.github.io/ThieptotnghiepTrungHieu/'  # nơi thiệp nằm khi đã đưa lên mạng
 USER = 'admin'
 SLUG = re.compile(r'[a-z0-9]+(-[a-z0-9]+)*')
 RESERVED = {'admin', 'assets'}
