@@ -183,6 +183,7 @@ h1 {
 .view { display: none; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .intro:not(.flat) .view, .view.on { display: block; }
 .view.on { z-index: 3; }
+.confetti { position: fixed; left: 0; top: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
 
 /* ---------- Ruy băng ---------- */
 .tie { display: none; position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; }
@@ -1182,6 +1183,38 @@ async function beckon() {               // dập dềnh, trong lúc đó một b
   }
 }
 
+// Pháo giấy bung ra từ lòng cuộn lúc giấy bắt đầu lăn. Chỗ của từng mảnh tính thẳng từ thời gian, nên khung hình nào rớt cũng không lệch
+const SCRAPS = [['#c92f40', '#8a1522'], ['#ecbc4b', '#b5821c'], ['#fffdf6', '#cbc6b8'], ['#86a9f2', '#4a6cba']];      // mặt trước, mặt sau
+function confetti() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), w = innerWidth, h = innerHeight, d = min(devicePixelRatio || 1, 2, sqrt(4e6 / (w * h)));
+  const any = (a, b) => mix(a, b, Math.random()), half = world.offsetWidth / 2;
+  const bits = Array.from({ length: w < 700 ? 150 : 240 }, (_, i) => {
+    const along = any(-.95, .95), aim = along * .7 + any(-.4, .4), far = h * any(.12, .62);      // mảnh ở đầu cuộn nào thì bay lệch về phía ấy
+    return { ink: SCRAPS[i % 4], along, x: sin(aim) * far, y: -cos(aim) * far, w: any(5, 9) * k, h: any(8, 14) * k, fall: h * any(.17, .34), sway: any(6, 22), beat: any(2, 4), roll: any(5, 12), turn: any(-2.5, 2.5), at: any(0, 2 * PI) };
+  });
+  let from;
+  c.className = 'confetti'; c.width = w * d; c.height = h * d;
+  document.body.append(c);
+  tween(3900, t => {
+    const s = t * 3.9 - .4;
+    if (s < 0) return;
+    from ??= (() => {                   // mỗi mảnh nằm đâu dọc theo cuộn giấy, chiếu lên màn hình như cảnh 3D
+      const [X, Y, Z] = axes(cam), O = [world.offsetLeft + half + cam.x - w / 2, world.offsetTop + cam.y - h / 2, 0], C = add(add(O, Y, cam.s * roll.y), Z, cam.s * roll.R);
+      return bits.map(b => { const q = add(C, X, cam.s * half * b.along), eye = EYE / (EYE - q[2]); return [w / 2 + q[0] * eye, h / 2 + q[1] * eye, b.x - cam.x]; });      // - cam.x: màn hình rộng thì cuộn đang lao về nửa bên trái, giấy trôi theo đà
+    })();
+    const push = 1 - exp(-3.4 * s), sink = s * s / (s + .5);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    g.globalAlpha = clamp((1 - t) * 5);
+    bits.forEach((b, i) => {
+      const face = cos(b.roll * s + b.at), a = b.turn * s + b.at, cr = cos(a) * d, sr = sin(a) * d;
+      g.setTransform(cr, sr, -sr * face, cr * face, d * (from[i][0] + from[i][2] * push + b.sway * sin(b.beat * s + b.at) * push), d * (from[i][1] + b.y * push + b.fall * sink));
+      g.fillStyle = b.ink[+(face < 0)];
+      g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+    });
+  }).then(() => c.remove());
+}
+
 async function open(vx, vy) {
   const id = ++run;
   pull.hidden = true;
@@ -1193,6 +1226,7 @@ async function open(vx, vy) {
   const H = paper.offsetHeight, L = edge(), from = cam, end = far();
   // Quay chếch từ trên xuống trong lúc giấy lăn về phía người xem, gần xong mới vòng về nhìn thẳng
   const mid = { ...end, r: -5, yaw: innerWidth > innerHeight ? .58 : .4, pitch: .5, s: end.s * .8, y: end.y + innerHeight * (innerWidth > innerHeight ? .12 : .07) };
+  confetti();
   await tween(2000, t => {
     const ms = t * 4100,             // các mốc bên dưới tính theo nhịp gốc 4100, chạy nhanh gấp đôi
           u = clamp((ms - 760) / 2740) ** 1.12, rock = clamp((ms - 330) / 540), rest = clamp((ms - 3500) / 600);
@@ -1249,7 +1283,7 @@ async function open(vx, vy) {
 function finish() {                     // cảnh cuối, cũng là trang khi giảm chuyển động
   run++;
   document.getAnimations().forEach(a => a.cancel());
-  document.querySelector('.ink')?.remove();
+  document.querySelectorAll('.ink, .confetti').forEach(el => el.remove());
   document.querySelectorAll('.step').forEach(el => el.classList.remove('in', 'wipe'));
   world.removeAttribute('style'); leaf.removeAttribute('style');
   air.goal = air.wind = 0; bow.on = false;
