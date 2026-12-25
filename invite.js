@@ -22,7 +22,7 @@ const INVITE = {
   ],
   "host": "Liên hệ Hiếu",
   "phone": "",
-  "messenger": "",
+  "messenger": "https://www.facebook.com/hieu.jim.52",
   "zalo": "",
   "portrait": "assets/portrait.svg"
 };
