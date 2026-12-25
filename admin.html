@@ -52,11 +52,13 @@ button:disabled { opacity: .5; cursor: default; }
 /* Icon: rê chuột thì mắt chớp, hai tờ giấy tách ra, nắp thùng rác bật lên; chép xong thì hiện dấu tích */
 .icon { width: 42px; height: 42px; padding: 9px; border: 0; border-radius: 10px; background: none; }
 .icon:hover { background: #e9edf7; }
+a.icon { color: inherit; }
+a.icon:not([href]) { opacity: .5; }
 .icon svg { display: block; width: 24px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icon svg * { transform-box: view-box; transform-origin: 50% 50%; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), stroke-dashoffset .3s ease-out .1s; }
 .icon:active svg { transform: scale(.88); }
-.see:enabled:hover .eye { animation: blink .5s ease-in-out; }
-.see:enabled:hover circle { animation: look 1.5s ease-in-out .5s infinite; }
+.see[href]:hover .eye { animation: blink .5s ease-in-out; }
+.see[href]:hover circle { animation: look 1.5s ease-in-out .5s infinite; }
 @keyframes blink { 45% { transform: scaleY(.08); } }
 @keyframes look { 25% { transform: translateX(-2.6px); } 75% { transform: translateX(2.6px); } }
 .copy:enabled:not(.ok):hover .back { transform: translate(-2px, -2px); }
@@ -69,6 +71,14 @@ button:disabled { opacity: .5; cursor: default; }
 .bin .lid { transform-origin: 4px 7px; }
 .bin:hover .lid { transform: translateY(-2px) rotate(-24deg); }
 .bin:hover .can { animation: shake .4s ease-in-out .1s; }
+dialog { width: min(380px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 14px; color: inherit; box-shadow: 0 18px 60px rgba(10, 19, 50, .4); }
+dialog[open] { animation: pop .22s cubic-bezier(.3, 1.5, .5, 1); }
+dialog::backdrop { background: rgba(10, 19, 50, .5); }
+dialog h2 { overflow-wrap: anywhere; }
+dialog p { margin: 6px 0 20px; }
+dialog .row { justify-content: end; }
+dialog .row > * { flex: none; }
+@keyframes pop { from { opacity: 0; transform: scale(.9); } }
 @keyframes shake { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 
 .view { position: sticky; top: 72px; align-self: start; display: grid; gap: 8px; }
@@ -161,6 +171,14 @@ button:disabled { opacity: .5; cursor: default; }
   </aside>
 </div>
 
+<dialog id="ask" closedby="any" aria-labelledby="who">
+  <form method="dialog">
+    <h2 id="who"></h2>
+    <p class="note">Khách này và link thiệp riêng sẽ bị bỏ khi bạn bấm Lưu.</p>
+    <div class="row"><button autofocus>Hủy</button><button class="main" value="yes">Xóa</button></div>
+  </form>
+</dialog>
+
 <script>
 const $ = id => document.getElementById(id);
 const FIELDS = [...$('form').querySelectorAll('[id]')].filter(el => el.matches('input, textarea, select') && !['names', 'file'].includes(el.id));
@@ -247,9 +265,10 @@ function list() {
     name.oninput = () => { g.name = name.value; shown = g; change(); };
     name.onfocus = () => { if (shown !== g) { shown = g; preview(); } };
     slug.onchange = () => { g.slug = ''; g.slug = slug.value = free(slugOf(slug.value)); change(); list(); };
-    const see = icon('see', 'Xem thiệp', () => open(`/${g.slug}/`)), copy = icon('copy', 'Chép link', () => copied(copy, site + g.slug + '/'));
-    if (!saved.has(g.slug)) for (const el of [see, copy]) { el.disabled = true; el.title = 'Bấm Lưu trước'; }
-    acts.append(see, copy, icon('bin', 'Xóa khách', () => { guests.splice(guests.indexOf(g), 1); change(); list(); }));
+    const live = saved.has(g.slug), see = icon('see', 'Xem thiệp', live && `/${g.slug}/`), copy = icon('copy', 'Chép link', () => copied(copy, site + g.slug + '/'));
+    copy.disabled = !live;
+    if (!live) see.title = copy.title = 'Bấm Lưu trước';
+    acts.append(see, copy, icon('bin', 'Xóa khách', () => remove(g)));
     row.append(name, acts, url);
     return row;
   }));
@@ -259,10 +278,19 @@ const ICONS = {
   copy: '<path class="back" d="M15 5.500V5A2 2 0 0 0 13 3H5A2 2 0 0 0 3 5V13A2 2 0 0 0 5 15H5.500"/><rect class="front" x="9" y="9" width="12" height="12" rx="2"/><path class="tick" pathLength="1" d="M4.500 12.500L10 18L20 6.500"/>',
   bin: '<path class="lid" d="M4 7H20M9 7V4H15V7"/><path class="can" d="M6 7L7 21H17L18 7M10 11V17M14 11V17"/>',
 };
-function icon(kind, label, act) {
-  const el = Object.assign(document.createElement('button'), { type: 'button', className: 'icon ' + kind, title: label, onclick: act, innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[kind]}</svg>` });
+function icon(kind, label, act) {        // act là hàm thì thành nút, là địa chỉ thì thành link mở tab mới
+  const el = Object.assign(document.createElement(kind === 'see' ? 'a' : 'button'), { className: 'icon ' + kind, title: label, innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[kind]}</svg>` });
+  if (kind !== 'see') Object.assign(el, { type: 'button', onclick: act });
+  else if (act) Object.assign(el, { href: act, target: '_blank' });
   el.setAttribute('aria-label', label);
   return el;
+}
+function remove(g) {
+  const ask = $('ask');
+  $('who').textContent = `Xóa ${g.name || 'khách này'}?`;
+  ask.returnValue = '';
+  ask.onclose = () => { if (ask.returnValue === 'yes') { guests.splice(guests.indexOf(g), 1); change(); list(); } };
+  ask.showModal();
 }
 async function copied(el, text) {
   try { await navigator.clipboard.writeText(text); } catch { return say('Trình duyệt không cho chép. Bấm lại lần nữa.', true); }
