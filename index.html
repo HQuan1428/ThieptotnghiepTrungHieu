@@ -144,7 +144,7 @@ h1 {
 .contact { grid-area: contact; display: flex; align-items: center; gap: 12px; }
 .contact p { margin-right: auto; font-size: 17px; color: var(--ink-soft); }
 .contact a, .icon { flex: none; display: block; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; }
-.contact a:not([href]) { background: #858ea6; }                               /* chưa có số điện thoại trong invite.js */
+.contact a:not([href]) { background: #858ea6; }                               /* chưa điền trong admin */
 .contact svg, .icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .contact text { fill: currentColor; stroke: none; font: 700 9.5px var(--text); text-anchor: middle; }
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
@@ -154,9 +154,8 @@ h1 {
 .leaf { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 40px var(--pad); }
 .leaf:has(.campus[hidden]) { justify-content: center; }
 .head, .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.head b, .head small { display: block; text-wrap: balance; }
-.head b { font-size: 20px; line-height: 1.25; }
-.head small, .foot p { font-size: 16px; line-height: 1.3; color: var(--ink-soft); }
+.head b { font-size: 20px; line-height: 1.25; text-wrap: balance; }
+.foot p { font-size: 16px; line-height: 1.3; color: var(--ink-soft); }
 .head .icon { background: var(--red); }
 .icon:hover { filter: brightness(1.25); }
 .campus { flex: 1; display: flex; flex-direction: column; gap: 14px; }
@@ -270,7 +269,7 @@ h1 {
   .contact a { width: max(40px, 44 * var(--u)); height: max(40px, 44 * var(--u)); }
   .leaf { grid-area: 1 / 2; gap: calc(12 * var(--u)); padding-block: calc(36 * var(--u)); font-size: calc(18 * var(--u)); }
   .head b { font-size: calc(21 * var(--u)); }
-  .head small, .foot p { font-size: calc(16 * var(--u)); }
+  .foot p { font-size: calc(16 * var(--u)); }
   .campus { gap: calc(12 * var(--u)); }
   .land { margin-inline: calc(-14 * var(--u)); }
   .icon { width: max(40px, 44 * var(--u)); height: max(40px, 44 * var(--u)); }
@@ -350,7 +349,7 @@ h1 {
       <div class="contact step" id="contact">
         <p id="host"></p>
         <a id="call" aria-label="Gọi điện"><svg viewBox="-12 -12 48 48" aria-hidden="true"><path d="M6.600 3H4.500A1.500 1.500 0 0 0 3 4.600C3.600 13.400 10.600 20.400 19.400 21A1.500 1.500 0 0 0 21 19.500V16.400L16.200 14.700L14.200 17A14 14 0 0 1 7 9.800L9.300 7.800L7.600 3Z"/></svg></a>
-        <a id="sms" aria-label="Nhắn tin"><svg viewBox="-12 -12 48 48" aria-hidden="true"><path d="M4.500 4H19.500A2 2 0 0 1 21.500 6V15.500A2 2 0 0 1 19.500 17.500H11L6.500 21.500V17.500H4.500A2 2 0 0 1 2.500 15.500V6A2 2 0 0 1 4.500 4ZM7.500 10.750H7.510M12 10.750H12.010M16.500 10.750H16.510"/></svg></a>
+        <a id="messenger" aria-label="Nhắn tin qua Messenger" target="_blank" rel="noopener"><svg viewBox="-12 -12 48 48" aria-hidden="true"><path d="M12 2C6.200 2 2 6.200 2 11.400C2 14.400 3.300 16.900 5.500 18.600V22.300L8.800 20.500C9.800 20.700 10.900 20.900 12 20.900C17.800 20.900 22 16.700 22 11.400S17.800 2 12 2ZM6.500 13.800L10.200 9.900L13.600 12.700L17.500 9"/></svg></a>
         <a id="zalo" aria-label="Nhắn Zalo" target="_blank" rel="noopener"><svg viewBox="-12 -12 48 48" aria-hidden="true"><path d="M12 1.500C4.800 1.500-.5 5.800-.5 11.500C-.5 15 1.300 17.800 4.300 19.600L3.500 23.500L8.300 21.200C9.500 21.400 10.700 21.500 12 21.500C19.200 21.500 24.500 17.200 24.500 11.500S19.200 1.500 12 1.500Z"/><text x="12" y="14.600">Zalo</text></svg></a>
       </div>
     </article>
@@ -358,7 +357,7 @@ h1 {
   <section class="leaf step" id="leaf" tabindex="-1" aria-label="Bản đồ đường đi">
     <canvas class="sheet" id="leafSheet" aria-hidden="true"></canvas>
     <div class="head">
-      <p><b id="where"></b><small id="street"></small></p>
+      <b id="where"></b>
       <a class="icon" id="maps" target="_blank" rel="noopener" title="Google Maps" aria-label="Mở Google Maps để đến trường"><svg viewBox="-10 -10 44 44" aria-hidden="true"><path d="M8.500 5L2.500 7.500V21L8.500 18.500L15.500 21L21.500 18.500V13.500M8.500 5V18.500M8.500 5L11 5.900M15.500 16.500V21"/><path d="M17.500 13.500C17.500 13.500 12.700 9 12.700 5.300A4.800 4.800 0 0 1 22.300 5.300C22.300 9 17.500 13.500 17.500 13.500ZM17.500 5.300H17.510"/></svg></a>
     </div>
     <!-- assets/campus.js vẽ xong mới hiện; file đó lỗi thì trang chỉ còn tên trường và link Google Maps -->
@@ -395,16 +394,20 @@ function fill(d) {                      // trang admin cũng gọi hàm này đ�
   for (const id of ['title', 'hello', 'guest', 'lead', 'name', 'message', 'degree', 'graduated', 'school', 'meetLabel', 'meetText', 'mapHint', 'host']) $(id).textContent = d[id].normalize('NFC');
   $('guest').style.setProperty('--fit', max(.6, min(1, 18 / d.guest.length)));      // tên khách dài thì chữ nhỏ lại
   $('sealYear').textContent = d.year;
-  $('street').textContent = d.place;
   $('where').textContent = d.school;
   $('maps').href = d.mapUrl;
-  const phone = d.phone.replace(/\D/g, '').replace(/^84/, '0');
-  for (const [id, to] of [['call', 'tel:'], ['sms', 'sms:'], ['zalo', 'https://zalo.me/']]) phone ? $(id).href = to + phone : $(id).removeAttribute('href');
+  const digits = text => text.replace(/\D/g, '').replace(/^84/, '0'), to = { call: digits(d.phone) && 'tel:' + digits(d.phone), messenger: chat(d.messenger.trim()), zalo: digits(d.zalo) && 'https://zalo.me/' + digits(d.zalo) };
+  for (const id in to) to[id] ? $(id).href = to[id] : $(id).removeAttribute('href');
   const img = $('portrait');
   if (img) { img.alt = 'Ảnh ' + d.name; if (img.getAttribute('src') !== d.portrait) img.src = d.portrait; }
   const [day, hour] = d.at.split('T');
   $('time').textContent = hour || '00:00';
   $('date').textContent = day ? ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(day).getUTCDay()] + ', ' + day.split('-').reverse().join('/') : '00/00/0000';
+}
+function chat(link) {                   // link trang Facebook, link m.me hay tên người dùng đều đổi thành link mở khung chat
+  if (!link || /^https:\/\/(www\.|m\.)?facebook\.com\/share\//.test(link)) return link;      // link chia sẻ không chứa tên người dùng nên giữ nguyên
+  const [, user] = link.match(/(?:facebook\.com|fb\.com|m\.me|messenger\.com)\/(?:(?:messages\/)?(?:e2ee\/)?t\/|people\/[^/]+\/|profile\.php\?id=)?([\w.-]+)/) || [, link.replace(/^@/, '')];
+  return 'https://m.me/' + encodeURIComponent(user);
 }
 fill(INVITE);
 

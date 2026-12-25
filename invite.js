@@ -11,7 +11,6 @@ const INVITE = {
   "school": "Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh",
   "message": "Chặng đường đại học đã khép lại. Ngày vui này trọn vẹn hơn khi có người thân, thầy cô và bạn bè bên cạnh.",
   "at": "",
-  "place": "1 Võ Văn Ngân, phường Thủ Đức, TP. Hồ Chí Minh",
   "meetLabel": "Điểm hẹn",
   "meetText": "Sảnh tòa trung tâm",
   "mapUrl": "https://www.google.com/maps/place/HCMC+University+of+Technology+and+Engineering/@10.8506377,106.7693328,17z/data=!3m1!4b1!4m6!3m5!1s0x31752763f23816ab:0x282f711441b6916f!8m2!3d10.8506324!4d106.7719131!16s%2Fm%2F02pz17z?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
@@ -19,5 +18,7 @@ const INVITE = {
   "meetAt": "sanh",
   "host": "Liên hệ Hiếu",
   "phone": "",
+  "messenger": "",
+  "zalo": "",
   "portrait": "assets/portrait.svg"
 };

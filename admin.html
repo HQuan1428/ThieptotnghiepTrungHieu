@@ -33,7 +33,7 @@ button:disabled { opacity: .5; cursor: default; }
 .bar { position: sticky; top: 0; z-index: 2; grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 14px 0; background: var(--page); }
 .bar h1 { margin-right: auto; }
 .form { display: grid; gap: 20px; align-content: start; }
-.card { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; padding: 20px; border-radius: 14px; background: #fff; }
+.card { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px 16px; padding: 20px; border-radius: 14px; background: #fff; }
 .card > * { grid-column: 1 / -1; }
 .card > .half { grid-column: auto; }
 .row { display: flex; gap: 10px; align-items: end; }
@@ -154,15 +154,15 @@ dialog .row > * { flex: none; }
       <label class="half">Nhãn điểm hẹn <input id="meetLabel"></label>
       <label class="half">Tên điểm hẹn <input id="meetText"></label>
       <label>Vị trí ghim trên bản đồ <select id="meetAt"><option value="sanh">Sảnh tòa trung tâm</option><option value="hoi-truong">Hội trường lớn</option></select></label>
-      <label>Địa chỉ, hiện ở trang bản đồ <input id="place"></label>
-      <label>Link Google Maps <input id="mapUrl" type="url"></label>
       <label>Dòng nhắc dưới bản đồ <input id="mapHint"></label>
     </section>
 
     <section class="card">
       <h2>Liên hệ</h2>
       <label class="half">Dòng liên hệ <input id="host"></label>
-      <label class="half">Số điện thoại <input id="phone" type="tel"><small>Dùng cho gọi điện, nhắn tin và Zalo.</small></label>
+      <label class="half">Gọi điện <input id="phone" type="tel" placeholder="0901 234 567"></label>
+      <label class="half">Messenger <input id="messenger" placeholder="facebook.com/ten.nguoi.dung"><small>Dán link trang Facebook, thiệp tự mở khung chat.</small></label>
+      <label class="half">Zalo <input id="zalo" type="tel" placeholder="0901 234 567"></label>
     </section>
   </form>
 
