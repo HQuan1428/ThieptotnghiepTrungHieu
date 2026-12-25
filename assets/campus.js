@@ -362,7 +362,7 @@ function draw() {
   const free = (l, t, w, h) => l > 3 && t > 3 && l + w < W - 3 && t + h < H - 3 && !taken.some(q => l < q[0] + q[2] && q[0] < l + w && t < q[1] + q[3] && q[1] < t + h);
   const tag = ex + 118 * zoom < W ? 1 : -1, tall = 26 * zoom;
   g.textAlign = 'left'; g.font = `700 ${14.5 * zoom}px ${FONT}`;
-  const tw = g.measureText('Điểm hẹn').width + 22 * zoom, tl = tag > 0 ? ex + 19 * zoom : ex - 19 * zoom - tw, tt = ey - 42 * zoom;
+  const tw = g.measureText($('meetLabel').textContent).width + 22 * zoom, tl = tag > 0 ? ex + 19 * zoom : ex - 19 * zoom - tw, tt = ey - 42 * zoom;
   taken.push([tl - 4, tt - 4, tw + 8, tall + 8]);
   let eta;
   if (!near) {                          // thời gian đi bộ, đặt cạnh giữa đường, bên nào trống thì đặt
@@ -390,7 +390,7 @@ function draw() {
   const beat = idle ? .5 : age * .75 % 1, land = age - pace, hop = idle || land < 0 || land > .5 ? 0 : Math.sin(land / .5 * PI);
   if (!near) put(mx, my, zoom * (idle ? 1 : .5 + .5 * smooth(age / .25)), () => dot(beat));
   put(ex, ey - 9 * hop * zoom, zoom * (1 + .08 * hop), pin);
-  chip(tl, tt, tw, tall, RED); g.font = `700 ${14.5 * zoom}px ${FONT}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('Điểm hẹn', tl + 11 * zoom, tt + tall / 2 + .5);
+  chip(tl, tt, tw, tall, RED); g.font = `700 ${14.5 * zoom}px ${FONT}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText($('meetLabel').textContent, tl + 11 * zoom, tt + tall / 2 + .5);
   if (eta && done === 1) {
     const { l, t, w, h, a, time, len } = eta;
     chip(l, t, w, h, '#fff'); g.font = `700 ${14.5 * zoom}px ${FONT}`; g.fillStyle = INK; g.fillText(time, l + 13 * zoom, t + h / 2 + .5); g.font = `500 ${14.5 * zoom}px ${FONT}`; g.fillStyle = '#66739a'; g.fillText(len, l + a + 20 * zoom, t + h / 2 + .5);

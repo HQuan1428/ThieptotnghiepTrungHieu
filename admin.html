@@ -151,10 +151,11 @@ dialog .row > * { flex: none; }
 
     <section class="card">
       <h2>Địa điểm</h2>
-      <label>Địa chỉ <input id="place"></label>
+      <label>Địa chỉ, hiện ở trang bản đồ <input id="place"></label>
       <label>Link Google Maps <input id="mapUrl" type="url"></label>
-      <label class="half">Điểm hẹn trong trường <select id="meetAt"><option value="sanh">Sảnh tòa trung tâm</option><option value="hoi-truong">Hội trường lớn</option></select></label>
-      <label class="half">Chữ mở trang bản đồ <input id="route"></label>
+      <label>Vị trí ghim trên bản đồ <select id="meetAt"><option value="sanh">Sảnh tòa trung tâm</option><option value="hoi-truong">Hội trường lớn</option></select></label>
+      <label class="half">Nhãn điểm hẹn <input id="meetLabel"></label>
+      <label class="half">Tên điểm hẹn <input id="meetText"></label>
       <label>Dòng nhắc dưới bản đồ <input id="mapHint"></label>
     </section>
 
@@ -239,6 +240,10 @@ function when() {
   $('when').textContent = !at ? 'Chưa chọn. Thiệp hiện 00:00.'
     : at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (at < Date.now() ? '. Ngày này đã qua.' : '');
 }
+$('meetAt').onchange = () => {          // tên điểm hẹn còn để theo vị trí cũ thì đổi theo vị trí mới
+  const names = [...$('meetAt').options].map(o => o.text);
+  if (names.includes($('meetText').value)) { $('meetText').value = names[$('meetAt').selectedIndex]; change(); }
+};
 $('at').onclick = () => { try { $('at').showPicker(); } catch {} };
 $('form').addEventListener('input', e => { if (FIELDS.includes(e.target)) change(); });
 $('form').onsubmit = e => e.preventDefault();
