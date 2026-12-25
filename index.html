@@ -74,7 +74,7 @@ main { display: grid; grid-template-columns: min(720px, 100%); justify-content: 
 /* ---------- Tờ giấy ---------- */
 .paper {
   position: relative; z-index: 0; display: grid; gap: 22px 16px; padding: 40px var(--pad) 40px;
-  grid-template: "title title" "call call" "photo study" "message message" "when seal" "count count" "place place" "contact contact" / 138px 1fr;
+  grid-template: "title title" "call call" "photo study" "message message" "when seal" "place place" "contact contact" / 138px 1fr;
 }
 .paper, .leaf {
   background:
@@ -121,7 +121,7 @@ h1 {
 }
 .tape:nth-of-type(1) { left: -20px; rotate: -38deg; }
 .tape:nth-of-type(2) { right: -20px; rotate: 36deg; }
-.paper.no-photo { grid-template-areas: "title title" "call call" "study study" "message message" "when seal" "count count" "place place" "contact contact"; grid-template-columns: 1fr auto; }
+.paper.no-photo { grid-template-areas: "title title" "call call" "study study" "message message" "when seal" "place place" "contact contact"; grid-template-columns: 1fr auto; }
 
 .study { grid-area: study; align-self: center; display: grid; gap: 8px; }
 .degree { max-width: 5.4em; font-size: 24px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
@@ -131,14 +131,6 @@ h1 {
 .when { grid-area: when; align-self: center; white-space: nowrap; }
 .time { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
 .date { font-size: 20px; font-weight: 500; line-height: 1.35; }
-.count { --n: 32px; grid-area: count; display: grid; grid-template-columns: 1fr 1fr 1.4fr; margin-top: -8px; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
-.count[hidden] { display: none; }
-.count > span + span { border-left: 1px solid rgba(20, 36, 77, .24); }
-.count i { display: inline-block; font-style: normal; }
-.count b { display: block; font-size: var(--n); line-height: 1.05; color: var(--red); }
-.count i + i { margin-left: 9px; }
-.count i + i b { position: relative; top: .23em; font-size: calc(.56 * var(--n)); line-height: 1.875; }      /* giây nhỏ, chân số ngang với phút */
-.count small { display: block; font-size: 15px; line-height: 1.2; color: var(--ink-soft); }
 .seal { grid-area: seal; position: relative; justify-self: end; align-self: center; width: 112px; height: 112px; margin: -8px -6px -8px 0; rotate: 9deg; }
 .seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .seal canvas { display: none; position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; }
@@ -233,9 +225,9 @@ h1 {
   main { padding-top: 40px; }
   .paper {
     gap: 20px 40px; padding-block: 48px 52px;
-    grid-template: "title title title" "call call call" "photo study study" "photo when seal" "photo count count" "photo place place" "message message message" "contact contact contact" / 236px 1fr auto;
+    grid-template: "title title title" "call call call" "photo study study" "photo when seal" "photo place place" "message message message" "contact contact contact" / 236px 1fr auto;
   }
-  .paper.no-photo { grid-template-areas: "title title" "call call" "study study" "when seal" "count count" "place place" "message message" "contact contact"; grid-template-columns: 1fr auto; }
+  .paper.no-photo { grid-template-areas: "title title" "call call" "study study" "when seal" "place place" "message message" "contact contact"; grid-template-columns: 1fr auto; }
   .title { font-size: 32px; }
   .hello, .lead { font-size: 21px; }
   .guest { min-width: 60%; }
@@ -256,9 +248,9 @@ h1 {
   main { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: calc(30 * var(--u)); min-height: 100vh; min-height: 100svh; padding: max(32px, 32 * var(--u)) calc(34 * var(--u)); }
   .paper {
     gap: calc(13 * var(--u)) calc(30 * var(--u)); padding-block: calc(38 * var(--u)) calc(30 * var(--u));
-    grid-template: "title title title" "call call call" "photo study study" "photo when seal" "photo count count" "message message message" "contact contact contact" / calc(186 * var(--u)) 1fr auto;
+    grid-template: "title title title" "call call call" "photo study study" "photo when seal" "message message message" "contact contact contact" / calc(186 * var(--u)) 1fr auto;
   }
-  .paper.no-photo { grid-template-areas: "title title" "call call" "study study" "when seal" "count count" "message message" "contact contact"; }
+  .paper.no-photo { grid-template-areas: "title title" "call call" "study study" "when seal" "message message" "contact contact"; }
   .title { font-size: calc(28 * var(--u)); }
   .call { margin-top: calc(-6 * var(--u)); }
   .hello, .lead { font-size: calc(18 * var(--u)); }
@@ -272,8 +264,6 @@ h1 {
   .school { font-size: calc(16 * var(--u)); }
   .time { font-size: calc(42 * var(--u)); }
   .date { font-size: calc(20 * var(--u)); }
-  .count { --n: calc(30 * var(--u)); margin-top: 0; }
-  .count small { font-size: calc(15 * var(--u)); }
   .seal { width: calc(112 * var(--u)); height: calc(112 * var(--u)); }
   .contact { gap: calc(12 * var(--u)); }
   .contact p { font-size: calc(17 * var(--u)); }
@@ -355,7 +345,6 @@ h1 {
         </svg>
         <canvas id="waxed" aria-hidden="true"></canvas>
       </div>
-      <div class="count step" id="count" role="timer" hidden><span><b></b><small>ngày</small></span><span><b></b><small>giờ</small></span><span><i><b></b><small>phút</small></i><i><b></b><small>giây</small></i></span></div>
       <button class="place step" id="place" type="button"><b id="address"></b><small id="route"></small></button>
       <div class="contact step" id="contact">
         <p id="host"></p>
@@ -401,7 +390,6 @@ const smooth = t => (t = clamp(t), t * t * t * (t * (6 * t - 15) + 10));
 
 /* ---------- Nội dung ---------- */
 $('portrait').onerror = () => { $('photo').remove(); paper.classList.add('no-photo'); };
-let meet, clock;
 function fill(d) {                      // trang admin cũng gọi hàm này để xem trước
   for (const id of ['title', 'hello', 'guest', 'lead', 'name', 'message', 'degree', 'graduated', 'school', 'route', 'mapHint', 'host']) $(id).textContent = d[id].normalize('NFC');
   $('guest').style.setProperty('--fit', max(.6, min(1, 18 / d.guest.length)));      // tên khách dài thì chữ nhỏ lại
@@ -416,18 +404,6 @@ function fill(d) {                      // trang admin cũng gọi hàm này đ�
   const [day, hour] = d.at.split('T');
   $('time').textContent = hour || '00:00';
   $('date').textContent = day ? ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(day).getUTCDay()] + ', ' + day.split('-').reverse().join('/') : '00/00/0000';
-  meet = Date.parse(d.at + ':00+07:00');                      // giờ Việt Nam, dù khách mở thiệp ở đâu
-  clearTimeout(clock);
-  count();
-}
-function count() {                      // chưa chọn ngày hẹn hoặc đã tới giờ thì ẩn
-  const left = Math.floor((meet - Date.now()) / 1000), box = $('count');
-  box.hidden = !(left > 0);
-  if (box.hidden) return;
-  const cells = box.querySelectorAll('b');
-  [left / 86400, left / 3600 % 24, left / 60 % 60, left % 60].forEach((n, i) => { cells[i].textContent = String(Math.floor(n)).padStart(2, '0'); });
-  if (page.className === 'done' && air.on && traced) reprint();
-  clock = setTimeout(count, (meet - Date.now()) % 1000 + 1);
 }
 fill(INVITE);
 
@@ -1023,22 +999,6 @@ function letters(g, list, box) {
     }
   }
 }
-function digits(g, box) {
-  letters(g, $('count').querySelectorAll('b, small'), box);
-  g.fillStyle = 'rgba(20,36,77,.24)';
-  for (const cell of $('count').querySelectorAll(':scope > span + span')) { const r = cell.getBoundingClientRect(); g.fillRect(r.left - box.left, r.top - box.top, 1, r.height); }
-}
-// Đồng hồ nhảy số lúc giấy đang bay: chỉ in lại đúng ô đếm ngược, không chụp lại cả tờ
-function reprint() {
-  const d = min(devicePixelRatio || 1, 2), box = paper.getBoundingClientRect(), r = $('count').getBoundingClientRect(), g = document.createElement('canvas').getContext('2d');
-  const x = Math.floor((r.left - box.left) * d), y = Math.floor((r.top - box.top) * d);
-  g.canvas.width = Math.ceil(r.width * d) + 1; g.canvas.height = Math.ceil(r.height * d) + 1;
-  g.scale(d, d);
-  digits(g, { left: box.left + x / d, top: box.top + y / d });
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, inkMap);
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, g.canvas); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-  gl.activeTexture(gl.TEXTURE0);
-}
 // Chụp chữ và ảnh trên tờ thiệp vào một tấm trong suốt để in lên tờ giấy 3D lúc gió thổi
 function trace() {
   const d = min(devicePixelRatio || 1, 2), box = paper.getBoundingClientRect(), c = document.createElement('canvas'), g = c.getContext('2d');
@@ -1074,7 +1034,6 @@ function trace() {
   letters(g, paper.querySelectorAll('.title, .hello, .guest p, .lead, h1, .message, .degree, .graduated, .school, .time, .date, .place b, .place small, .contact p'), box);
   const dots = paper.querySelector('.guest').getBoundingClientRect(), y = dots.bottom - box.top - 1;
   g.save(); Object.assign(g, { strokeStyle: 'rgba(20,36,77,.38)', lineWidth: 2, lineCap: 'round' }); g.setLineDash([0, 4]); g.beginPath(); g.moveTo(dots.left - box.left + 1, y); g.lineTo(dots.right - box.left, y); g.stroke(); g.restore();
-  digits(g, box);
   if (wax.width && seal.classList.contains('waxed')) { const w = seal.offsetWidth; g.save(); g.translate(seal.offsetLeft + w / 2, seal.offsetTop + w / 2); g.rotate(angle(seal)); g.drawImage(wax, -.7 * w, -.7 * w, 1.4 * w, 1.4 * w); g.restore(); }
   for (const a of paper.querySelectorAll('.contact a')) {
     const r = a.getBoundingClientRect(), label = a.querySelector('text');
@@ -1321,7 +1280,7 @@ async function open(vx, vy) {
   wipe($('lead'), 0);
   const named = sign();
   await tween(350, () => {});
-  const written = Promise.all(['degree', 'graduated', 'school', 'message', 'time', 'date', 'count', 'place', 'contact'].map((line, i) => wipe($(line), i * 70)));
+  const written = Promise.all(['degree', 'graduated', 'school', 'message', 'time', 'date', 'place', 'contact'].map((line, i) => wipe($(line), i * 70)));
   const opened = roomy.matches && settled.then(() => {      // tờ bản đồ lăn từ trên xuống ở nửa bên phải
     leaf.classList.add('in');
     return tween(1300, t => reel(leaf, mix(-120, leaf.offsetHeight, t * t * (3 - 2 * t))));

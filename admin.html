@@ -236,8 +236,8 @@ new ResizeObserver(([box]) => { $('view').style.transform = `scale(${box.content
 
 function when() {
   const at = invite.at && new Date(invite.at + ':00+07:00');
-  $('when').textContent = !at ? 'Chưa chọn. Thiệp hiện 00:00 và chưa đếm ngược.'
-    : at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (at < Date.now() ? '. Đã qua, nên thiệp không đếm ngược.' : '. Thiệp đang đếm ngược tới lúc này.');
+  $('when').textContent = !at ? 'Chưa chọn. Thiệp hiện 00:00.'
+    : at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (at < Date.now() ? '. Ngày này đã qua.' : '');
 }
 $('at').onclick = () => { try { $('at').showPicker(); } catch {} };
 $('form').addEventListener('input', e => { if (FIELDS.includes(e.target)) change(); });
