@@ -15,7 +15,11 @@ const INVITE = {
   "meetText": "Sảnh tòa trung tâm",
   "mapUrl": "https://www.google.com/maps/place/HCMC+University+of+Technology+and+Engineering/@10.8506377,106.7693328,17z/data=!3m1!4b1!4m6!3m5!1s0x31752763f23816ab:0x282f711441b6916f!8m2!3d10.8506324!4d106.7719131!16s%2Fm%2F02pz17z?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
   "mapHint": "Chạm lên bản đồ để xem đường đi",
-  "meetAt": "sanh",
+  "meetAt": [
+    22.0,
+    -103.0,
+    0.0
+  ],
   "host": "Liên hệ Hiếu",
   "phone": "",
   "messenger": "",

@@ -49,8 +49,12 @@ def save(data):
         raise ValueError('Chưa có tên trên thiệp.')
     if not invite['mapUrl'].startswith('https://'):
         raise ValueError('Link Google Maps phải bắt đầu bằng https://')
-    if invite['meetAt'] not in ('sanh', 'hoi-truong'):
-        raise ValueError('Điểm hẹn không hợp lệ.')
+    try:
+        x, y, z = invite['meetAt'] = [round(float(v), 1) for v in data['invite'].get('meetAt', old['meetAt'])]
+    except (TypeError, ValueError):
+        raise ValueError('Vị trí ghim không hợp lệ.') from None
+    if not (-300 <= x <= 300 and -550 <= y <= 100 and 0 <= z <= 100):
+        raise ValueError('Vị trí ghim nằm ngoài khuôn viên trường.')
     if invite['at']:
         try:
             invite['at'] = datetime.strptime(invite['at'][:16], '%Y-%m-%dT%H:%M').strftime('%Y-%m-%dT%H:%M')

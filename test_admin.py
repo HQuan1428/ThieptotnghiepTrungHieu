@@ -56,9 +56,9 @@ class AdminTest(unittest.TestCase):
     def test_save_then_every_guest_has_a_card(self):
         self.login()
         guests = [{'slug': 'nguyen-van-an', 'name': 'Nguyễn Văn  An'}, {'slug': 'x', 'name': '</script><b>"'}]
-        self.assertEqual(self.save(guests, JPEG, name='Trần "B"', at='2027-01-02T09:30'), (204, ''))
+        self.assertEqual(self.save(guests, JPEG, name='Trần "B"', at='2027-01-02T09:30', meetAt=[10.04, -50, 3]), (204, ''))
         invite = admin.load()[0]
-        self.assertEqual((invite['name'], invite['at']), ('Trần "B"', '2027-01-02T09:30'))
+        self.assertEqual((invite['name'], invite['at'], invite['meetAt']), ('Trần "B"', '2027-01-02T09:30', [10, -50, 3]))
         self.assertTrue(invite['portrait'].startswith('assets/portrait.jpg?v='))
         page = self.call('GET', '/nguyen-van-an/')[1]
         self.assertIn('INVITE.guest = "Nguyễn Văn An"', page)
@@ -76,7 +76,7 @@ class AdminTest(unittest.TestCase):
         self.login()
         before = (admin.ROOT / 'invite.js').read_bytes()
         for guests, portrait, changes in [
-            ([], None, {'name': ' '}), ([], None, {'mapUrl': 'javascript:alert(1)'}), ([], None, {'at': 'mai'}), ([], None, {'meetAt': 'x'}), ([], 'data:image/jpeg;base64,PHN2Zz4=', {}),
+            ([], None, {'name': ' '}), ([], None, {'mapUrl': 'javascript:alert(1)'}), ([], None, {'at': 'mai'}), ([], None, {'meetAt': 'x'}), ([], None, {'meetAt': [0, 0]}), ([], None, {'meetAt': [0, 999, 0]}), ([], None, {'meetAt': [0, 0, 'nan']}), ([], 'data:image/jpeg;base64,PHN2Zz4=', {}),
             ([{'slug': '../x', 'name': 'A'}], None, {}), ([{'slug': 'admin', 'name': 'A'}], None, {}), ([{'slug': 'a', 'name': 'A'}, {'slug': 'a', 'name': 'B'}], None, {}), ([{'slug': 'a'}], None, {}),
         ]:
             with self.subTest(guests=guests, changes=changes):

@@ -7,10 +7,10 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
-:root { --ink: #14244d; --soft: #52608a; --red: #a81b2b; --line: #d5d9e4; --page: #eceef3; }
+:root { --ink: #14244d; --soft: #52608a; --red: #a81b2b; --line: #d5d9e4; --page: #eceef3; --text: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100vh; background: var(--page); color: var(--ink); font: 400 17px/1.45 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; font-variant-numeric: lining-nums; }
+body { margin: 0; min-height: 100vh; background: var(--page); color: var(--ink); font: 400 17px/1.45 var(--text); font-variant-numeric: lining-nums; }
 h1, h2, p, fieldset { margin: 0; padding: 0; border: 0; }
 h1 { font-size: 22px; }
 h2 { font-size: 19px; }
@@ -41,6 +41,13 @@ button:disabled { opacity: .5; cursor: default; }
 #at { max-width: 280px; cursor: pointer; }
 .photo { display: flex; gap: 16px; align-items: center; }
 .photo img { flex: none; width: 90px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; background: #c9d3df; }
+.campus { display: grid; gap: 4px; font-weight: 500; }
+.land { position: relative; height: 460px; border: 1px solid var(--line); border-radius: 8px; background: #e4e8e6; overflow: hidden; }
+.land canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: crosshair; }
+.land canvas:focus-visible { outline-offset: -3px; border-radius: 8px; }
+.land a { position: absolute; left: 9px; bottom: 5px; font-size: 11px; color: var(--soft); text-decoration: none; }
+.zoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 4px; }
+.zoom button { width: 42px; height: 42px; padding: 0; font-size: 25px; line-height: 1; }
 #guests { display: grid; margin: 0; padding: 0; list-style: none; }
 #guests li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
 #guests div { display: flex; gap: 2px; }
@@ -153,7 +160,16 @@ dialog .row > * { flex: none; }
       <h2>Địa điểm</h2>
       <label class="half">Nhãn điểm hẹn <input id="meetLabel"></label>
       <label class="half">Tên điểm hẹn <input id="meetText"></label>
-      <label>Vị trí ghim trên bản đồ <select id="meetAt"><option value="sanh">Sảnh tòa trung tâm</option><option value="hoi-truong">Hội trường lớn</option></select></label>
+      <!-- assets/campus.js vẽ xong mới hiện -->
+      <div class="campus" id="campus" hidden>
+        Vị trí ghim trên bản đồ
+        <div class="land">
+          <canvas id="ground" data-pin tabindex="0" role="application"></canvas>
+          <div class="zoom"><button id="closer" type="button" aria-label="Phóng to bản đồ">+</button><button id="wider" type="button" aria-label="Thu nhỏ bản đồ">−</button></div>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+        </div>
+        <p class="note">Bấm lên bản đồ để đặt ghim. Kéo để dời bản đồ, lăn chuột để phóng to.</p>
+      </div>
       <label>Dòng nhắc dưới bản đồ <input id="mapHint"></label>
     </section>
 
@@ -183,6 +199,7 @@ dialog .row > * { flex: none; }
 <script>
 const $ = id => document.getElementById(id);
 const FIELDS = [...$('form').querySelectorAll('[id]')].filter(el => el.matches('input, textarea, select') && !['names', 'file'].includes(el.id));
+const page = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)'), fontsReady = document.fonts.ready, mapOpen = () => true;      // cho assets/campus.js
 let invite, guests, saved, site, photo = null, dirty = false, shown;      // saved: các link đã lưu, mở được ở máy này; shown: khách đang xem trước
 
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -201,6 +218,9 @@ async function start() {
   $('photo').src = invite.portrait;
   when(); list();
   $('view').src = '/';
+  if (window.INVITE) return;
+  window.INVITE = invite;               // bản đồ cần dữ liệu nên nạp sau
+  document.body.append(Object.assign(document.createElement('script'), { src: '/assets/campus.js' }));
 }
 $('login').onsubmit = async e => {
   e.preventDefault();
@@ -222,6 +242,7 @@ function preview() {
   if (!w.fill) return;
   w.fill({ ...invite, guest: guests.includes(shown) ? shown.name : invite.guest, portrait: photo || invite.portrait });
   w.bake();
+  for (const map of [$('ground'), w.document.getElementById('ground')]) map.pin?.(invite.meetAt);
 }
 $('view').onload = () => {              // bỏ qua cảnh kéo ruy băng
   const w = $('view').contentWindow, page = w.document.documentElement, since = Date.now();
@@ -240,10 +261,7 @@ function when() {
   $('when').textContent = !at ? 'Chưa chọn. Thiệp hiện 00:00.'
     : at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (at < Date.now() ? '. Ngày này đã qua.' : '');
 }
-$('meetAt').onchange = () => {          // tên điểm hẹn còn để theo vị trí cũ thì đổi theo vị trí mới
-  const names = [...$('meetAt').options].map(o => o.text);
-  if (names.includes($('meetText').value)) { $('meetText').value = names[$('meetAt').selectedIndex]; change(); }
-};
+$('ground').addEventListener('pin', e => { invite.meetAt = e.detail; change(); });
 $('at').onclick = () => { try { $('at').showPicker(); } catch {} };
 $('form').addEventListener('input', e => { if (FIELDS.includes(e.target)) change(); });
 $('form').onsubmit = e => e.preventDefault();

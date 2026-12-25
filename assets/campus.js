@@ -1,10 +1,9 @@
-// Bản đồ chỉ dẫn trong khuôn viên HCM-UTE, vẽ bằng canvas 2D. Dùng chung $, page, calm, fontsReady, mapOpen với index.html.
+// Bản đồ chỉ dẫn trong khuôn viên HCM-UTE, vẽ bằng canvas 2D. Dùng chung $, page, calm, fontsReady, mapOpen, INVITE với index.html và admin.html.
 // Tọa độ tính bằng mét, gốc ở Cổng Chính, đã xoay thẳng theo trục trường: x sang phải, y âm là đi sâu vào trong.
 // Nguồn: © OpenStreetMap (ODbL). Hội trường lớn, khu A, vài khối giữa trường và các bãi cỏ bên trong đặt theo bản đồ hiện trạng 1/500, lệch 1-7 m.
 // Độ cao các khối là ước lượng theo số tầng. Cây, xe, cửa sổ, đồ trên mái là vẽ thêm cho giống thật, không phải số liệu.
 (() => {
-const GOALS = { 'sanh': { node: 14, name: 'sảnh tòa trung tâm' }, 'hoi-truong': { node: 7, name: 'Hội trường lớn' } };
-const goal = GOALS[INVITE.meetAt] || GOALS.sanh;
+const PI = Math.PI;
 
 /* ---------- Dữ liệu ---------- */
 const P = [[0, 0], [-8, -23], [-40, -54], [-49, -70], [-51, -91], [-54, -158], [13, -155], [14, -171], [96, -155], [93, -94], [23, -93], [26, -27], [92, -31], [186, -41], [22, -103],
@@ -45,7 +44,7 @@ for (const [a, b] of E) far[a][b] = far[b][a] = gap(P[a], P[b]);
 P.forEach((_, k) => P.forEach((_, i) => P.forEach((_, j) => {
   if (far[i][k] + far[k][j] < far[i][j]) { far[i][j] = far[i][k] + far[k][j]; next[i][j] = next[i][k]; }
 })));
-console.assert(Object.values(GOALS).every(g => GATES.every(i => far[i][g.node] < 900)), 'campus: có cổng không đi tới được điểm hẹn');
+console.assert(far[0].every(d => d < Infinity), 'campus: có đoạn đường không nối với Cổng Chính');
 
 function snap(p) {                      // điểm gần nhất nằm trên đường
   let best;
@@ -82,9 +81,9 @@ function along(r, d) {
 const inside = ([x, y], q) => q.reduce((c, [ax, ay], i) => { const [bx, by] = q[(i || q.length) - 1]; return (ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax ? !c : c; }, false);
 // Từ chỗ khách chạm tới điểm hẹn. Chạm ngoài hàng rào thì vào bằng cổng nào gần nhất
 function plan(p) {
-  const door = inside(p, YARD) ? p : P[GATES.reduce((a, b) => gap(p, P[a]) + far[a][goal.node] <= gap(p, P[b]) + far[b][goal.node] ? a : b)];
+  const door = inside(p, YARD) ? p : P[GATES.reduce((a, b) => gap(p, P[a]) <= gap(p, P[b]) ? a : b)];
   const pts = route(door, end), total = length(pts);
-  return { p, pts, total, meters: Math.round(total + gap(p, pts[0])) };
+  return { p, pts, total, meters: Math.round(gap(p, pts[0]) + total + gap(pts[pts.length - 1], end)) };
 }
 
 /* ---------- Góc nhìn: bản đồ xoay nhẹ và nghiêng, thấy mặt trước, mặt phải và mái của từng khối ---------- */
@@ -97,7 +96,9 @@ const css = getComputedStyle(document.documentElement), INK = css.getPropertyVal
 const shade = a => `rgba(24,40,92,${a})`;
 // mái, tường, kính, gờ sáng
 const COLORS = { h: ['#fbfcff', '#e6ecf9', '#6f9be6', '#ffffff'], c: ['#dfeafd', '#4f86e0', '#a9caff', '#ffffff'], r: ['#ee9a86', '#fdeee7', '#a8503f', '#ffffff'], x: ['#cfdaeb', '#eceff6', '#9babc9', '#ffffff'], d: ['#f6bd6b', '#fff0d0', '#bd8436', '#ffffff'] };
-const end = P[goal.node], LIFE = 9;     // sau chừng này giây thì mọi thứ trên bản đồ đứng yên
+const pinning = 'pin' in canvas.dataset;      // bản đồ trong trang admin: bấm là dời ghim
+let end = INVITE.meetAt;                // [x, y, độ cao]
+const LIFE = 9;      // sau chừng này giây thì mọi thứ trên bản đồ đứng yên
 let g = screen, ratio = 1, W = 0, H = 0, zoom = 1, now, trip = plan(P[0]), live = false, age = 0, spot = null, scale = null, raf = 0, last = 0;
 
 const X = (x, y) => (x * COS - y * SIN - now.x) * now.s + W / 2, Y = (x, y, z = 0) => ((x * SIN + y * COS) * DEEP - z * UP - now.y) * now.s + H / 2;
@@ -332,19 +333,23 @@ function pin() {
 function chip(l, t, w, h, color) {      // miếng nhãn bo tròn, có bóng
   g.save(); g.shadowColor = shade(.35); g.shadowBlur = 8 * ratio; g.shadowOffsetY = 2 * ratio; g.fillStyle = color; g.beginPath(); g.roundRect ? g.roundRect(l, t, w, h, h / 2) : g.rect(l, t, w, h); g.fill(); g.restore();
 }
+const word = id => $(id).value ?? $(id).textContent;      // ô nhập trong admin, dòng chữ trên thiệp
 function draw() {
   const w = Math.round(W * ratio), h = Math.round(H * ratio);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   px(); g.fillStyle = '#e4e8e6'; g.fillRect(0, 0, W, H);
   const pace = .55 + Math.min(1.1, trip.total / 420), done = live ? smooth(age / pace) : 0, near = trip.meters < 6, idle = age > LIFE || calm.matches;
   const [mx, my] = [X(...trip.p), Y(...trip.p)], [ex, ey] = [X(...end), Y(...end)], start = trip.pts[0];
+  const dots = (a, b, color) => { line([a, b], 4 * zoom, '#fff'); line([a, b], 2.6 * zoom, color, [2.6 * zoom, 4 * zoom]); };
   paste(0);
   if (!near) {
-    if (gap(trip.p, start) > 3) line([[mx, my], [X(...start), Y(...start)]], 4 * zoom, '#fff'), line([[mx, my], [X(...start), Y(...start)]], 2.6 * zoom, '#1a73e8', [2.6 * zoom, 4 * zoom]);      // từ chỗ chạm ra tới đường
+    if (gap(trip.p, start) > 3) dots([mx, my], [X(...start), Y(...start)], '#1a73e8');      // từ chỗ chạm ra tới đường
     ribbon(done);
   }
   paste(1);
   if (!near) ribbon(done, true);
+  const [sx, sy] = [X(...trip.pts[trip.pts.length - 1]), Y(...trip.pts[trip.pts.length - 1])];
+  if (!near && done === 1 && Math.hypot(ex - sx, ey - sy) > 8 * zoom) dots([sx, sy], [ex, ey], RED);      // ghim nằm ngoài đường thì chấm từ đường vào tới ghim
 
   // Tên phố viết dọc theo phố, cách nhau cho thoáng
   const named = [];
@@ -360,9 +365,8 @@ function draw() {
   // Chữ: cái nào đụng chữ trước thì bỏ. taken: các ô [trái, trên, rộng, cao] đã có chủ
   const taken = [[W - 58, H - 108, 58, 108], [0, H - 20, 110, 20], [mx - 12 * zoom, my - 12 * zoom, 24 * zoom, 24 * zoom], [ex - 16 * zoom, ey - 46 * zoom, 32 * zoom, 50 * zoom]];
   const free = (l, t, w, h) => l > 3 && t > 3 && l + w < W - 3 && t + h < H - 3 && !taken.some(q => l < q[0] + q[2] && q[0] < l + w && t < q[1] + q[3] && q[1] < t + h);
-  const tag = ex + 118 * zoom < W ? 1 : -1, tall = 26 * zoom;
   g.textAlign = 'left'; g.font = `700 ${14.5 * zoom}px ${FONT}`;
-  const tw = g.measureText($('meetLabel').textContent).width + 22 * zoom, tl = tag > 0 ? ex + 19 * zoom : ex - 19 * zoom - tw, tt = ey - 42 * zoom;
+  const tw = g.measureText(word('meetLabel')).width + 22 * zoom, tall = 26 * zoom, tag = ex + 25 * zoom + tw < W ? 1 : -1, tl = tag > 0 ? ex + 19 * zoom : ex - 19 * zoom - tw, tt = ey - 42 * zoom;
   taken.push([tl - 4, tt - 4, tw + 8, tall + 8]);
   let eta;
   if (!near) {                          // thời gian đi bộ, đặt cạnh giữa đường, bên nào trống thì đặt
@@ -390,7 +394,7 @@ function draw() {
   const beat = idle ? .5 : age * .75 % 1, land = age - pace, hop = idle || land < 0 || land > .5 ? 0 : Math.sin(land / .5 * PI);
   if (!near) put(mx, my, zoom * (idle ? 1 : .5 + .5 * smooth(age / .25)), () => dot(beat));
   put(ex, ey - 9 * hop * zoom, zoom * (1 + .08 * hop), pin);
-  chip(tl, tt, tw, tall, RED); g.font = `700 ${14.5 * zoom}px ${FONT}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText($('meetLabel').textContent, tl + 11 * zoom, tt + tall / 2 + .5);
+  chip(tl, tt, tw, tall, RED); g.font = `700 ${14.5 * zoom}px ${FONT}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(word('meetLabel'), tl + 11 * zoom, tt + tall / 2 + .5);
   if (eta && done === 1) {
     const { l, t, w, h, a, time, len } = eta;
     chip(l, t, w, h, '#fff'); g.font = `700 ${14.5 * zoom}px ${FONT}`; g.fillStyle = INK; g.fillText(time, l + 13 * zoom, t + h / 2 + .5); g.font = `500 ${14.5 * zoom}px ${FONT}`; g.fillStyle = '#66739a'; g.fillText(len, l + a + 20 * zoom, t + h / 2 + .5);
@@ -400,7 +404,7 @@ function draw() {
 /* ---------- Khung nhìn và thao tác. now.x, now.y tính trên mặt phẳng nhìn (flat), không phải mét trên đất ---------- */
 function wanted() {
   if (spot) return { x: spot[0], y: spot[1], s: scale };      // khách tự chỉnh khung nhìn
-  const all = [trip.p, end, ...trip.pts].map(p => flat(p)), [x1, x2] = [Math.min, Math.max].map(f => f(...all.map(p => p[0]))), [y1, y2] = [Math.min, Math.max].map(f => f(...all.map(p => p[1])));
+  const all = [trip.p, end, ...trip.pts].map(p => flat(p, p[2])), [x1, x2] = [Math.min, Math.max].map(f => f(...all.map(p => p[0]))), [y1, y2] = [Math.min, Math.max].map(f => f(...all.map(p => p[1])));
   const s = Math.min(2.7 * zoom, (W - 110 * zoom) / (x2 - x1), (H - 150 * zoom) / (y2 - y1));      // chừa chỗ cho ghim ở trên, nhãn hai bên
   const [x, y] = hold((x1 + x2) / 2, (y1 + y2) / 2 - 24 * zoom / s, s);
   return { x, y, s };
@@ -432,22 +436,38 @@ function frame(t) {
 }
 function stir() { if (!raf && W) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 function go(p) {                        // vẽ đường từ p tới điểm hẹn
-  trip = plan(p); spot = scale = null; age = calm.matches ? LIFE : 0;
-  canvas.setAttribute('aria-label', `Bản đồ khuôn viên. ${trip.meters < 6 ? 'Đây là' : `Còn ${trip.meters} m, đi bộ khoảng ${Math.max(1, Math.round(trip.meters / 75))} phút là tới`} ${goal.name}.`);
+  trip = plan(p); age = calm.matches ? LIFE : 0;
+  canvas.setAttribute('aria-label', `Bản đồ khuôn viên. ${trip.meters < 6 ? 'Đây là' : `Còn ${trip.meters} m, đi bộ khoảng ${Math.max(1, Math.round(trip.meters / 75))} phút là tới`} ${word('meetText')}.`);
+  if (!pinning) spot = scale = null;
   stir();
 }
-function pick(x, y) {                   // chạm trúng nhà nào thì đi từ lối gần nhà đó nhất, không thì đi từ đúng chỗ chạm
+function hit(x, y) {                    // [x, y, độ cao, nhà] của chỗ nằm dưới con trỏ
   const u = (x - W / 2) / now.s + now.x, v = (y - H / 2) / now.s + now.y;
   for (const { b } of [...THINGS].reverse()) if (b) for (let z = b[4]; z > 0; z -= 1.5) {
     const [a, c] = unflat(u, v, z);
-    if (a > b[0] && a < b[2] && c > b[1] && c < b[3]) return snap([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]).at;
+    if (a > b[0] && a < b[2] && c > b[1] && c < b[3]) return [a, c, z, b];
   }
-  return unflat(u, v);
+  return [...unflat(u, v), 0];
 }
+function pick(x, y) {                   // chạm trúng nhà nào thì đi từ lối gần nhà đó nhất, không thì đi từ đúng chỗ chạm
+  const [a, c, , b] = hit(x, y);
+  return b ? snap([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]).at : [a, c];
+}
+canvas.pin = p => { if (String(p) !== String(end)) { end = p; go(P[0]); } stir(); };
+function stick(x, y) {                  // ghim đúng chỗ bấm, trên mái hay tường nhà cũng được; ngoài hàng rào thì ghim vào đường gần nhất
+  const [a, c, z] = hit(x, y), p = inside([a, c], YARD) ? [a, c, z] : [...snap([a, c]).at, 0];
+  aim(now.x, now.y, now.s);
+  canvas.pin(p.map(v => Math.round(v * 10) / 10));
+  canvas.dispatchEvent(new CustomEvent('pin', { detail: end }));
+}
+if (pinning) canvas.addEventListener('keydown', e => {
+  const way = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key];
+  if (way) { e.preventDefault(); stick(X(...end) + way[0], Y(...end) + way[1]); }
+});
 
 let drag = null, slid = false, pinch = null;
 const at = (x, y) => { const r = canvas.getBoundingClientRect(); return [x - r.left, y - r.top]; };
-canvas.addEventListener('click', e => slid || go(pick(e.offsetX, e.offsetY)));
+canvas.addEventListener('click', e => slid || (pinning ? stick(e.offsetX, e.offsetY) : go(pick(e.offsetX, e.offsetY))));
 canvas.parentNode.addEventListener('wheel', e => {
   e.preventDefault();
   const turn = Math.max(-150, Math.min(150, e.deltaY * (e.deltaMode ? 33 : 1)));
@@ -498,6 +518,7 @@ new ResizeObserver(() => {
   if (!canvas.clientWidth || !canvas.clientHeight) return;
   W = canvas.clientWidth; H = canvas.clientHeight; ratio = Math.min(devicePixelRatio || 1, 2);
   zoom = Math.max(1, Math.min(1.7, Math.min(W, H) / 380));
+  if (pinning && !spot) aim(0, 0, 0);      // mở ra là thấy gần trọn trường
   if (spot) aim(...spot, limit(scale));
   now = wanted();
   stir(); show();
