@@ -107,7 +107,7 @@ dialog .row > * { flex: none; }
   <h1>Quản trị thiệp</h1>
   <label>Tên đăng nhập <input name="user" autocomplete="username" required autofocus></label>
   <label>Mật khẩu <input name="password" type="password" autocomplete="current-password" required></label>
-  <p class="error" id="denied" role="alert" hidden>Sai tên đăng nhập hoặc mật khẩu.</p>
+  <p class="error" id="denied" role="alert" hidden></p>
   <button class="main">Đăng nhập</button>
 </form>
 
@@ -200,7 +200,7 @@ dialog .row > * { flex: none; }
 const $ = id => document.getElementById(id);
 const FIELDS = [...$('form').querySelectorAll('[id]')].filter(el => el.matches('input, textarea, select') && !['names', 'file'].includes(el.id));
 const page = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)'), fontsReady = document.fonts.ready, mapOpen = () => true;      // cho assets/campus.js
-let invite, guests, saved, site, photo = null, dirty = false, shown;      // saved: các link đã lưu, mở được ở máy này; shown: khách đang xem trước
+let invite, guests, saved, site, stamp, photo = null, dirty = false, shown;      // saved: các link đã lưu, mở được ở máy này; shown: khách đang xem trước
 
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const say = (text, bad) => { $('status').textContent = text; $('status').className = bad ? 'error' : ''; };
@@ -211,7 +211,7 @@ async function start() {
   const answer = await fetch('/admin/data');
   $('login').hidden = answer.ok; $('desk').hidden = !answer.ok;
   if (!answer.ok) return;
-  ({ invite, guests, site } = await answer.json());
+  ({ invite, guests, site, stamp } = await answer.json());
   saved = new Set(guests.map(g => g.slug));
   shown = shown && guests.find(g => g.slug === shown.slug);
   for (const el of FIELDS) el.value = invite[el.id];
@@ -224,9 +224,9 @@ async function start() {
 }
 $('login').onsubmit = async e => {
   e.preventDefault();
-  const right = (await post('/admin/login', Object.fromEntries(new FormData(e.target)))).ok;
-  $('denied').hidden = right;
-  if (right) start();
+  const answer = await post('/admin/login', Object.fromEntries(new FormData(e.target)));
+  $('denied').hidden = answer.ok; $('denied').textContent = await answer.text();
+  if (answer.ok) start();
 };
 
 /* ---------- Xem trước: trang thiệp thật trong khung, đổ nội dung đang sửa vào ---------- */
@@ -328,7 +328,7 @@ $('add').onclick = () => {
 
 $('save').onclick = async () => {
   $('save').disabled = true; say('Đang lưu');
-  const answer = await post('/admin/data', { invite, guests, portrait: photo }).catch(() => null);
+  const answer = await post('/admin/data', { invite, guests, stamp, portrait: photo }).catch(() => null);
   if (answer?.ok) { photo = null; $('file').value = ''; dirty = false; await start(); return say('Đã lưu'); }
   $('save').disabled = false;
   say(!answer ? 'Không gọi được máy chủ. Chạy lại python admin.py rồi bấm Lưu.' : answer.status === 401 ? 'Hết phiên đăng nhập. Mở tab mới, đăng nhập lại rồi bấm Lưu.' : await answer.text(), true);

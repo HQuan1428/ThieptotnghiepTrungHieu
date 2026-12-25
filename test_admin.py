@@ -22,6 +22,8 @@ class AdminTest(unittest.TestCase):
         for name in ('index.html', 'invite.js', 'admin.html'):
             shutil.copy(home / name, admin.ROOT)
         (admin.ROOT / 'assets').mkdir()
+        (admin.ROOT / 'admin-password.txt').write_text('mat-khau-de-thu')
+        admin.tries.clear()
         self.server = admin.serve(0)
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -37,12 +39,12 @@ class AdminTest(unittest.TestCase):
         return answer.status, text, answer.headers
 
     def login(self):
-        status, _, headers = self.call('POST', '/admin/login', {'user': 'admin', 'password': '1'})
+        status, _, headers = self.call('POST', '/admin/login', {'user': 'admin', 'password': 'mat-khau-de-thu'})
         self.assertEqual(status, 204)
         self.cookie = headers['Set-Cookie'].split(';')[0]
 
     def save(self, guests=(), portrait=None, **changes):
-        return self.call('POST', '/admin/data', {'invite': {**admin.load()[0], **changes}, 'guests': list(guests), 'portrait': portrait})[:2]
+        return self.call('POST', '/admin/data', {'invite': {**admin.load()[0], **changes}, 'guests': list(guests), 'portrait': portrait, 'stamp': admin.stamp()})[:2]
 
     def test_only_signed_in_can_read_or_save(self):
         self.assertEqual(self.call('POST', '/admin/login', {'user': 'admin', 'password': '2'})[0], 401)
@@ -83,8 +85,36 @@ class AdminTest(unittest.TestCase):
                 self.assertEqual(self.save(guests, portrait, **changes)[0], 400)
         self.assertEqual((admin.ROOT / 'invite.js').read_bytes(), before)
 
+    def test_password_guessing_is_stopped(self):
+        guess = lambda text, ip: self.call('POST', '/admin/login', {'user': 'admin', 'password': text}, Host='a-b.trycloudflare.com', **{'CF-Connecting-IP': ip})
+        self.assertEqual([guess('1', '1.1.1.1')[0] for _ in range(7)], [401] * 5 + [429] * 2)
+        self.assertEqual(guess('mat-khau-de-thu', '1.1.1.1')[0], 429)
+        status, _, headers = guess('mat-khau-de-thu', '2.2.2.2')
+        self.assertEqual(status, 204)
+        self.assertIn('Secure', headers['Set-Cookie'])
+
+    def test_tunnel_accepts_only_its_own_pages(self):
+        self.login()
+        host = 'a-b.trycloudflare.com'
+        self.assertEqual(self.call('GET', '/admin/data', Host=host, Origin='https://' + host)[0], 200)
+        for headers in ({'Host': host, 'Origin': 'https://x.trycloudflare.com'}, {'Host': host + '.evil.example'}, {'Host': 'evil-trycloudflare.com'}):
+            self.assertEqual(self.call('GET', '/admin/data', **headers)[0], 403, headers)
+
+    def test_second_editor_does_not_overwrite_the_first(self):
+        self.login()
+        data = json.loads(self.call('GET', '/admin/data')[1])
+        self.assertEqual(self.save(name='Người trước')[0], 204)
+        self.assertEqual(self.call('POST', '/admin/data', {**data, 'portrait': None})[0], 400)
+        self.assertEqual(admin.load()[0]['name'], 'Người trước')
+
+    def test_weak_or_missing_password_is_replaced(self):
+        for text in ('', '1'):
+            (admin.ROOT / 'admin-password.txt').write_text(text)
+            self.assertGreaterEqual(len(admin.password()), 10)
+        self.assertEqual(admin.password(), admin.password())
+
     def test_private_files_stay_private(self):
-        for path in ('/admin.py', '/guests.json', '/.git/config', '/assets/../admin.py', '/assets/%2e%2e/admin.py', '/assets/'):
+        for path in ('/admin-password.txt', '/admin.py', '/guests.json', '/.git/config', '/assets/../admin.py', '/assets/%2e%2e/admin.py', '/assets/'):
             self.assertEqual(self.call('GET', path)[0], 404, path)
 
 

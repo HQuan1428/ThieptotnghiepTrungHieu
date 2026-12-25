@@ -1,9 +1,10 @@
-"""Trang quản trị thiệp, chỉ chạy trên máy này.
+"""Trang quản trị thiệp, chạy trên máy này. Cho người ở nơi khác vào thì mở thêm Cloudflare Tunnel, xem README.
 
 python admin.py             mở http://127.0.0.1:8011/admin
 python admin.py build DIR   xuất trang để đưa lên mạng: thiệp chung ở /, thiệp từng khách ở /<slug>/
 """
 import base64
+import hashlib
 import hmac
 import json
 import os
@@ -11,6 +12,7 @@ import re
 import secrets
 import shutil
 import sys
+import threading
 import time
 import webbrowser
 from datetime import datetime
@@ -21,12 +23,28 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 SITE = 'https://hquan1428.github.io/thiep-tot-nghiep/'  # nơi thiệp nằm khi đã đưa lên mạng
-# Mật khẩu này chỉ đủ vì máy chủ chỉ nghe ở 127.0.0.1. Đừng mở cổng ra ngoài.
-USER, PASSWORD = 'admin', '1'
+USER = 'admin'
 SLUG = re.compile(r'[a-z0-9]+(-[a-z0-9]+)*')
 RESERVED = {'admin', 'assets'}
 MAX_BODY = 6_000_000
 sessions = set()
+tries = {}  # địa chỉ: các lúc đăng nhập chưa đúng trong 10 phút qua
+lock = threading.Lock()
+
+
+def password():
+    """Mật khẩu nằm ở file riêng, không đưa lên GitHub. Chưa có hoặc ngắn quá thì tự đặt mật khẩu mới."""
+    path = ROOT / 'admin-password.txt'
+    text = path.read_text('utf8').strip() if path.exists() else ''
+    if len(text) < 10:
+        text = secrets.token_urlsafe(12)
+        path.write_text(text + '\n', 'utf8')
+    return text
+
+
+def stamp():
+    """Dấu của bản đang lưu, để hai người cùng sửa không ghi đè lên nhau."""
+    return hashlib.sha256(json.dumps(load()).encode()).hexdigest()
 
 
 def load():
@@ -42,6 +60,8 @@ def write(path, data):
 
 
 def save(data):
+    if data['stamp'] != stamp():
+        raise ValueError('Có người vừa lưu bản khác. Chép lại phần bạn đang sửa, tải lại trang rồi sửa tiếp.')
     old, _ = load()
     invite = {key: str(data['invite'].get(key, value)).replace('\r', '').strip()[:1000] for key, value in old.items()}
     invite['portrait'] = old['portrait']
@@ -108,6 +128,8 @@ def build(out):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    timeout = 30
+
     def __init__(self, *args):
         super().__init__(*args, directory=str(ROOT))
 
@@ -130,9 +152,11 @@ class Handler(SimpleHTTPRequestHandler):
     def local(self):
         """Trang web lạ mà khách đang mở không gọi được vào đây, kể cả khi trỏ tên miền của nó về máy này."""
         port = self.server.server_address[1]
-        hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
-        origin = self.headers.get('Origin')
-        return self.headers.get('Host') in hosts and (not origin or urlsplit(origin).netloc in hosts)
+        host, origin = self.headers.get('Host', ''), self.headers.get('Origin')
+        return (host in (f'127.0.0.1:{port}', f'localhost:{port}') or self.tunnel()) and (not origin or urlsplit(origin).netloc == host)
+
+    def tunnel(self):
+        return bool(re.fullmatch(r'[a-z0-9-]+\.trycloudflare\.com', self.headers.get('Host', '')))
 
     def signed_in(self):
         token = re.search(r'(?:^|; )admin=([\w-]+)', self.headers.get('Cookie', ''))
@@ -149,7 +173,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not self.signed_in():
                 return self.reply(401)
             invite, guests = load()
-            return self.reply(200, json.dumps({'invite': invite, 'guests': guests, 'site': SITE}).encode(), 'application/json')
+            return self.reply(200, json.dumps({'invite': invite, 'guests': guests, 'site': SITE, 'stamp': stamp()}).encode(), 'application/json')
         if path in ('/', '/index.html'):
             return self.reply(200, card(), html)
         if path == '/invite.js' or re.fullmatch(r'/assets/[\w-]+\.\w+', path):
@@ -169,17 +193,25 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             data = json.loads(self.rfile.read(length))
             if self.path == '/admin/login':
-                right = [hmac.compare_digest(str(data[key]).encode(), value.encode()) for key, value in (('user', USER), ('password', PASSWORD))]
-                if not all(right):
-                    return self.reply(401)
+                who, now = self.tunnel() and self.headers.get('CF-Connecting-IP') or self.client_address[0], time.time()
+                with lock:
+                    tries[who] = [at for at in tries.get(who, []) if now - at < 600] + [now]
+                    if len(tries[who]) > 5:
+                        tries[who].pop()
+                        return self.reply(429, 'Sai quá nhiều lần. Đợi 10 phút rồi thử lại.'.encode())
+                    right = [hmac.compare_digest(str(data[key]).encode(), value.encode()) for key, value in (('user', USER), ('password', password()))]
+                    if not all(right):
+                        return self.reply(401, 'Sai tên đăng nhập hoặc mật khẩu.'.encode())
+                    del tries[who]
                 token = secrets.token_urlsafe(24)
                 sessions.add(token)
-                return self.reply(204, Set_Cookie=f'admin={token}; HttpOnly; SameSite=Strict; Path=/admin')
+                return self.reply(204, Set_Cookie=f'admin={token}; HttpOnly; SameSite=Strict; Path=/admin' + '; Secure' * self.tunnel())
             if self.path != '/admin/data':
                 return self.reply(404)
             if not self.signed_in():
                 return self.reply(401)
-            save(data)
+            with lock:
+                save(data)
             self.reply(204)
         except (KeyError, TypeError, AttributeError, json.JSONDecodeError):
             self.reply(400, 'Dữ liệu gửi lên bị thiếu.'.encode())
@@ -200,8 +232,9 @@ if __name__ == '__main__':
         build(sys.argv[2])
     else:
         server = serve()
+        password()
         url = f'http://127.0.0.1:{server.server_address[1]}/admin'
-        print(f'Trang admin: {url}\nBấm Ctrl+C để tắt.', flush=True)
+        print(f'Trang admin: {url}\nMật khẩu: xem file admin-password.txt\nBấm Ctrl+C để tắt.', flush=True)
         webbrowser.open(url)
         try:
             server.serve_forever()
