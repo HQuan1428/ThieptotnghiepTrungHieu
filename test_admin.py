@@ -1,6 +1,7 @@
 """python test_admin.py"""
 import base64
 import json
+import re
 import shutil
 import tempfile
 import threading
@@ -22,6 +23,8 @@ class AdminTest(unittest.TestCase):
         for name in ('index.html', 'invite.js', 'admin.html'):
             shutil.copy(home / name, admin.ROOT)
         (admin.ROOT / 'assets').mkdir()
+        card = admin.ROOT / 'invite.js'  # the real photo files are not copied, so start with none
+        card.write_text(re.sub(r'"photos": \[[^\]]*\]', '"photos": []', card.read_text('utf8')), 'utf8')
         (admin.ROOT / 'admin-password.txt').write_text('mat-khau-de-thu')
         admin.tries.clear()
         self.server = admin.serve(0)
