@@ -1,10 +1,142 @@
 [
   {
-    "slug": "hai-quan",
+    "slug": "ban-hai-quan",
     "name": "bạn Hải Quân"
   },
   {
-    "slug": "ban-hello",
-    "name": "bạn Hello"
+    "slug": "ban-bich-thao",
+    "name": "bạn Bích Thảo"
+  },
+  {
+    "slug": "ban-bao-ngan",
+    "name": "bạn Bảo Ngân"
+  },
+  {
+    "slug": "ban-ngoc-diep",
+    "name": "bạn Ngọc Diệp"
+  },
+  {
+    "slug": "ban-anh-tue",
+    "name": "bạn Anh Tuệ"
+  },
+  {
+    "slug": "ban-luong-vuong",
+    "name": "bạn Lương Vương"
+  },
+  {
+    "slug": "ban-minh-hoang",
+    "name": "bạn Minh Hoàng"
+  },
+  {
+    "slug": "ban-bao-banh",
+    "name": "bạn Bảo bảnh"
+  },
+  {
+    "slug": "em-nguyen-ktx",
+    "name": "em Nguyên KTX"
+  },
+  {
+    "slug": "em-trieu-ktx",
+    "name": "em Triều KTX"
+  },
+  {
+    "slug": "em-huu-lai",
+    "name": "em Hữu Lai"
+  },
+  {
+    "slug": "em-phuoc-an",
+    "name": "em Phước An"
+  },
+  {
+    "slug": "em-thai-bao",
+    "name": "em Thái Bảo"
+  },
+  {
+    "slug": "chi-my-than-men",
+    "name": "chị My thân mến"
+  },
+  {
+    "slug": "anh-xuan-an",
+    "name": "Anh Xuân An"
+  },
+  {
+    "slug": "chi-be-nhu-y",
+    "name": "chị bé Như Ý"
+  },
+  {
+    "slug": "chi-lan-anh",
+    "name": "chị Lan Anh"
+  },
+  {
+    "slug": "chi-phuong-anh",
+    "name": "chị Phương Anh"
+  },
+  {
+    "slug": "em-dang-quan",
+    "name": "em Đặng Quân"
+  },
+  {
+    "slug": "em-an-thai",
+    "name": "em An Thái"
+  },
+  {
+    "slug": "em-anh-quynh",
+    "name": "em Anh Quỳnh"
+  },
+  {
+    "slug": "em-ngoc-tai",
+    "name": "em Ngọc Tài"
+  },
+  {
+    "slug": "em-nguyet-minh",
+    "name": "em Nguyệt Minh"
+  },
+  {
+    "slug": "em-bao-long",
+    "name": "em Bảo Long"
+  },
+  {
+    "slug": "ban-thang-nguyen",
+    "name": "bạn Thắng Nguyễn"
+  },
+  {
+    "slug": "ban-my-sang",
+    "name": "bạn Mỹ Sáng"
+  },
+  {
+    "slug": "ban-khanh-linh",
+    "name": "bạn Khánh Linh"
+  },
+  {
+    "slug": "chu-boy",
+    "name": "chú Boy"
+  },
+  {
+    "slug": "ong-va-ba",
+    "name": "Ông và Bà"
+  },
+  {
+    "slug": "em-minh-tri",
+    "name": "em Minh Trí"
+  },
+  {
+    "slug": "ban-dang-khoi",
+    "name": "bạn Đăng Khôi"
+  },
+  {
+    "slug": "em-chi-bao",
+    "name": "em Chí Bảo"
+  },
+  {
+    "slug": "ban-danh",
+    "name": "bạn Danh"
+  },
+  {
+    "slug": "di-va-duong",
+    "name": "Dì và Dượng"
+  },
+  {
+    "slug": "em-huyen-tram",
+    "name": "em Huyền Trâm"
   }
 ]
