@@ -14,6 +14,7 @@ Trang admin mở ở http://127.0.0.1:8011/admin, đăng nhập `admin`, mật k
 - Đổi mật khẩu: sửa `admin-password.txt`. Để trống thì máy tự đặt mật khẩu mới. Đang mở tunnel thì nên đặt mật khẩu dài, vì ai có link cũng thử đăng nhập được. File này không được đưa lên GitHub.
 - Cho người ở nơi khác vào: giữ `python admin.py` chạy, mở cửa sổ khác chạy `cloudflared tunnel --url http://127.0.0.1:8011`, gửi họ link `https://….trycloudflare.com/admin`. Tắt lệnh này là link hết dùng được, mỗi lần chạy lại là một link mới.
 - Nội dung lưu ở `invite.js`, khách ở `guests.json`, ảnh ở `assets/portrait.jpg`. Repo công khai thì ba thứ này cũng công khai.
+- Ảnh hành trình: mục "Ảnh hành trình" trong trang admin, tối đa 60 tấm, lưu ở `assets/journey/`. Chưa có ảnh thì thiệp không có màn này. Repo công khai nên ảnh đẩy lên là ai cũng xem được.
 - Link gửi khách mở được sau khi commit và đẩy lên `main`. Đổi tên miền thì sửa `SITE` trong `admin.py`.
 
 Kiểm tra: `python test_admin.py`.

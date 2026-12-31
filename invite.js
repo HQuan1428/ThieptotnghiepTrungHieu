@@ -24,5 +24,8 @@ const INVITE = {
   "phone": "0779587479",
   "messenger": "https://www.facebook.com/hieu.jim.52",
   "zalo": "0779587479",
-  "portrait": "assets/portrait.jpg?v=1798650325"
+  "portrait": "assets/portrait.jpg?v=1798650325",
+  "journeyTitle": "Hành trình 4 năm",
+  "journeyText": "Cảm ơn mọi người đã cùng Hiếu đi hết chặng đường này.",
+  "photos": []
 };

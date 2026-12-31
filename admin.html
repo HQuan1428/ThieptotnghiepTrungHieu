@@ -48,6 +48,10 @@ button:disabled { opacity: .5; cursor: default; }
 .land a { position: absolute; left: 9px; bottom: 5px; font-size: 11px; color: var(--soft); text-decoration: none; }
 .zoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 4px; }
 .zoom button { width: 42px; height: 42px; padding: 0; font-size: 25px; line-height: 1; }
+#album { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+#album li { position: relative; }
+#album img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; background: #c9d3df; }
+#album .icon { position: absolute; top: 3px; right: 3px; width: 34px; height: 34px; padding: 6px; background: rgba(255, 255, 255, .92); }
 #guests { display: grid; margin: 0; padding: 0; list-style: none; }
 #guests li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
 #guests div { display: flex; gap: 2px; }
@@ -129,6 +133,15 @@ dialog .row > * { flex: none; }
     </section>
 
     <section class="card">
+      <h2>Ảnh hành trình</h2>
+      <label>Tiêu đề <input id="journeyTitle"></label>
+      <label>Lời nhắn <input id="journeyText"></label>
+      <label>Thêm ảnh, chọn được nhiều tấm <input type="file" id="shots" accept="image/*" multiple></label>
+      <p class="note" id="count" role="status"></p>
+      <ul id="album"></ul>
+    </section>
+
+    <section class="card">
       <h2>Ngày hẹn</h2>
       <label>Ngày và giờ, theo giờ Việt Nam <input type="datetime-local" id="at"></label>
       <p class="note" id="when"></p>
@@ -198,7 +211,7 @@ dialog .row > * { flex: none; }
 
 <script>
 const $ = id => document.getElementById(id);
-const FIELDS = [...$('form').querySelectorAll('[id]')].filter(el => el.matches('input, textarea, select') && !['names', 'file'].includes(el.id));
+const FIELDS = [...$('form').querySelectorAll('[id]')].filter(el => el.matches('input, textarea, select') && !['names', 'file', 'shots'].includes(el.id));
 const page = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)'), fontsReady = document.fonts.ready, mapOpen = () => true;      // cho assets/campus.js
 let invite, guests, saved, site, stamp, photo = null, dirty = false, shown;      // saved: các link đã lưu, mở được ở máy này; shown: khách đang xem trước
 
@@ -216,7 +229,7 @@ async function start() {
   shown = shown && guests.find(g => g.slug === shown.slug);
   for (const el of FIELDS) el.value = invite[el.id];
   $('photo').src = invite.portrait;
-  when(); list();
+  when(); list(); album();
   $('view').src = '/';
   if (window.INVITE) return;
   window.INVITE = invite;               // bản đồ cần dữ liệu nên nạp sau
@@ -278,6 +291,40 @@ $('file').onchange = async () => {      // cắt 3:4 và thu nhỏ ngay ở đâ
   } catch { say('Không mở được ảnh này. Thử ảnh JPG hoặc PNG.', true); }
 };
 
+/* ---------- Ảnh hành trình ---------- */
+function album() {
+  $('count').textContent = invite.photos.length ? `${invite.photos.length} ảnh, treo theo thứ tự này` : 'Chưa có ảnh nên thiệp chưa có màn hành trình.';
+  $('album').replaceChildren(...invite.photos.map((id, i) => {
+    const li = document.createElement('li'), img = document.createElement('img');
+    img.src = `/assets/journey/${id}-s.jpg`; img.alt = `Ảnh ${i + 1}`; img.loading = 'lazy';
+    li.append(img, icon('bin', `Bỏ ảnh ${i + 1}`, () => confirmFirst(`Bỏ ảnh ${i + 1}?`, () => { invite.photos.splice(invite.photos.indexOf(id), 1); change(); album(); })));
+    return li;
+  }));
+}
+function shrink(img, edge, quality) {      // vẽ lại nên vị trí chụp trong ảnh gốc cũng mất
+  const s = Math.min(1, edge / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', quality);
+}
+$('shots').onchange = async () => {
+  const files = [...$('shots').files];
+  $('shots').disabled = true;
+  let failed = 0;
+  for (const [i, file] of files.entries()) {
+    if (invite.photos.length >= 60) { failed += files.length - i; break; }
+    say(`Đang tải ảnh ${i + 1}/${files.length}`);
+    try {
+      const img = await createImageBitmap(file), answer = await post('/admin/photo', { large: shrink(img, 1100, .84), small: shrink(img, 420, .8) });
+      if (!answer.ok) throw answer;
+      invite.photos.push((await answer.json()).id);
+      change(); album();
+    } catch { failed++; }
+  }
+  $('shots').disabled = false; $('shots').value = '';
+  say(failed ? `${failed} ảnh chưa tải được (ảnh hỏng, quá 60 tấm hoặc hết phiên đăng nhập).` : 'Chưa lưu', !!failed);
+};
+
 /* ---------- Khách mời ---------- */
 function list() {
   $('guests').replaceChildren(...guests.map(g => {
@@ -308,13 +355,14 @@ function icon(kind, label, act) {        // act là hàm thì thành nút, là �
   el.setAttribute('aria-label', label);
   return el;
 }
-function remove(g) {
+function confirmFirst(question, yes) {
   const ask = $('ask');
-  $('who').textContent = `Xóa ${g.name || 'khách này'}?`;
+  $('who').textContent = question;
   ask.returnValue = '';
-  ask.onclose = () => { if (ask.returnValue === 'yes') { guests.splice(guests.indexOf(g), 1); change(); list(); } };
+  ask.onclose = () => { if (ask.returnValue === 'yes') yes(); };
   ask.showModal();
 }
+const remove = g => confirmFirst(`Xóa ${g.name || 'khách này'}?`, () => { guests.splice(guests.indexOf(g), 1); change(); list(); });
 async function copied(el, text) {
   try { await navigator.clipboard.writeText(text); } catch { return say('Trình duyệt không cho chép. Bấm lại lần nữa.', true); }
   el.classList.add('ok'); el.setAttribute('aria-label', el.title = 'Đã chép');

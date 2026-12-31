@@ -34,7 +34,7 @@ class AdminTest(unittest.TestCase):
         http = HTTPConnection('127.0.0.1', self.server.server_address[1])
         http.request(method, path, body if body is None else json.dumps(body), {'Cookie': self.cookie, **headers})
         answer = http.getresponse()
-        text = answer.read().decode()
+        text = answer.read().decode(errors='replace')
         http.close()
         return answer.status, text, answer.headers
 
@@ -73,6 +73,24 @@ class AdminTest(unittest.TestCase):
         self.assertEqual((out / 'nguyen-van-an' / 'index.html').read_text('utf8'), page)
         self.assertTrue((out / 'assets' / 'portrait.jpg').exists())
         self.assertFalse((out / 'guests.json').exists() or (out / 'admin.html').exists())
+
+    def test_journey_photos(self):
+        photo = {'large': JPEG, 'small': JPEG}
+        self.assertEqual(self.call('POST', '/admin/photo', photo)[0], 401)
+        self.login()
+        self.assertEqual(self.call('POST', '/admin/photo', {'large': JPEG, 'small': 'data:image/jpeg;base64,PHN2Zz4='})[0], 400)
+        first, second = [json.loads(self.call('POST', '/admin/photo', photo)[1])['id'] for _ in range(2)]
+        for bad in (['../invite'], ['0' * 12], [first, first], first):
+            self.assertEqual(self.save(photos=bad)[0], 400, bad)
+        self.assertEqual(self.save([{'slug': 'a', 'name': 'A'}], photos=[first, second]), (204, ''))
+        self.assertEqual(admin.load()[0]['photos'], [first, second])
+        self.assertEqual(self.call('GET', f'/assets/journey/{first}-s.jpg')[0], 200)
+        self.assertIn('"../assets/journey/"', self.call('GET', '/a/')[1])
+        out = admin.ROOT / 'out'
+        admin.build(out)
+        self.assertTrue((out / 'assets' / 'journey' / f'{second}.jpg').exists())
+        self.assertEqual(self.save(photos=[second])[0], 204)
+        self.assertEqual(sorted(p.name for p in admin.journey('').iterdir()), [f'{second}-s.jpg', f'{second}.jpg'])
 
     def test_bad_input_changes_nothing(self):
         self.login()

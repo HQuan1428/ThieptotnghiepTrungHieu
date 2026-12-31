@@ -27,6 +27,8 @@ USER = 'admin'
 SLUG = re.compile(r'[a-z0-9]+(-[a-z0-9]+)*')
 RESERVED = {'admin', 'assets'}
 MAX_BODY = 6_000_000
+MAX_PHOTOS = 60
+PHOTO_ID = re.compile(r'[0-9a-f]{12}')
 sessions = set()
 tries = {}  # địa chỉ: các lúc đăng nhập chưa đúng trong 10 phút qua
 lock = threading.Lock()
@@ -59,11 +61,45 @@ def write(path, data):
     os.replace(draft, path)
 
 
+def jpeg(text):
+    photo = base64.b64decode(str(text).removeprefix('data:image/jpeg;base64,'), validate=True)
+    if not photo.startswith(b'\xff\xd8\xff'):
+        raise ValueError('Ảnh không đọc được.')
+    return photo
+
+
+def journey(name):
+    return ROOT / 'assets' / 'journey' / name
+
+
+def add_photo(data):
+    """Ảnh hành trình gửi từng tấm: bản to để xem, bản nhỏ để treo trên dây. Bấm Lưu mới vào thiệp."""
+    large, small = jpeg(data['large']), jpeg(data['small'])
+    key = secrets.token_hex(6)
+    journey('').mkdir(parents=True, exist_ok=True)
+    write(journey(f'{key}.jpg'), large)
+    write(journey(f'{key}-s.jpg'), small)
+    return key
+
+
+def tidy(old, new):
+    """Xóa ảnh vừa bị bỏ, và ảnh tải lên cả ngày rồi mà không ai bấm Lưu."""
+    for path in journey('').glob('*.jpg'):
+        key = path.stem.removesuffix('-s')
+        if key not in new and (key in old or time.time() - path.stat().st_mtime > 86400):
+            path.unlink()
+
+
 def save(data):
     if data['stamp'] != stamp():
         raise ValueError('Có người vừa lưu bản khác. Chép lại phần bạn đang sửa, tải lại trang rồi sửa tiếp.')
     old, _ = load()
     invite = {key: str(data['invite'].get(key, value)).replace('\r', '').strip()[:1000] for key, value in old.items()}
+    photos = invite['photos'] = data['invite'].get('photos', old['photos'])
+    if not isinstance(photos, list) or len(photos) > MAX_PHOTOS:
+        raise ValueError(f'Chỉ treo được tối đa {MAX_PHOTOS} ảnh.')
+    if len(set(map(str, photos))) != len(photos) or not all(PHOTO_ID.fullmatch(str(key)) and journey(f'{key}.jpg').is_file() and journey(f'{key}-s.jpg').is_file() for key in photos):
+        raise ValueError('Danh sách ảnh không đúng. Tải lại trang rồi thử lại.')
     invite['portrait'] = old['portrait']
     if not invite['name']:
         raise ValueError('Chưa có tên trên thiệp.')
@@ -92,13 +128,11 @@ def save(data):
         seen.add(slug)
         guests.append({'slug': slug, 'name': name})
     if data.get('portrait'):
-        photo = base64.b64decode(data['portrait'].removeprefix('data:image/jpeg;base64,'), validate=True)
-        if not photo.startswith(b'\xff\xd8\xff'):
-            raise ValueError('Ảnh không đọc được.')
-        write(ROOT / 'assets' / 'portrait.jpg', photo)
+        write(ROOT / 'assets' / 'portrait.jpg', jpeg(data['portrait']))
         invite['portrait'] = f'assets/portrait.jpg?v={int(time.time())}'  # đổi địa chỉ để trình duyệt khỏi dùng ảnh cũ
     write(ROOT / 'invite.js', ('// Nội dung thiệp. Sửa bằng trang admin: python admin.py\nconst INVITE = ' + json.dumps(invite, ensure_ascii=False, indent=2) + ';\n').encode())
     write(ROOT / 'guests.json', (json.dumps(guests, ensure_ascii=False, indent=2) + '\n').encode())
+    tidy(old['photos'], photos)
 
 
 def card(guest=None):
@@ -176,7 +210,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(200, json.dumps({'invite': invite, 'guests': guests, 'site': SITE, 'stamp': stamp()}).encode(), 'application/json')
         if path in ('/', '/index.html'):
             return self.reply(200, card(), html)
-        if path == '/invite.js' or re.fullmatch(r'/assets/[\w-]+\.\w+', path):
+        if path == '/invite.js' or re.fullmatch(r'/assets/(journey/)?[\w-]+\.\w+', path):
             return super().do_GET()
         guest = next((g for g in load()[1] if g['slug'] == path.strip('/')), None)
         if not guest:
@@ -206,10 +240,12 @@ class Handler(SimpleHTTPRequestHandler):
                 token = secrets.token_urlsafe(24)
                 sessions.add(token)
                 return self.reply(204, Set_Cookie=f'admin={token}; HttpOnly; SameSite=Strict; Path=/admin' + '; Secure' * self.tunnel())
-            if self.path != '/admin/data':
+            if self.path not in ('/admin/data', '/admin/photo'):
                 return self.reply(404)
             if not self.signed_in():
                 return self.reply(401)
+            if self.path == '/admin/photo':
+                return self.reply(200, json.dumps({'id': add_photo(data)}).encode(), 'application/json')
             with lock:
                 save(data)
             self.reply(204)

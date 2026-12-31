@@ -55,8 +55,8 @@ body::after {
 
 /* Phần chừa dưới tờ giấy để cuộn tới cuối thì thấy tòa nhà */
 main { display: grid; grid-template-columns: min(720px, 100%); justify-content: center; justify-items: center; width: 100vw; padding: 28px 16px 34vh; }
-.world, .leaf { grid-area: 1 / 1; }
-.world { position: relative; z-index: 1; display: grid; grid-template-columns: 100%; width: 100%; transform-origin: 50% 0; }      /* hai tờ giấy luôn cao bằng nhau */
+.world, .leaf { grid-area: 1 / 1; }      /* ba tờ chồng lên nhau: thiệp, hành trình, bản đồ */
+.world { position: relative; z-index: 2; display: grid; grid-template-columns: 100%; width: 100%; transform-origin: 50% 0; }      /* hai tờ giấy luôn cao bằng nhau */
 
 @media (orientation: landscape) {
   main { padding-bottom: 36px; }
@@ -150,7 +150,7 @@ h1 {
 :focus-visible { outline: 3px solid #6f9bff; outline-offset: 3px; }
 .paper:focus, .leaf:focus { outline: 0; }
 
-/* ---------- Tờ bản đồ. Màn hình rộng: chiếm nửa phải. Màn hình hẹp: nằm ngay dưới tờ thiệp; cuộn thiệp lên thì thấy ---------- */
+/* ---------- Tờ hành trình và tờ bản đồ nằm ngay dưới tờ thiệp; cuộn tờ trên lên thì thấy ---------- */
 .leaf { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; padding: 40px var(--pad); }
 .leaf:has(.campus[hidden]) { justify-content: center; }
 .head, .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -171,16 +171,37 @@ h1 {
 .zoom button + button { border-top: 1px solid rgba(20, 36, 77, .14); }
 .land a { position: absolute; z-index: 1; left: 9px; bottom: 5px; font-size: 11px; color: var(--ink-soft); text-decoration: none; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
 
-@media (max-width: 1099.98px) {
-  main { padding-bottom: 56px; }                                                         /* vừa đủ chỗ cho mũi tên; dài hơn thì vuốt lên chỉ làm trôi trang */
-  .leaf { padding: 50px 24px 34px; visibility: hidden; }                                 /* chừa chỗ cho cuộn giấy đậu trên đỉnh */
-  .grip { grid-area: 1 / 1; z-index: 2; align-self: start; width: 100%; height: 52px; margin-top: -26px; cursor: ns-resize; touch-action: none; }      /* chỗ nắm cuộn giấy; link và icon trong trang làm cùng việc này */
-  .grip svg { position: absolute; left: 50%; top: 48px; width: 24px; margin-left: -12px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(5, 11, 32, .7)); opacity: 0; transition: opacity .25s; }
-  .done .grip.hint svg { opacity: 1; }
-  .done .grip.hint path { animation: rise 1.5s ease-in-out infinite; }
-  main:has(.campus[hidden]) .grip { display: none; }
-  .view.on { position: absolute; }                                                      /* trôi theo trang khi cuộn */
-}
+main { padding-bottom: 56px; }                                                           /* vừa đủ chỗ cho mũi tên; dài hơn thì vuốt lên chỉ làm trôi trang */
+.album, .leaf { padding: 50px 24px 34px; visibility: hidden; }                           /* chừa chỗ cho cuộn giấy đậu trên đỉnh */
+.grip { grid-area: 1 / 1; z-index: 3; align-self: start; width: 100%; height: 52px; margin-top: -26px; cursor: ns-resize; touch-action: none; }      /* chỗ nắm cuộn giấy; link và icon trong trang làm cùng việc này */
+.grip svg { position: absolute; left: 50%; top: 48px; width: 24px; margin-left: -12px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(5, 11, 32, .7)); opacity: 0; transition: opacity .25s; }
+.done .grip.hint svg { opacity: 1; }
+.done .grip.hint path { animation: rise 1.5s ease-in-out infinite; }
+main:has(.campus[hidden]):has(.album[hidden]) .grip { display: none; }
+.view.on { position: absolute; }                                                         /* trôi theo trang khi cuộn */
+
+/* ---------- Tờ hành trình: ba dây ảnh ---------- */
+.album { --w: clamp(72px, 12.5svh, 124px); z-index: 1; gap: 8px; text-align: center; }
+.leaf[hidden] { display: none; }
+.album h2 { margin: 0; font-size: 25px; line-height: 1.2; color: var(--red); }
+.album > p { font-size: 17px; line-height: 1.35; color: var(--ink-soft); text-wrap: balance; }
+.lines { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; margin-inline: -18px; }
+.line { position: relative; height: calc(var(--w) * 1.25 + 48px); overflow: clip; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.line:active { cursor: grabbing; }
+.line svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; fill: none; stroke: #8b6b47; stroke-width: 2.2; filter: drop-shadow(0 2px 1px rgba(16, 20, 40, .3)); }
+.line ul { margin: 0; padding: 0; list-style: none; }
+.line li { position: absolute; left: 0; top: 20px; width: var(--w); transform-origin: 50% 0; }
+.snap { display: block; position: relative; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; rotate: var(--lean, 0deg); transform-origin: 50% -2px; animation: sway 3.4s ease-in-out infinite alternate; }
+.snap img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: solid #fff; border-width: 5px 5px 14px; background: #c9d3df; box-shadow: 0 1px 2px rgba(16, 20, 40, .4), 4px 10px 12px -5px rgba(16, 20, 40, .55); }
+.peg { position: absolute; z-index: 1; left: calc(50% - 6px); top: -13px; width: 12px; height: 31px; border-radius: 3px; background: linear-gradient(90deg, #c2955c, #f1d4a5 45%, #b5884f); box-shadow: 0 2px 3px rgba(16, 20, 40, .4); }
+.peg::after { content: ""; position: absolute; left: -2px; right: -2px; top: 13px; height: 4px; border-radius: 2px; background: linear-gradient(#e9edf2, #7d8594); }
+@keyframes sway { from { transform: rotate(-3.4deg); } to { transform: rotate(3.4deg); } }
+.album .foot { justify-content: space-between; }
+.icon[aria-pressed="true"] .pause, .icon:not([aria-pressed="true"]) .resume { display: none; }
+#zoomed { max-width: none; max-height: none; padding: 0; border: 0; background: none; }
+#zoomed::backdrop { background: rgba(5, 11, 32, .88); }
+#zoomed button { display: block; padding: 8px; border: 0; background: #fff; cursor: zoom-out; }
+#zoomed img { display: block; max-width: calc(100vw - 40px); max-height: calc(100svh - 56px); }
 
 /* ---------- Khung 3D. Mở xong thì tờ giấy 3D được chụp lại thành ảnh .sheet nằm dưới phần chữ ---------- */
 .sheet { display: none; position: absolute; z-index: -1; left: -32px; top: -32px; width: calc(100% + 64px); height: calc(100% + 64px); pointer-events: none; }
@@ -188,11 +209,11 @@ h1 {
 .relief .sheet { display: block; }
 .view { display: none; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .intro:not(.flat) .view, .view.on { display: block; }
-.view.on { z-index: 3; }
-.confetti { position: fixed; left: 0; top: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+.view.on { z-index: 4; }
+.confetti { position: fixed; left: 0; top: 0; z-index: 6; width: 100%; height: 100%; pointer-events: none; }
 
 /* ---------- Ruy băng ---------- */
-.tie { display: none; position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; }
+.tie { display: none; position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; }
 .pull {
   position: absolute; left: -110px; top: -54px; width: 230px; height: 280px; padding: 0; border: 0; border-radius: 24px;
   background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
@@ -239,12 +260,12 @@ h1 {
   .study { gap: 4px; }
   .seal { width: 126px; height: 126px; margin: -14px -10px -14px 0; }
 }
-@media (max-width: 1099.98px) and (min-height: 580px) { .leaf { position: sticky; top: 28px; max-height: calc(100svh - 68px); } }      /* thiệp dài mấy thì trang bản đồ vẫn vừa một màn hình */
+@media (min-height: 580px) { .leaf { position: sticky; top: 28px; max-height: calc(100svh - 68px); } }      /* thiệp dài mấy thì trang bản đồ vẫn vừa một màn hình */
 @media (max-height: 500px) { :root { --r0: 34px; } }
 @media (min-width: 1100px) {
-  /* Mỗi tờ một nửa màn hình. Mọi cỡ tính theo --u: 1px ở màn hình 1280x800, lớn nhỏ theo màn hình */
+  /* Tờ giấy nằm giữa. Mọi cỡ tính theo --u: 1px ở màn hình 1280x800, lớn nhỏ theo màn hình */
   :root { --u: clamp(.76px, min(100vw / 1280, 100svh / 800), 1.8px); --pad: calc(40 * var(--u)); }
-  main { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: calc(30 * var(--u)); min-height: 100vh; min-height: 100svh; padding: max(32px, 32 * var(--u)) calc(34 * var(--u)); }
+  main { grid-template-columns: min(calc(720 * var(--u)), 100%); justify-content: center; min-height: 100vh; min-height: 100svh; padding: max(32px, 32 * var(--u)) calc(34 * var(--u)) 56px; }
   .paper {
     gap: calc(13 * var(--u)) calc(30 * var(--u)); padding-block: calc(38 * var(--u)) calc(30 * var(--u));
     grid-template: "title title title" "call call call" "photo study study" "photo when seal" "photo place place" "message message message" "contact contact contact" / calc(186 * var(--u)) 1fr auto;
@@ -267,16 +288,17 @@ h1 {
   .contact { gap: calc(12 * var(--u)); }
   .contact p { font-size: calc(17 * var(--u)); }
   .contact a { width: max(40px, 44 * var(--u)); height: max(40px, 44 * var(--u)); }
-  .leaf { grid-area: 1 / 2; gap: calc(12 * var(--u)); padding-block: calc(36 * var(--u)); font-size: calc(18 * var(--u)); }
+  .leaf { gap: calc(12 * var(--u)); padding-block: max(50px, 36 * var(--u)) calc(30 * var(--u)); font-size: calc(18 * var(--u)); }
+  .album h2 { font-size: calc(28 * var(--u)); }
+  .album > p { font-size: calc(18 * var(--u)); }
   .head b { font-size: calc(21 * var(--u)); }
   .foot p { font-size: calc(16 * var(--u)); }
   .campus { gap: calc(12 * var(--u)); }
   .land { margin-inline: calc(-14 * var(--u)); }
   .icon { width: max(40px, 44 * var(--u)); height: max(40px, 44 * var(--u)); }
-  .place { gap: calc(10 * var(--u)); font-size: calc(18 * var(--u)); cursor: auto; }      /* bản đồ nằm ngay bên cạnh nên khỏi cần nút */
-  .place .icon, .back, .grip { display: none; }
+  .place { gap: calc(10 * var(--u)); font-size: calc(18 * var(--u)); }
 }
-@media (prefers-reduced-motion: reduce) { body::before { transition: none; } .done .grip.hint path { animation: none; } }
+@media (prefers-reduced-motion: reduce) { body::before { transition: none; } .done .grip.hint path, .snap { animation: none; } }
 </style>
 </head>
 <body>
@@ -354,6 +376,22 @@ h1 {
       </div>
     </article>
   </div>
+  <!-- assets/journey.js treo ảnh xong mới hiện; chưa có ảnh thì không có màn này -->
+  <section class="leaf album step" id="album" tabindex="-1" aria-labelledby="journeyTitle" hidden>
+    <canvas class="sheet" id="albumSheet" aria-hidden="true"></canvas>
+    <h2 id="journeyTitle"></h2>
+    <p id="journeyText"></p>
+    <div class="lines">
+      <div class="line"><svg aria-hidden="true"><path/></svg><ul></ul></div>
+      <div class="line"><svg aria-hidden="true"><path/></svg><ul></ul></div>
+      <div class="line"><svg aria-hidden="true"><path/></svg><ul></ul></div>
+    </div>
+    <div class="foot">
+      <button class="icon" id="albumBack" type="button" title="Về thiệp mời" aria-label="Về thiệp mời"><svg viewBox="-11 -11 46 46" aria-hidden="true"><path d="M8.500 4L3.500 9L8.500 14M3.500 9H14.500A5.500 5.500 0 0 1 14.500 20H10"/></svg></button>
+      <button class="icon" id="halt" type="button" title="Tạm dừng ảnh" aria-label="Tạm dừng ảnh" aria-pressed="false"><svg viewBox="-11 -11 46 46" aria-hidden="true"><path class="pause" d="M8.500 5V19M15.500 5V19"/><path class="resume" d="M7.500 5L19 12L7.500 19Z"/></svg></button>
+      <button class="icon" id="onward" type="button" title="Xem bản đồ đường đi" aria-label="Xem bản đồ đường đi"><svg viewBox="-11 -11 46 46" aria-hidden="true"><path d="M4 12H20M13.500 5.500L20 12L13.500 18.500"/></svg></button>
+    </div>
+  </section>
   <section class="leaf step" id="leaf" tabindex="-1" aria-label="Bản đồ đường đi">
     <canvas class="sheet" id="leafSheet" aria-hidden="true"></canvas>
     <div class="head">
@@ -375,6 +413,7 @@ h1 {
   </section>
   <div class="grip" id="grip" aria-hidden="true"><svg viewBox="0 0 24 26"><path d="M12 23V4M4 12l8-8 8 8"/></svg></div>
 </main>
+<dialog id="zoomed" aria-label="Ảnh phóng to"><button type="button" aria-label="Đóng ảnh"><img alt=""></button></dialog>
 
 <script src="invite.js"></script>
 <script>
@@ -382,7 +421,10 @@ const $ = id => document.getElementById(id);
 const page = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const world = $('world'), paper = $('paper'), pull = $('pull'), h1 = $('name');
-const main = document.querySelector('main'), leaf = $('leaf'), grip = $('grip'), roomy = matchMedia('(min-width: 1100px)');
+const main = document.querySelector('main'), leaf = $('leaf'), grip = $('grip'), album = $('album'), PHOTOS = "assets/journey/";      // card() thêm ../ cho trang từng khách
+// Thứ tự các màn; chưa có ảnh thì chỉ còn thiệp và bản đồ
+const sheets = () => album.hidden ? [world, leaf] : [world, album, leaf], end = () => sheets().length - 1;
+const albumShown = () => page.className === 'done' && !album.hidden && turned > 0 && turned < 2;
 const { PI, sin, cos, exp, sqrt, hypot, min, max } = Math;
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = t => min(1, max(0, t));
@@ -391,7 +433,7 @@ const smooth = t => (t = clamp(t), t * t * t * (t * (6 * t - 15) + 10));
 /* ---------- Nội dung ---------- */
 $('portrait').onerror = () => { $('photo').remove(); paper.classList.add('no-photo'); };
 function fill(d) {                      // trang admin cũng gọi hàm này để xem trước
-  for (const id of ['title', 'hello', 'guest', 'lead', 'name', 'message', 'degree', 'graduated', 'school', 'meetLabel', 'meetText', 'mapHint', 'host']) $(id).textContent = d[id].normalize('NFC');
+  for (const id of ['title', 'hello', 'guest', 'lead', 'name', 'message', 'degree', 'graduated', 'school', 'meetLabel', 'meetText', 'mapHint', 'host', 'journeyTitle', 'journeyText']) $(id).textContent = d[id].normalize('NFC');
   $('guest').style.setProperty('--fit', max(.6, min(1, 18 / d.guest.length)));      // tên khách dài thì chữ nhỏ lại
   $('sealYear').textContent = d.year;
   $('where').textContent = d.school;
@@ -403,6 +445,7 @@ function fill(d) {                      // trang admin cũng gọi hàm này đ�
   const [day, hour] = d.at.split('T');
   $('time').textContent = hour || '00:00';
   $('date').textContent = day ? ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(day).getUTCDay()] + ', ' + day.split('-').reverse().join('/') : '00/00/0000';
+  dispatchEvent(new CustomEvent('filled', { detail: d }));
 }
 function chat(link) {                   // link trang Facebook, link m.me hay tên người dùng đều đổi thành link mở khung chat
   if (!link || /^https:\/\/(www\.|m\.)?facebook\.com\/share\//.test(link)) return link;      // link chia sẻ không chứa tên người dùng nên giữ nguyên
@@ -738,7 +781,7 @@ async function build() {
 let span = 0, traced = false, printable = true;           // span: chiều cao khung 3D khi nó nằm theo trang thay vì theo màn hình; traced: ảnh chụp tờ thiệp còn đúng; printable: trình duyệt cho đưa ảnh đó vào 3D (mở thẳng từ ổ đĩa thì không)
 let cam, home, k, R0, host = world;      // host: tờ giấy mà khung 3D đang bám theo
 const roll = { y: 0, R: 0, a: 0, curl: 0, gust: 0, phase: 0, bare: false, wind: 0, time: 0 };      // chỗ đang lăn, bán kính, số vòng giấy còn cuộn (radian); mép trên cuốn lại bao nhiêu; giấy rung mạnh hay nhẹ; bare: chỉ vẽ ống giấy, phần đã mở là HTML
-const edge = () => roomy.matches ? R0 * 1.2 : .01;             // chiều dài phần giấy ở mép trên sẽ tự cuốn lại; màn hình hẹp thì mép ấy nằm trong cuộn trên
+const edge = () => .01;                                         // mép trên của tờ giấy nằm trong cuộn trên
 const core = () => min(.3 * R0, .45 * roll.R);   // bán kính ruột cuộn
 const bow = { on: false, p: 0, grip: 0, knot: 1, tails: null, rope: null, at: null };   // knot: cỡ của nút, 0 là đã bung hết; at: chỗ thắt nút trên màn hình
 function look(c) {
@@ -761,21 +804,10 @@ function unroll(y, puff = 1) {
   roll.y = y; roll.R = R;
   stale = true; wake();
 }
-// Cuộn một tờ giấy HTML tới vị trí y: giấy bị cắt ngang ở y, ống giấy 3D nằm che đúng vết cắt
-function reel(el, y) {
-  const H = el.offsetHeight;
-  host = el;
-  el.style.clipPath = `inset(-90px -90px ${H - y}px)`;
-  view.classList.add('on');
-  cam = { ...FLAT, y: -scrollY };
-  roll.bare = true;
-  unroll(y);
-  roll.a = 2.8 * PI + 2 * (H - y) / (roll.R + R0 * CURL);
-}
 function unreel() {
   host.style.clipPath = '';
   host = world;
-  roll.bare = false;
+  roll.bare = false; roll.dock = 0;
   view.classList.remove('on');
 }
 
@@ -900,15 +932,16 @@ function silkRows(pts, tied) {
 
 function render(O, C, [X, Y, Z], s, drawn, port, back) {
   const model = (at, y = Y) => [...X.map(v => v * s), 0, ...y.map(v => v * s), 0, ...Z.map(v => v * s), 0, ...at, 1], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const W = host.offsetWidth, twin = !roomy.matches, L = edge(), open = !roll.bare && roll.y > 1 - L, top = roll.bare ? roll.y : twin ? 0 : open ? -L : roll.y;
+  const W = host.offsetWidth, L = edge(), open = !roll.bare && roll.y > 1 - L, top = roll.bare && !roll.dock ? roll.y : 0;
   const key = [-.4402, -.7403, .5082], right = unit(cross(key, [0, 0, 1])), up = cross(right, key), M = add(O, Y, s * (top + roll.y) / 2), reach = max(s * hypot(W / 2, (roll.y - top) / 2 + 2 * roll.R) * 1.04, 150 * (k ?? 1));
   const light = [0, 1, 2].flatMap(i => [right[i] / reach, up[i] / reach, -key[i] / 900, 0]).concat(-dot(right, M) / reach, -dot(up, M) / reach, dot(key, M) / 900, 1);
   const skin = { model: model(C), R: roll.R, turn: roll.a, spin: cam.spin, len: W, core: core(), axis: X, pinch: bow.grip, tied: bow.on && !bow.rope ? 1 : 0, inked: 0 };
   const lift = mix(44, 26, clamp((roll.y + L) / 200)), bodies = [
     back && !(page.className === 'done' && !turned) && [backProgram, backMesh, { model: model(O), box: roll.bare || roll.wind ? [-W / 2 + 10, roll.y - roll.R * .3, W / 2 + 4, roll.y + roll.R + 26] : [-W / 2, max(top, roll.y > 40 ? 0 : -L) + lift, W / 2, roll.y + 2 * roll.R * (1 - clamp(roll.y / 200)) + lift] }],
     [paperProgram, paperMesh, skin],
-    twin && !roll.bare && [paperProgram, paperMesh, { ...skin, model: model(add(O, Z, s * R0 * CURL), Y.map(v => -v)), R: R0 * CURL, turn: 2.8 * PI, spin: 0, pinch: 0, tied: 0 }],      // cuộn trên, luôn nằm yên
-    open && [sheetProgram, sheetMesh, { model: model(O), R: roll.R, len: W, tall: host.offsetHeight, axis: X, tied: 0, inked: +(air.on && traced), top: twin ? top : min(roll.y, 0), down: roll.y, edge: L, curl: roll.curl, gust: roll.gust, phase: roll.phase, twin: +twin, wind: roll.wind, time: roll.time }],
+    !roll.bare && [paperProgram, paperMesh, { ...skin, model: model(add(O, Z, s * R0 * CURL), Y.map(v => -v)), R: R0 * CURL, turn: 2.8 * PI, spin: 0, pinch: 0, tied: 0 }],      // cuộn trên, luôn nằm yên
+    roll.dock && [paperProgram, paperMesh, { ...skin, model: model(add(O, Z, s * roll.dock)), R: roll.dock, turn: 2.8 * PI + 2 * host.offsetHeight / (roll.dock + R0 * CURL) }],      // cuộn đã đậu, trong lúc tờ hành trình cuộn lên
+    open && [sheetProgram, sheetMesh, { model: model(O), R: roll.R, len: W, tall: host.offsetHeight, axis: X, tied: 0, inked: +(air.on && traced), top, down: roll.y, edge: L, curl: roll.curl, gust: roll.gust, phase: roll.phase, twin: 1, wind: roll.wind, time: roll.time }],
     drawn.length && [silkProgram, silkMesh, {}],
   ];
   gl.bindTexture(gl.TEXTURE_2D, null);
@@ -972,7 +1005,8 @@ function bake() {
   R0 = parseFloat(getComputedStyle(page).getPropertyValue('--r0'));
   const d = min(devicePixelRatio || 1, 2), keep = { ...roll }, c = cam, on = bow.on, h = host, tall = span;
   bow.on = false; bow.grip = 0; span = 0; traced = false;
-  for (const [el, sheet] of [[world, $('sheet')], [leaf, $('leafSheet')]]) {
+  for (const el of sheets()) {
+    const sheet = el.querySelector('.sheet');
     host = el; cam = far();
     const W = el.offsetWidth + 64, H = el.offsetHeight + 64;
     Object.assign(roll, { y: H - 64, R: R0 * CURL, a: 2.8 * PI, curl: REST_CURL, gust: 0, bare: false, wind: 0 });
@@ -1285,10 +1319,6 @@ async function open(vx, vy) {
   const named = sign();
   await tween(350, () => {});
   const written = Promise.all(['degree', 'graduated', 'school', 'message', 'time', 'date', 'place', 'contact'].map((line, i) => wipe($(line), i * 70)));
-  const opened = roomy.matches && settled.then(() => {      // tờ bản đồ lăn từ trên xuống ở nửa bên phải
-    leaf.classList.add('in');
-    return tween(1300, t => reel(leaf, mix(-120, leaf.offsetHeight, t * t * (3 - 2 * t))));
-  }).then(unreel);
   await tween(200, () => {});
 
   const photo = $('photo');
@@ -1301,7 +1331,7 @@ async function open(vx, vy) {
     for (const tape of photo.querySelectorAll('.tape')) await play(tape, [{ transform: 'translateY(-16px) scale(1.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 110, easing: 'ease-in' });
   }
 
-  await Promise.all([greeted, named, written, opened]);
+  await Promise.all([greeted, named, written, settled]);
 
   // Màn hình thấp: kéo tới chỗ đóng dấu, trừ khi người xem đã tự cuộn
   const seal = $('seal');
@@ -1317,9 +1347,8 @@ async function open(vx, vy) {
   await play(seal, [{ transform: 'scale(.93)' }, { transform: 'scale(1.09) rotate(-2deg)' }, { transform: 'scale(.98)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
   finish();
   paper.focus({ preventScroll: true });
-  if (roomy.matches) return;
   air.timer = setTimeout(lull, 1700);
-  if (!$('campus').hidden) tween(1500, t => turn(t < 1 ? .14 * sin(PI * t) ** 2 : 0));      // cuộn dưới nhích lên một lần, hé trang bản đồ
+  if (canTurn()) tween(1500, t => turn(t < 1 ? .14 * sin(PI * t) ** 2 : 0));      // cuộn dưới nhích lên một lần, hé trang bản đồ
 }
 
 function finish() {                     // cảnh cuối, cũng là trang khi giảm chuyển động
@@ -1327,7 +1356,7 @@ function finish() {                     // cảnh cuối, cũng là trang khi gi
   document.getAnimations().forEach(a => a.cancel());
   document.querySelectorAll('.ink, .confetti').forEach(el => el.remove());
   document.querySelectorAll('.step').forEach(el => el.classList.remove('in', 'wipe'));
-  world.removeAttribute('style'); leaf.removeAttribute('style');
+  for (const sheet of [world, album, leaf]) sheet.removeAttribute('style');
   air.goal = air.wind = 0; bow.on = false;
   page.className = 'done';
   paper.inert = false;
@@ -1381,39 +1410,46 @@ pull.addEventListener('click', e => {   // Enter, Space, trình đọc màn hìn
   tween(450, t => { const f = t * t * (3 - 2 * t); pose(mix(from.x, AIM.x * far, f), mix(from.y, AIM.y * far, f)); }).then(() => open(0, 0));
 });
 
-/* ---------- Màn hình hẹp: cuộn trên nằm yên, cuộn dưới lăn ngược lên thì lộ trang bản đồ nằm bên dưới, rồi đậu lại trên đỉnh; vuốt xuống là về thiệp ---------- */
+/* ---------- Cuộn trên nằm yên, cuộn dưới lăn ngược lên thì lộ màn kế tiếp nằm bên dưới, rồi đậu lại trên đỉnh; vuốt xuống là về màn trước ---------- */
 let turned = 0, shown = 0, hold, swipe;      // shown: trang đang nằm yên trước khi cuộn
 const air = { on: false, wind: 0, goal: 0, last: 0, timer: 0, pace: 16, tired: false };      // tired: máy vẽ không kịp thì thôi gió
-function turn(t) {                      // 0: đang xem thiệp, 1: đang xem bản đồ
-  const narrow = !roomy.matches;
-  turned = t;
-  world.inert = narrow && t > .5;
-  leaf.inert = narrow && t <= .5;
+function turn(t) {                      // 0: đang xem thiệp; 1, 2: các màn sau, màn cuối là bản đồ
+  turned = t = min(t, end());
+  world.inert = t > .5;
+  album.inert = t <= .5 || t > 1.5;
+  leaf.inert = t <= end() - .5;
   if (t) air.goal = 0;
   drape();
   if (mapOpen()) dispatchEvent(new Event('mapopen'));
+  if (albumShown()) dispatchEvent(new Event('albumshow'));
 }
-const mapOpen = () => page.className === 'done' && (roomy.matches || turned === 1);      // khách đang nhìn thấy trọn trang bản đồ
+const mapOpen = () => page.className === 'done' && turned === end();      // khách đang nhìn thấy trọn trang bản đồ
+const canTurn = () => page.className === 'done' && (!album.hidden || !$('campus').hidden);
 const DOCK = .5;                       // cuộn đậu trên đỉnh to bao nhiêu so với cuộn lúc chưa mở thiệp
 // Cuộn giấy là 3D, trang giấy vẫn là HTML. Riêng lúc có gió thì tờ thiệp cũng là 3D; tờ HTML chỉ trong suốt đi, nên bấm vào vẫn được
 function drape() {
-  const narrow = !roomy.matches, done = page.className === 'done', H = world.offsetHeight, y = H * (1 - turned);
-  let windy = ready && printable && narrow && done && air.on && turned < 1;
+  const done = page.className === 'done', list = sheets(), low = turned > 1 ? 1 : 0, f = turned - low, el = list[low], H = el.offsetHeight, y = H * (1 - f);      // low: tờ đang cuộn
+  let windy = ready && printable && done && air.on && turned < 1;
   if (windy && !traced) try { trace(); } catch { windy = printable = false; }
-  if (ready && narrow && done && (turned || windy)) {
-    const R = R0 * sqrt(mix(CURL * CURL, DOCK * DOCK, turned));
-    host = world; cam = FLAT;
-    span = min(main.offsetHeight, world.offsetTop + H + 40);
-    Object.assign(roll, { y, R, a: 2.8 * PI + 2 * (H - y) / (R + R0 * CURL), curl: REST_CURL, gust: 0, bare: !windy, wind: windy ? air.wind : 0 });
+  if (ready && done && (turned || windy)) {
+    const R = R0 * sqrt(mix(CURL * CURL, DOCK * DOCK, f));
+    host = el; cam = FLAT;
+    span = min(main.offsetHeight, world.offsetTop + world.offsetHeight + 40);
+    Object.assign(roll, { y, R, a: 2.8 * PI + 2 * (H - y) / (R + R0 * CURL), curl: REST_CURL, gust: 0, bare: !windy, wind: windy ? air.wind : 0, dock: low ? R0 * DOCK : 0 });
     view.classList.add('on');
     stale = true; wake();
   } else if (done) { unreel(); span = 0; }
   world.style.opacity = windy ? 0 : '';
-  world.style.visibility = narrow && turned === 1 ? 'hidden' : '';
-  leaf.style.visibility = narrow && turned ? 'visible' : '';
-  if (done) world.style.clipPath = narrow && turned ? `inset(-90px -90px ${H - y}px)` : '';
+  if (done) {
+    world.style.visibility = turned >= 1 ? 'hidden' : '';
+    album.style.visibility = turned > 0 && turned < 2 ? 'visible' : '';
+    leaf.style.visibility = turned > end() - 1 ? 'visible' : '';
+    world.style.clipPath = !low && turned ? `inset(-90px -90px ${H - y}px)` : '';
+    album.style.clipPath = low ? `inset(-90px -90px ${H - y}px)` : '';
+  }
   grip.style.transform = `translateY(${y}px)`;
-  page.style.overflowY = narrow && done && turned === 1 && leaf.offsetTop + leaf.offsetHeight <= innerHeight ? 'hidden' : '';      // trang bản đồ vừa màn hình thì khỏi trôi
+  const still = list[Math.round(turned)];
+  page.style.overflowY = done && turned >= 1 && still.offsetTop + still.offsetHeight <= innerHeight ? 'hidden' : '';      // tờ sau vừa màn hình thì khỏi trôi
   grip.classList.toggle('hint', !turned);
 }
 function breathe(now) {
@@ -1427,7 +1463,7 @@ function breathe(now) {
 }
 function gust(power, ms) {
   clearTimeout(air.timer);
-  if (!ready || !printable || air.tired || calm.matches || roomy.matches || page.className !== 'done') return;
+  if (!ready || !printable || air.tired || calm.matches || page.className !== 'done') return;
   air.goal = power;
   if (!air.on) { air.on = true; air.last = 0; jobs.add(breathe); wake(); }
   air.timer = setTimeout(() => { air.goal = 0; air.timer = setTimeout(lull, 3500 + 2500 * Math.random()); }, ms);
@@ -1439,7 +1475,7 @@ function lull() {                       // chờ cơn gió kế tiếp; đang ch
 async function flip(to) {
   const from = turned, way = abs(to - from), top = scrollY, held = from % 1;
   run++;
-  if (!calm.matches && way) await tween(250 + 800 * way, t => {
+  if (!calm.matches && way) await tween(250 + 800 * min(way, 1.5), t => {
     const f = held ? t * (2 - t) : t * t * (3 - 2 * t);      // vừa buông tay thì trôi tiếp, không khởi động lại từ đầu
     if (scrollY && to !== shown) scrollTo(0, top * (1 - f));
     turn(mix(from, to, f));
@@ -1448,10 +1484,15 @@ async function flip(to) {
   if (to === shown) return;
   shown = to;
   scrollTo(0, 0);
-  (to ? leaf : paper).focus({ preventScroll: true });
+  (to ? sheets()[to] : paper).focus({ preventScroll: true });
 }
-$('place').addEventListener('click', () => roomy.matches || ($('campus').hidden ? window.open(INVITE.mapUrl, '_blank', 'noopener') : flip(1)));
+const go = to => { if (to >= 0 && to <= end() && canTurn()) flip(to); };
+// Trang còn trôi được thì để nó trôi hết đã; màn đã khóa cuộn (overflowY) thì coi như hết
+const stuck = up => page.style.overflowY === 'hidden' || (up ? scrollY + innerHeight >= page.scrollHeight - 2 : scrollY <= 0);
+$('place').addEventListener('click', () => $('campus').hidden ? window.open(INVITE.mapUrl, '_blank', 'noopener') : flip(end()));
 $('back').addEventListener('click', () => flip(0));
+$('albumBack').addEventListener('click', () => flip(0));
+$('onward').addEventListener('click', () => flip(end()));
 function take(y, tap) {
   run++;
   hold = { y, tap, from: turned };
@@ -1459,15 +1500,17 @@ function take(y, tap) {
 function lift(y) {
   if (!hold) return;
   if (abs(y - hold.y) > 6) hold.moved = true;
-  if (hold.moved) turn(clamp(hold.from - (y - hold.y) / world.offsetHeight));
+  if (!hold.moved) return;
+  const H = (sheets()[y < hold.y ? Math.floor(hold.from) : Math.ceil(hold.from) - 1] || world).offsetHeight;
+  turn(min(end(), max(0, min(hold.from + 1, max(hold.from - 1, hold.from - (y - hold.y) / H)))));      // một lần vuốt nhiều nhất một màn
 }
 function drop(e) {
   swipe = null;
   if (!hold) return;
   const { from, moved, tap } = hold, went = turned - from;
   hold = null;
-  if (moved && !e.type.endsWith('cancel') && abs(went) > .08) flip(+(went > 0));
-  else if (tap && !moved) flip(1 - shown);
+  if (moved && !e.type.endsWith('cancel') && abs(went) > .08) flip(min(end(), max(0, went > 0 ? Math.floor(from) + 1 : Math.ceil(from) - 1)));
+  else if (tap && !moved) flip(shown ? shown - 1 : 1);
   else if (turned !== shown) flip(shown);
 }
 grip.addEventListener('pointerdown', e => {
@@ -1479,17 +1522,16 @@ grip.addEventListener('pointermove', e => lift(e.clientY));
 grip.addEventListener('pointerup', drop);
 grip.addEventListener('pointercancel', drop);
 
-// Vuốt ở bất kỳ đâu ngoài bản đồ: lên là cuộn thiệp, xuống là về thiệp. Trang còn trôi được thì để nó trôi hết đã
+// Vuốt ở bất kỳ đâu ngoài bản đồ: lên là sang màn kế, xuống là về màn trước
 function aim(e, { clientX: x, clientY: y }) {
-  swipe = !roomy.matches && page.className === 'done' && !$('campus').hidden && !e.target.closest('.land, .grip') && { x, y };
+  swipe = canTurn() && !e.target.closest('.land, .grip, dialog') && { x, y };
 }
 function follow({ clientX: x, clientY: y }, slop) {
   if (!swipe) return false;
   if (!swipe.on) {
     const dx = x - swipe.x, dy = y - swipe.y, up = dy < 0;
     if (hypot(dx, dy) <= slop) return false;
-    const stuck = slop || (up ? scrollY + innerHeight >= page.scrollHeight - 2 : scrollY <= 0);
-    if (abs(dx) > abs(dy) || up !== (turned < .5) || !stuck) return swipe = false;
+    if (abs(dx) > abs(dy) || (up ? turned >= end() : turned <= 0) || !(slop || stuck(up))) return swipe = false;
     swipe.on = true;
     take(swipe.y);
   }
@@ -1504,7 +1546,23 @@ main.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.
 main.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && follow(e, 6)) main.setPointerCapture(e.pointerId); });
 for (const type of ['pointerup', 'pointercancel']) main.addEventListener(type, e => e.pointerType === 'mouse' && swipe && drop(e));
 for (const type of ['selectstart', 'dragstart']) main.addEventListener(type, e => swipe && matchMedia('(hover: hover)').matches && e.preventDefault());      // kéo chuột là cuộn giấy, không phải bôi đen chữ
-roomy.addEventListener('change', () => turn(turned));
+
+// Máy tính: lăn chuột và phím mũi tên cũng lật màn, mỗi lần lăn một màn
+let wheeled = -1e9;
+addEventListener('wheel', e => {
+  if (e.ctrlKey || abs(e.deltaY) <= abs(e.deltaX) || !canTurn() || e.target.closest('.land, dialog')) return;
+  const down = e.deltaY > 0, fresh = e.timeStamp - wheeled > 220;
+  wheeled = e.timeStamp;
+  if (!stuck(down)) return;
+  e.preventDefault();
+  if (fresh && turned === shown) go(shown + (down ? 1 : -1));
+}, { passive: false });
+addEventListener('keydown', e => {
+  const way = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (!way || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !canTurn() || e.target.closest('.land, dialog') || !stuck(way > 0)) return;
+  e.preventDefault();
+  if (turned === shown) go(shown + way);
+});
 
 let width = innerWidth;
 addEventListener('resize', () => {
@@ -1515,7 +1573,7 @@ addEventListener('resize', () => {
   width = innerWidth;
 });
 const sizes = new ResizeObserver(() => { bake(); if (page.className === 'done') turn(turned); });
-sizes.observe(paper); sizes.observe(leaf);
+sizes.observe(paper); sizes.observe(leaf); sizes.observe(album);
 calm.addEventListener('change', () => { if (calm.matches) finish(); });
 
 if (calm.matches) finish();
@@ -1531,6 +1589,7 @@ requestAnimationFrame(() => setTimeout(async () => {
   if (!calm.matches) start();
 }));
 </script>
+<script src="assets/journey.js"></script>
 <script src="assets/campus.js"></script>
 </body>
 </html>
