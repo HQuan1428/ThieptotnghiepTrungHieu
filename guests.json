@@ -138,5 +138,13 @@
   {
     "slug": "em-huyen-tram",
     "name": "em Huyền Trâm"
+  },
+  {
+    "slug": "em-binh-minh",
+    "name": "em Bình Minh"
+  },
+  {
+    "slug": "em-khoa-nguyen",
+    "name": "em Khoa Nguyễn"
   }
 ]
